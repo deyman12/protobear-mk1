@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { HERO, USERNAME } from "@/lib/constants";
-import { GlitchText } from "@/components/ui/GlitchText";
+import { DecodeText } from "@/components/ui/DecodeText";
 
 export function Hero() {
   return (
@@ -12,14 +12,16 @@ export function Hero() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="mb-4 font-mono text-xs tracking-[0.4em] text-amber"
         >
-          {`[ OPERATIVE // @${USERNAME} ]`}
+          <DecodeText text={`[ OPERATIVE // @${USERNAME} ]`} delay={0.2} />
         </motion.p>
 
         <h1 className="max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-          <GlitchText text={HERO.headline} />
+          <DecodeText text={HERO.headline} delay={0.35} />
         </h1>
 
-        <p className="mt-6 max-w-xl text-lg text-white/60 sm:text-xl">{HERO.subtitle}</p>
+        <p className="mt-6 max-w-xl text-lg text-white/60 sm:text-xl">
+          <DecodeText text={HERO.subtitle} delay={1.1} />
+        </p>
 
         <motion.a
           href="#enter"

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { FINAL, USERNAME } from "@/lib/constants";
 import { Terminal } from "@/components/ui/Terminal";
+import { DecodeText } from "@/components/ui/DecodeText";
 
 export function FinalSection() {
   return (
@@ -12,7 +13,7 @@ export function FinalSection() {
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="max-w-4xl font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl"
       >
-        {FINAL.headline}
+        <DecodeText text={FINAL.headline} delay={0.2} />
       </motion.h2>
 
       <p className="mt-6 font-mono text-sm tracking-[0.3em] text-amber">@{USERNAME}</p>

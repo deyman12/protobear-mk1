@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
 import { GAMES, type GameId } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
+import { DecodeText } from "@/components/ui/DecodeText";
 import { GameOverlay } from "./GameOverlay";
 
 /** Little inline SVG emblems per cabinet. */
@@ -71,7 +72,9 @@ export function Arcade() {
           transition={{ duration: 0.6 }}
         >
           <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 04 — TRAINING SIMS</p>
-          <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">The Grid doesn&apos;t sleep.</h2>
+          <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+            <DecodeText text="The Grid doesn't sleep." delay={0.15} />
+          </h2>
           <p className="mt-4 max-w-xl text-white/50">
             Five field sims, streamed straight from MK1&apos;s neuro-helm. Fully offline —
             the simulator runs on your machine, not ours. High scores persist on this terminal.

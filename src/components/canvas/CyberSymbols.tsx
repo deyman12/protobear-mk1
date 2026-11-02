@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Text3D } from "@react-three/drei";
 import * as THREE from "three";
 import { seededRandom } from "@/lib/utils";
+// bundled via ?url so it resolves under any deploy base (GitHub Pages subpath)
+import helvetikerFontUrl from "@/assets/fonts/helvetiker_bold.typeface.json?url";
 
 const GLYPHS = ["01", "10", "◆", "▚", "⌘", "⟁", "∑", "λ", "★", "≠"];
 
@@ -38,7 +40,7 @@ export function CyberSymbols() {
       {items.map((it) => (
         <Text3D
           key={it.id}
-          font="/fonts/helvetiker_bold.typeface.json"
+          font={helvetikerFontUrl}
           size={0.4}
           height={0.05}
           bevelEnabled={false}

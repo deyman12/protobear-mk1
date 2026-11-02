@@ -31,14 +31,40 @@ export interface KitItem {
   id: string;
   label: string;
   detail: string;
+  specs: string[];
 }
 
 export const KIT: KitItem[] = [
-  { id: "helm", label: "MK1 Neuro-Helm", detail: "Threat-prediction optical canopy, 340° awareness." },
-  { id: "plate", label: "Kevlar-Weave Chestplate", detail: "Reactive armor rated against intrusion payloads." },
-  { id: "belt", label: "Tactical Utility Belt", detail: "Field repo: ciphers, signal jammers, backup comms." },
-  { id: "boots", label: "GRIDWALK Combat Boots", detail: "Magnetic tread for vertical server-cage traversal." },
-  { id: "ak", label: "AK-CYBER Stylized Rifle", detail: "Fictional non-firing props. Idle-safe. Zero threat." },
+  {
+    id: "helm",
+    label: "MK1 Neuro-Helm",
+    detail: "Threat-prediction optical canopy, 340° awareness.",
+    specs: ["340° OPTICAL CANOPY", "0.2MS PREDICTION", "FUR-SEALED GRADE A"],
+  },
+  {
+    id: "plate",
+    label: "Kevlar-Weave Chestplate",
+    detail: "Reactive armor rated against intrusion payloads.",
+    specs: ["REACTIVE WEAVE", "PAYLOAD-RATED", "HUG-CERTIFIED"],
+  },
+  {
+    id: "belt",
+    label: "Tactical Utility Belt",
+    detail: "Field repo: ciphers, signal jammers, backup comms.",
+    specs: ["6 CIPHER SLOTS", "SIGNAL JAMMER", "HONEY COMPARTMENT"],
+  },
+  {
+    id: "boots",
+    label: "GRIDWALK Combat Boots",
+    detail: "Magnetic tread for vertical server-cage traversal.",
+    specs: ["MAG TREAD", "SILENT PROWL", "CYAN SOLE GLOW"],
+  },
+  {
+    id: "ak",
+    label: "AK-CYBER Stylized Rifle",
+    detail: "Fictional non-firing props. Idle-safe. Zero threat.",
+    specs: ["DATA ROUNDS ONLY", "NEVER JAMMED", "COMPILED JUSTICE"],
+  },
 ];
 
 export interface StatBlock {

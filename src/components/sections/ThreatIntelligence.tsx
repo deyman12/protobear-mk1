@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { THREATS } from "@/lib/constants";
+import { DecodeText } from "@/components/ui/DecodeText";
 
 const SEV_COLOR: Record<string, string> = {
   LOW: "#3ef0ff",
@@ -17,7 +18,9 @@ export function ThreatIntelligence() {
     <section id="intel" className="relative px-5 py-28">
       <div className="mx-auto max-w-7xl">
         <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 02 — THREAT INTELLIGENCE</p>
-        <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Active incursions.</h2>
+        <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+          <DecodeText text="Active incursions." delay={0.15} />
+        </h2>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
           {/* list — interactive selection */}

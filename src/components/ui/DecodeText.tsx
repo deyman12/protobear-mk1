@@ -1,0 +1,59 @@
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+const GLYPHS = "01λ<>#/\\|{}[]=+*";
+
+/**
+ * Scramble-decode reveal: unresolved characters churn through Grid glyphs and
+ * resolve left-to-right when the text enters the viewport. Reduced motion
+ * renders the plain string immediately.
+ */
+export function DecodeText({
+  text,
+  className = "",
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const reduced = useReducedMotion();
+  const [out, setOut] = useState(text);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduced) {
+      setOut(text);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now() + delay * 1000;
+    const dur = Math.min(1400, 320 + text.length * 28);
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      if (p <= 0) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      const solved = Math.floor(p * text.length);
+      let s = "";
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        s += i < solved || ch === " " ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      }
+      setOut(s);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, text, reduced, delay]);
+
+  return (
+    <span ref={ref} className={className} aria-label={text}>
+      {out}
+    </span>
+  );
+}

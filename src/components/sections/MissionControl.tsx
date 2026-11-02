@@ -3,11 +3,24 @@ import { motion, useInView } from "framer-motion";
 import { RadarChart } from "./RadarChart";
 import { STATS } from "@/lib/constants";
 import { formatNumber } from "@/lib/utils";
+import { DecodeText } from "@/components/ui/DecodeText";
 
-function Counter({ value, suffix = "", digits = 0 }: { value: number; suffix?: string; digits?: number }) {
+/** Count up once on reveal, then hand off to a live drifting value. */
+function Counter({
+  value,
+  live,
+  suffix = "",
+  digits = 0,
+}: {
+  value: number;
+  live?: number;
+  suffix?: string;
+  digits?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const [n, setN] = useState(0);
+  const doneRef = useRef(false);
 
   useEffect(() => {
     if (!inView) return;
@@ -19,10 +32,20 @@ function Counter({ value, suffix = "", digits = 0 }: { value: number; suffix?: s
       const eased = 1 - Math.pow(1 - t, 3);
       setN(value * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
+      else doneRef.current = true;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [inView, value]);
+
+  // phase 2: damp toward the live feed value once the intro count-up is done
+  useEffect(() => {
+    if (live === undefined) return;
+    const id = window.setInterval(() => {
+      setN((prev) => (doneRef.current ? prev + (live - prev) * 0.22 : prev));
+    }, 140);
+    return () => window.clearInterval(id);
+  }, [live]);
 
   return (
     <span ref={ref}>
@@ -32,7 +55,60 @@ function Counter({ value, suffix = "", digits = 0 }: { value: number; suffix?: s
   );
 }
 
+/** Slow drift around a base value — the Grid is never frozen. */
+function useLiveDrift(base: number, spread: number, intervalMs = 2600) {
+  const [v, setV] = useState(base);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setV(base + (Math.random() - 0.5) * 2 * spread);
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [base, spread, intervalMs]);
+  return v;
+}
+
+/** Monotonic counter — threats only go up while you watch. */
+function useLiveCounter(base: number, maxStep: number, intervalMs = 2200) {
+  const [v, setV] = useState(base);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setV((prev) => prev + 1 + Math.floor(Math.random() * maxStep));
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [maxStep, intervalMs]);
+  return v;
+}
+
+const STATUS_ROWS = [
+  { k: "FIREWALL", base: 100, spread: 0, color: "#3ef0ff" },
+  { k: "ENCRYPTION", base: 98, spread: 1.2, color: "#3ef0ff" },
+  { k: "HONEYPOTS ACTIVE", base: 74, spread: 4.5, color: "#ffb347" },
+  { k: "ANOMALY SCAN", base: 88, spread: 3.5, color: "#3ef0ff" },
+];
+
 export function MissionControl() {
+  const threats = useLiveCounter(STATS[0].value, 3);
+  const systems = useLiveDrift(STATS[1].value, 2);
+  const response = useLiveDrift(STATS[2].value, 9);
+  const uptime = useLiveDrift(STATS[3].value, 0.004);
+  const [sysVals, setSysVals] = useState(STATUS_ROWS.map((r) => r.base));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSysVals((prev) =>
+        prev.map((v, i) => {
+          const { base, spread } = STATUS_ROWS[i];
+          if (spread === 0) return 100;
+          const next = v + (base - v) * 0.3 + (Math.random() - 0.5) * spread;
+          return Math.max(55, Math.min(100, Math.round(next)));
+        }),
+      );
+    }, 2100);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const liveValues = [threats, systems, response, uptime];
+
   return (
     <section id="mission" className="relative px-5 py-28">
       <div className="mx-auto max-w-7xl">
@@ -43,7 +119,9 @@ export function MissionControl() {
           transition={{ duration: 0.6 }}
         >
           <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 01 — MISSION CONTROL</p>
-          <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Threat grid online.</h2>
+          <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
+            <DecodeText text="Threat grid online." delay={0.15} />
+          </h2>
         </motion.div>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
@@ -51,43 +129,50 @@ export function MissionControl() {
             {STATS.map((s, i) => (
               <motion.div
                 key={s.label}
+                data-bear-card
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                data-bear-card
                 className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm"
               >
-                <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">{s.label.toUpperCase()}</div>
+                <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/40">
+                  <span>{s.label.toUpperCase()}</span>
+                  <span className="flex items-center gap-1.5 text-cyan/50">
+                    <span className="h-1.5 w-1.5 animate-blink rounded-full bg-cyan" />
+                    LIVE
+                  </span>
+                </div>
                 <div className="mt-3 font-display text-4xl font-bold text-cyan text-glow">
-                  <Counter value={s.value} suffix={s.suffix} digits={s.value % 1 !== 0 ? 2 : 0} />
+                  <Counter value={s.value} live={liveValues[i]} suffix={s.suffix} digits={s.value % 1 !== 0 ? 2 : 0} />
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-white/45">{s.detail}</p>
               </motion.div>
             ))}
 
             <div data-bear-card className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm sm:col-span-2">
-              <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">SYSTEM STATUS</div>
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/40">
+                <span>SYSTEM STATUS</span>
+                <span className="flex items-center gap-1.5 text-cyan/50">
+                  <span className="h-1.5 w-1.5 animate-blink rounded-full bg-cyan" />
+                  LIVE
+                </span>
+              </div>
               <div className="mt-4 space-y-3">
-                {[
-                  { k: "FIREWALL", v: 100, c: "#3ef0ff" },
-                  { k: "ENCRYPTION", v: 98, c: "#3ef0ff" },
-                  { k: "HONEYPOTS ACTIVE", v: 74, c: "#ffb347" },
-                  { k: "ANOMALY SCAN", v: 88, c: "#3ef0ff" },
-                ].map((row) => (
+                {STATUS_ROWS.map((row, i) => (
                   <div key={row.k} className="flex items-center gap-4">
                     <span className="w-40 font-mono text-[11px] text-white/50">{row.k}</span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/5">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${row.v}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="h-full rounded-full"
-                        style={{ background: row.c, boxShadow: `0 0 12px ${row.c}` }}
+                      <div
+                        className="h-full rounded-full transition-[width] duration-1000 ease-out"
+                        style={{
+                          width: `${sysVals[i]}%`,
+                          background: row.color,
+                          boxShadow: `0 0 12px ${row.color}`,
+                        }}
                       />
                     </div>
-                    <span className="w-10 text-right font-mono text-[11px] text-white/60">{row.v}%</span>
+                    <span className="w-10 text-right font-mono text-[11px] text-white/60">{sysVals[i]}%</span>
                   </div>
                 ))}
               </div>
