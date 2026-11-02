@@ -69,7 +69,7 @@ export function Terminal() {
             {i === lines.length - 1 && !l.done && <span className="animate-blink">▊</span>}
           </div>
         ))}
-        {progress === 1 && <div className="text-amber">> system ready. welcome back.</div>}
+        {progress === 1 && <div className="text-amber">{">"} system ready. welcome back.</div>}
       </div>
       <div className="h-px w-full bg-cyan/10">
         <div

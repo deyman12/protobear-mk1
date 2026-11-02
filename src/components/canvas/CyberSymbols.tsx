@@ -26,7 +26,9 @@ export function CyberSymbols() {
   useFrame((_, dt) => {
     if (!group.current) return;
     group.current.children.forEach((c, i) => {
-      c.position.y += items[i]?.speed * dt ?? 0;
+      const item = items[i];
+      if (!item) return;
+      c.position.y += item.speed * dt;
       if (c.position.y > 7) c.position.y = -3;
     });
   });

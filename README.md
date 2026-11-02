@@ -32,9 +32,10 @@ npm run preview
 ```
 
 ## Notes
-- `CyberSymbols.tsx` (Text3D glyphs) needs `public/fonts/helvetiker_bold.typeface.json`.
-  If you don't want the font file, remove the `<CyberSymbols />` line in
-  `src/components/canvas/Experience.tsx` — the particle + debris fields already provide the
-  floating-symbol atmosphere procedurally.
+- `CyberSymbols.tsx` (Text3D glyphs) reads `public/fonts/helvetiker_bold.typeface.json`, vendored
+  from `node_modules/three/examples/fonts/`. That typeface only covers `0`, `1` and `λ`, so the
+  other glyphs in `GLYPHS` extrude as nothing — swap in a font with symbol coverage if you want
+  them visible, or remove the `<CyberSymbols />` line in `src/components/canvas/Experience.tsx`
+  (the particle + debris fields already provide the floating-symbol atmosphere procedurally).
 - All pixel/material tuning is centralized in each canvas component; nothing is faked.
 - Target 60 FPS on modern desktop; quality auto-downgrades on mobile / low-core devices.

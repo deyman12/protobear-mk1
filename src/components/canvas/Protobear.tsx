@@ -1,5 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 import type { Group, Mesh, MeshStandardMaterial } from "three";
 import { useMouseRef } from "@/hooks/useMouse";
 import { damp } from "@/lib/utils";
@@ -27,14 +28,17 @@ export function Protobear({ reduced }: { reduced: boolean }) {
   const mouse = useMouseRef();
 
   const mats = useMemo<Materials>(() => ({
-    fur: {
+    fur: new THREE.MeshStandardMaterial({
       color: "#6b5748",
       roughness: 0.78,
       metalness: 0.05,
-    } as MeshStandardMaterial,
+    }),
   }), []);
 
-  useFrame((state, dt) => {
+  // the root group sets dispose={null}, so release the material by hand
+  useEffect(() => () => mats.fur.dispose(), [mats]);
+
+  useFrame((_, dt) => {
     if (reduced) return;
     t0.current += dt;
     const t = t0.current;
@@ -255,8 +259,8 @@ export function Protobear({ reduced }: { reduced: boolean }) {
           <boxGeometry args={[0.05, 0.05, 0.24]} />
           <meshStandardMaterial color="#3ef0ff" emissive="#124a55" emissiveIntensity={1} />
         </mesh>
-        <mesh position={[0, -0.02, -0.7]}>
-          <cylinderGeometry args={[0.03, 0.03, 0.3, 12]} rotation={[Math.PI / 2, 0, 0]} />
+        <mesh position={[0, -0.02, -0.7]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.3, 12]} />
           <meshStandardMaterial color="#2a3038" metalness={0.8} roughness={0.3} />
         </mesh>
       </group>
