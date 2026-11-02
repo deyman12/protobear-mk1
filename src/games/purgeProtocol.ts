@@ -11,7 +11,8 @@ import {
 /**
  * PURGE PROTOCOL — type hostile payloads out of existence before they reach
  * the shield. First keystroke locks the nearest matching word; finish it to
- * purge. Wrong keys break your combo.
+ * purge. Wrong keys break your combo. Threat level (word speed) is selectable
+ * on the title screen — 1 CALM / 2 STANDARD / 3 OVERCLOCK — and persists.
  */
 
 const CYAN = "#3ef0ff";
@@ -26,6 +27,19 @@ const WORDS = [
   "kernel", "exploit", "bruteforce", "worm", "virus", "injection",
   "sniffer", "proxy", "ddos", "spam", "revoke", "quarantine",
 ];
+
+const SPEED_MULT = [0.65, 1, 1.5] as const;
+const SPEED_NAMES = ["CALM", "STANDARD", "OVERCLOCK"] as const;
+const SPEED_KEY = "pbmk1:purge:speed";
+
+function loadSpeed(): number {
+  try {
+    const v = Number(localStorage.getItem(SPEED_KEY));
+    return v === 0 || v === 2 ? v : 1;
+  } catch {
+    return 1;
+  }
+}
 
 interface Word {
   text: string; typed: number; x: number; y: number;
@@ -45,12 +59,13 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
   let flash = 0;
   let keystrokes = 0;
   let hits = 0;
+  let speedIdx = loadSpeed();
 
   const words: Word[] = [];
   const parts: Part[] = [];
   const shieldX = () => 90;
 
-  const status = () => `INTEGRITY ${integrity}/3 // COMBO x${combo}`;
+  const status = () => `LV ${SPEED_NAMES[speedIdx]} // INTEGRITY ${integrity}/3 // COMBO x${combo}`;
   const push = () => onHud({ score, best, status: status(), over, record });
 
   const reset = () => {
@@ -85,7 +100,32 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
       const { ctx, w, h, dt } = f;
 
       if (!started) {
-        if (f.pointer.pressed || f.keys.has("enter") || f.typed.length > 0) {
+        // speed preset selection: 1/2/3 keys or clicking an option box
+        const optionBox = (i: number) => {
+          const bw = 130;
+          const gap = 18;
+          const total = bw * 3 + gap * 2;
+          const x0 = w / 2 - total / 2 + i * (bw + gap);
+          return { x: x0, y: h * 0.36 + 76, w: bw, h: 34 };
+        };
+        let selectionHandled = false;
+        for (let i = 0; i < 3; i++) {
+          if (f.taps.has(String(i + 1))) {
+            speedIdx = i;
+            try { localStorage.setItem(SPEED_KEY, String(i)); } catch { /* noop */ }
+            f.sfx.play("click", 0.7);
+            selectionHandled = true;
+          } else if (f.pointer.pressed) {
+            const b = optionBox(i);
+            if (f.pointer.x >= b.x && f.pointer.x <= b.x + b.w && f.pointer.y >= b.y && f.pointer.y <= b.y + b.h) {
+              speedIdx = i;
+              try { localStorage.setItem(SPEED_KEY, String(i)); } catch { /* noop */ }
+              f.sfx.play("click", 0.7);
+              selectionHandled = true;
+            }
+          }
+        }
+        if (!selectionHandled && (f.pointer.pressed || f.keys.has("enter") || f.typed.length > 0)) {
           started = true;
           f.sfx.play("click");
         }
@@ -96,10 +136,10 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
         if (spawnT <= 0 && words.length < maxWords) {
           words.push({
             text: pick(WORDS), typed: 0, x: w + 30, y: laneY(f),
-            speed: Math.min(84, 26 + f.t * 0.55) * rnd(0.85, 1.2),
+            speed: Math.min(84, 26 + f.t * 0.55) * SPEED_MULT[speedIdx] * rnd(0.85, 1.2),
             locked: false, flash: 0,
           });
-          spawnT = Math.max(1.0, 2.6 - f.t * 0.045) * rnd(0.8, 1.25);
+          spawnT = Math.max(1.0, 2.6 - f.t * 0.045) * rnd(0.8, 1.25) / SPEED_MULT[speedIdx];
         }
 
         // ---- typing ----
@@ -244,13 +284,37 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
 
       // start / end screens
       if (!started && !over) {
-        monoText(ctx, "PURGE PROTOCOL", w / 2, h * 0.36, 26, CYAN, "center", 16);
-        monoText(ctx, "TYPE THE PAYLOADS BEFORE THEY REACH THE SHIELD", w / 2, h * 0.36 + 32, 13, AMBER);
-        monoText(ctx, "FIRST KEY LOCKS THE NEAREST MATCH — MISKEYS BREAK COMBO", w / 2, h * 0.36 + 54, 11, "rgba(232,236,241,0.6)");
+        monoText(ctx, "PURGE PROTOCOL", w / 2, h * 0.36 - 44, 26, CYAN, "center", 16);
+        monoText(ctx, "TYPE THE PAYLOADS BEFORE THEY REACH THE SHIELD", w / 2, h * 0.36 - 12, 13, AMBER);
+        monoText(ctx, "FIRST KEY LOCKS THE NEAREST MATCH — MISKEYS BREAK COMBO", w / 2, h * 0.36 + 10, 11, "rgba(232,236,241,0.6)");
+        monoText(ctx, "SELECT THREAT LEVEL", w / 2, h * 0.36 + 58, 11, "rgba(232,236,241,0.55)");
+        const optionBox = (i: number) => {
+          const bw = 130;
+          const gap = 18;
+          const total = bw * 3 + gap * 2;
+          const x0 = w / 2 - total / 2 + i * (bw + gap);
+          return { x: x0, y: h * 0.36 + 76, w: bw, h: 34 };
+        };
+        for (let i = 0; i < 3; i++) {
+          const b = optionBox(i);
+          const sel = i === speedIdx;
+          ctx.save();
+          ctx.strokeStyle = sel ? CYAN : "rgba(232,236,241,0.25)";
+          ctx.lineWidth = sel ? 2 : 1;
+          if (sel) {
+            ctx.shadowColor = CYAN;
+            ctx.shadowBlur = 12;
+          }
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          ctx.fillStyle = sel ? "rgba(62,240,255,0.08)" : "transparent";
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.restore();
+          monoText(ctx, `[${i + 1}] ${SPEED_NAMES[i]}`, b.x + b.w / 2, b.y + 22, 11, sel ? CYAN : "rgba(232,236,241,0.45)", "center", sel ? 8 : 0);
+        }
         const a = 0.5 + 0.5 * Math.sin(f.t * 5);
         ctx.save();
         ctx.globalAlpha = a;
-        monoText(ctx, "PRESS ANY KEY / TAP TO JACK IN", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.85)");
+        monoText(ctx, "PRESS ANY OTHER KEY / CLICK TO JACK IN", w / 2, h * 0.36 + 142, 12, "rgba(232,236,241,0.85)");
         ctx.restore();
       }
       if (over) {

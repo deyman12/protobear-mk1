@@ -10,11 +10,15 @@ import {
 import { createPacketStorm } from "@/games/packetStorm";
 import { createGridRunner } from "@/games/gridRunner";
 import { createPurgeProtocol } from "@/games/purgeProtocol";
+import { createVoidSweeper } from "@/games/voidSweeper";
+import { createFirewallRouting } from "@/games/firewallRouting";
 
 const FACTORIES: Record<GameId, GameFactory> = {
   "packet-storm": createPacketStorm,
   "grid-runner": createGridRunner,
   "purge-protocol": createPurgeProtocol,
+  "void-sweeper": createVoidSweeper,
+  "firewall-routing": createFirewallRouting,
 };
 
 const INITIAL_HUD: GameHud = { score: 0, best: 0, status: "", over: false, record: false };

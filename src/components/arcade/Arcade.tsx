@@ -19,8 +19,26 @@ function Emblem({ id }: { id: GameId }) {
   if (id === "grid-runner") {
     return (
       <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-        <path d="M10 34 24 20l14 14M10 22 24 8l14 14" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M24 40v-6" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M8 30 24 14l16 16M12 38h24" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M30 10l6-4-2 7" fill="none" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (id === "void-sweeper") {
+    return (
+      <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
+        <path d="M6 24h26M18 24l-6-8M18 24l-6 8M32 24l-8-7v14z" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="41" cy="24" r="3" fill="#ff5b5b" />
+      </svg>
+    );
+  }
+  if (id === "firewall-routing") {
+    return (
+      <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
+        <rect x="4" y="19" width="10" height="10" fill="none" stroke="#3ef0ff" strokeWidth="2.5" />
+        <rect x="34" y="5" width="10" height="10" fill="none" stroke="#ffb347" strokeWidth="2.5" />
+        <rect x="34" y="33" width="10" height="10" fill="none" stroke="#ffb347" strokeWidth="2.5" />
+        <path d="M14 24h8V10h12M22 24v14h12" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinejoin="round" />
       </svg>
     );
   }
@@ -45,63 +63,65 @@ export function Arcade() {
 
   return (
     <section id="arcade" className="relative px-5 py-28" data-hs-tick={hsTick}>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.6 }}
-      >
-        <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 04 — TRAINING SIMS</p>
-        <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">The Grid doesn&apos;t sleep.</h2>
-        <p className="mt-4 max-w-xl text-white/50">
-          Three field sims, streamed straight from MK1&apos;s neuro-helm. Fully offline —
-          the simulator runs on your machine, not ours. High scores persist on this terminal.
-        </p>
-      </motion.div>
+      <div className="mx-auto max-w-7xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+        >
+          <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 04 — TRAINING SIMS</p>
+          <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">The Grid doesn&apos;t sleep.</h2>
+          <p className="mt-4 max-w-xl text-white/50">
+            Five field sims, streamed straight from MK1&apos;s neuro-helm. Fully offline —
+            the simulator runs on your machine, not ours. High scores persist on this terminal.
+          </p>
+        </motion.div>
 
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
-        {GAMES.map((g, i) => (
-          <motion.article
-            key={g.id}
-            data-bear-card
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: i * 0.1 }}
-            className="group relative flex flex-col overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm transition-colors hover:border-cyan/40"
-          >
-            <div className="flex items-start justify-between">
-              <Emblem id={g.id} />
-              <span className="font-mono text-[10px] tracking-[0.3em] text-white/30">
-                SIM-{String(i + 1).padStart(2, "0")}
-              </span>
-            </div>
-
-            <h3 className="mt-6 font-display text-xl font-bold tracking-wide text-white/90">{g.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>
-
-            <div className="mt-5 space-y-1.5 font-mono text-[11px]">
-              <div className="text-white/35">
-                <span className="text-cyan/70">CTL</span> {g.controls}
-              </div>
-              <div className="text-white/35">
-                <span className="text-amber/70">BEST</span>{" "}
-                <span className="text-white/70">{getHighScore(g.id).toLocaleString("en-US")}</span>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                audio.init();
-                audio.play("click");
-                setActive(g.id);
-              }}
-              className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgba(62,240,255,0.25)]"
+        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {GAMES.map((g, i) => (
+            <motion.article
+              key={g.id}
+              data-bear-card
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="group relative flex flex-col overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 p-5 backdrop-blur-sm transition-colors hover:border-cyan/40"
             >
-              ▸ LAUNCH SIM
-            </button>
-          </motion.article>
-        ))}
+              <div className="flex items-start justify-between">
+                <Emblem id={g.id} />
+                <span className="font-mono text-[10px] tracking-[0.3em] text-white/30">
+                  SIM-{String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              <h3 className="mt-5 font-display text-lg font-bold tracking-wide text-white/90">{g.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>
+
+              <div className="mt-5 flex-1 space-y-1.5 font-mono text-[11px]">
+                <div className="text-white/35">
+                  <span className="text-cyan/70">CTL</span> {g.controls}
+                </div>
+                <div className="text-white/35">
+                  <span className="text-amber/70">BEST</span>{" "}
+                  <span className="text-white/70">{getHighScore(g.id).toLocaleString("en-US")}</span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  audio.init();
+                  audio.play("click");
+                  setActive(g.id);
+                }}
+                className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgba(62,240,255,0.25)]"
+              >
+                ▸ LAUNCH SIM
+              </button>
+            </motion.article>
+          ))}
+        </div>
       </div>
 
       {active && <GameOverlay gameId={active} onClose={() => setActive(null)} />}

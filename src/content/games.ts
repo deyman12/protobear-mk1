@@ -1,4 +1,9 @@
-export type GameId = "packet-storm" | "grid-runner" | "purge-protocol";
+export type GameId =
+  | "packet-storm"
+  | "grid-runner"
+  | "purge-protocol"
+  | "void-sweeper"
+  | "firewall-routing";
 
 export interface GameMeta {
   id: GameId;
@@ -20,14 +25,28 @@ export const GAMES: GameMeta[] = [
     id: "grid-runner",
     title: "GRIDRUNNER",
     tagline: "Thread the firewall at full burn. Bank every shard.",
-    controls: "HOLD / SPACE to thrust · release to fall",
-    training: "Fine motor control under load",
+    controls: "TAP / SPACE to fly · hold for sustained thrust",
+    training: "Rhythm under pressure",
   },
   {
     id: "purge-protocol",
     title: "PURGE PROTOCOL",
     tagline: "Type hostile payloads out of existence.",
-    controls: "TYPE the payloads · first key locks target",
+    controls: "TYPE the payloads · first key locks target · 1/2/3 = threat level",
     training: "Clean hands, clean entries",
+  },
+  {
+    id: "void-sweeper",
+    title: "VOID SWEEPER",
+    tagline: "The glitch-swarm is coming. Sweep it.",
+    controls: "MOVE pointer/WASD · HOLD to fire · amber cell = overcharge",
+    training: "Target tracking under swarm pressure",
+  },
+  {
+    id: "firewall-routing",
+    title: "FIREWALL ROUTING",
+    tagline: "The routing matrix is scrambled. Feed the servers before the rot wins.",
+    controls: "CLICK tiles to rotate · energize all 3 servers in time",
+    training: "Spatial reasoning against the clock",
   },
 ];

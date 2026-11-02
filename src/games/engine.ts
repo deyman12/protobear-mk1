@@ -18,6 +18,7 @@ export interface Frame {
   dt: number; // clamped seconds
   t: number;  // total seconds since mount
   keys: Set<string>;
+  taps: Set<string>; // keys pressed since last frame (edge, auto-repeat ignored)
   pointer: { x: number; y: number; down: boolean; pressed: boolean };
   typed: string; // printable chars typed since last frame (typing games); consumed + cleared each frame
   sfx: typeof audio;
@@ -122,6 +123,7 @@ export function startCanvasGame(
   if (!ctx) return () => undefined;
 
   const keys = new Set<string>();
+  const taps = new Set<string>();
   const pointer = { x: -999, y: -999, down: false, pressed: false };
   let typed = "";
   let w = 0;
@@ -150,6 +152,7 @@ export function startCanvasGame(
     dt: 0,
     t: 0,
     keys,
+    taps,
     pointer,
     typed: "",
     sfx: audio,
@@ -164,6 +167,7 @@ export function startCanvasGame(
     const k = e.key.toLowerCase();
     if (PREVENT.has(k) || (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) e.preventDefault();
     keys.add(k);
+    if (!e.repeat) taps.add(k);
     if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) typed += k;
   };
   const onTypeEvent = (e: Event) => {
@@ -232,6 +236,7 @@ export function startCanvasGame(
     frame.ctx = ctx;
     frame.typed = typed;
     typed = "";
+    taps.clear();
 
     ctx.save();
     if (shake > 0.2) {

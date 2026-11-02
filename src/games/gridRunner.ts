@@ -8,14 +8,48 @@ import {
 } from "./engine";
 
 /**
- * GRIDRUNNER — pilot a data-drone down the neon grid. Hold (pointer/space)
- * to thrust up, release to fall. Slip through firewall gates, bank shards,
- * don't touch anything that glows red.
+ * GRIDRUNNER — pilot the MK1 recon jet down the neon grid.
+ * TAP to bank up (every press is a thrust impulse — holding keeps re-impulsing),
+ * release to fall. Slip through firewall gates, bank data shards, don't touch
+ * anything that glows red.
  */
 
 const CYAN = "#3ef0ff";
 const AMBER = "#ffb347";
 const RED = "#ff3b5c";
+
+/* ---- pixel jet sprite (top-down, nose pointing right, 16×7) ---- */
+const JET = [
+  ".......gA.......",
+  ".....ggggggg....",
+  "..gggggCCCgggg..",
+  "gggggggCCCgggggg",
+  "..gggggCCCgggg..",
+  ".....ggggggg....",
+  ".......gA.......",
+];
+const JET_PALETTE: Record<string, string> = {
+  g: "#454f5f",
+  C: "#3ef0ff",
+  A: "#ffb347",
+};
+
+function buildJet(scale: number): HTMLCanvasElement {
+  const w = Math.max(...JET.map((r) => r.length));
+  const cv = document.createElement("canvas");
+  cv.width = w * scale;
+  cv.height = JET.length * scale;
+  const ctx = cv.getContext("2d")!;
+  JET.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const color = JET_PALETTE[row[x]];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x * scale, y * scale, scale, scale);
+    }
+  });
+  return cv;
+}
 
 interface Gate { x: number; gapY: number; gapH: number; passed: boolean }
 interface Shard { x: number; y: number; taken: boolean; ph: number }
@@ -32,12 +66,14 @@ export const createGridRunner: GameFactory = (onHud) => {
   let shards = 0;
   let speed = 150;
 
-  const player = { y: 0, vy: 0, r: 9, tilt: 0 };
+  const player = { y: 0, vy: 0, r: 10, tilt: 0 };
   const ghosts: Ghost[] = [];
   const gates: Gate[] = [];
   const shardList: Shard[] = [];
   const mines: Mine[] = [];
   let nextGateX = 320;
+  let jet: HTMLCanvasElement | null = null;
+  let holdBoost = 0;
 
   const status = () => `DIST ${String(Math.floor(dist)).padStart(4, "0")}M // SHARDS ${shards}`;
   const push = () => onHud({ score, best, status: status(), over, record });
@@ -67,12 +103,15 @@ export const createGridRunner: GameFactory = (onHud) => {
     tick(f: Frame) {
       const { ctx, w, h, dt } = f;
       const px = w * 0.28;
-      const thrust = f.pointer.down || f.keys.has(" ") || f.keys.has("arrowup") || f.keys.has("w");
+      const holding = f.pointer.down || f.keys.has(" ") || f.keys.has("arrowup") || f.keys.has("w");
+      const tapped = f.pointer.pressed || f.taps.has(" ") || f.taps.has("arrowup") || f.taps.has("w");
 
-      if (!over && f.pointer.pressed && !started) {
+      if (!jet) jet = buildJet(Math.max(2, Math.round(h / 180)));
+
+      if (!over && tapped && !started) {
         started = true;
         player.y = h * 0.45;
-        player.vy = -120;
+        player.vy = -260;
       }
       if (started && player.y === 0) player.y = h * 0.45;
 
@@ -81,15 +120,23 @@ export const createGridRunner: GameFactory = (onHud) => {
         dist += (speed * dt) / 10;
         score = Math.floor(dist) + shards * 25;
 
-        // physics — smooth accel, velocity-clamped hover
-        const g = 900;
-        player.vy += (thrust ? -g * 1.85 : g) * dt;
-        player.vy = Math.max(-430, Math.min(460, player.vy));
+        // --- tap-to-fly: every press is an impulse; holding re-impulses so
+        //     both play styles feel right ---
+        holdBoost -= dt;
+        if (holding && holdBoost <= 0 && player.vy > -280) {
+          player.vy = -300;
+          holdBoost = 0.16;
+          if (f.pointer.pressed || f.taps.size > 0) f.sfx.play("whoosh", 0.35);
+        }
+
+        // gravity + smoothing
+        player.vy += 980 * dt;
+        player.vy = Math.max(-380, Math.min(460, player.vy));
         player.y += player.vy * dt;
         player.tilt += ((player.vy / 900) - player.tilt) * Math.min(1, dt * 10);
 
         // trail ghosts
-        if (Math.random() < dt * 40) ghosts.push({ x: px, y: player.y, life: 0.35 });
+        if (Math.random() < dt * 40) ghosts.push({ x: px - 14, y: player.y, life: 0.35 });
         for (let i = ghosts.length - 1; i >= 0; i--) {
           ghosts[i].life -= dt;
           ghosts[i].x -= speed * dt;
@@ -102,7 +149,6 @@ export const createGridRunner: GameFactory = (onHud) => {
           const gapH = Math.max(130, 210 - dist * 0.05);
           const gapY = rnd(gapH * 0.6 + 30, h - gapH * 0.6 - 30);
           gates.push({ x: w + 40, gapY, gapH, passed: false });
-          // decorations in the gap: shards always, mines sometimes
           const n = 1 + (Math.random() < 0.5 ? 1 : 0);
           for (let i = 0; i < n; i++) {
             shardList.push({ x: w + 40 + rnd(-14, 14), y: gapY + (n === 1 ? 0 : rnd(-gapH * 0.25, gapH * 0.25)), taken: false, ph: rnd(0, 6) });
@@ -156,7 +202,6 @@ export const createGridRunner: GameFactory = (onHud) => {
       }
 
       // ================= render =================
-      // hard clear (parallax needs it)
       ctx.fillStyle = "#08090c";
       ctx.fillRect(0, 0, w, h);
 
@@ -195,7 +240,6 @@ export const createGridRunner: GameFactory = (onHud) => {
       for (const gt of gates) {
         const topH = gt.gapY - gt.gapH / 2;
         const botY = gt.gapY + gt.gapH / 2;
-        // hazard-striped wall faces
         ctx.fillStyle = "rgba(255,179,71,0.12)";
         ctx.fillRect(gt.x, 0, 22, topH);
         ctx.fillRect(gt.x, botY, 22, h - botY);
@@ -207,7 +251,6 @@ export const createGridRunner: GameFactory = (onHud) => {
         ctx.strokeRect(gt.x, -4, 22, topH + 4);
         ctx.strokeRect(gt.x, botY, 22, h - botY + 4);
         ctx.restore();
-        // gap markers
         ctx.save();
         ctx.strokeStyle = "rgba(62,240,255,0.5)";
         ctx.setLineDash([3, 5]);
@@ -265,59 +308,52 @@ export const createGridRunner: GameFactory = (onHud) => {
         ctx.globalAlpha = (gho.life / 0.35) * 0.3;
         ctx.fillStyle = CYAN;
         ctx.beginPath();
-        ctx.arc(gho.x, gho.y, player.r * 0.9, 0, Math.PI * 2);
+        ctx.arc(gho.x, gho.y, 6, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // drone
-      if (started || over) {
+      // jet
+      if ((started || over) && jet) {
         ctx.save();
-        ctx.translate(px, player.y);
-        ctx.rotate(player.tilt * 0.6);
-        ctx.shadowColor = CYAN;
-        ctx.shadowBlur = 16;
-        ctx.fillStyle = "#0d1420";
-        ctx.strokeStyle = CYAN;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(13, 0);
-        ctx.lineTo(-8, -8);
-        ctx.lineTo(-4, 0);
-        ctx.lineTo(-8, 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // thruster
-        if (thrust && !over) {
-          ctx.fillStyle = AMBER;
+        ctx.translate(px - jet.width / 2 + 6, player.y);
+        ctx.rotate(Math.max(-0.5, Math.min(0.5, player.tilt * 0.7)));
+        // exhaust flame
+        if (holding && !over) {
+          const fl = 8 + Math.random() * 10;
+          ctx.save();
           ctx.shadowColor = AMBER;
-          const fl = 6 + Math.random() * 8;
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = Math.random() < 0.5 ? AMBER : "#ff8a3d";
           ctx.beginPath();
-          ctx.moveTo(-6, -3);
-          ctx.lineTo(-6 - fl, 0);
-          ctx.lineTo(-6, 3);
+          ctx.moveTo(-jet.width / 2 + 2, -3);
+          ctx.lineTo(-jet.width / 2 - fl, 0);
+          ctx.lineTo(-jet.width / 2 + 2, 3);
           ctx.closePath();
           ctx.fill();
+          ctx.restore();
         }
+        ctx.shadowColor = CYAN;
+        ctx.shadowBlur = 12;
+        ctx.drawImage(jet, -jet.width / 2, -jet.height / 2);
         ctx.restore();
       }
 
       // start / end screens
       if (!started && !over) {
         monoText(ctx, "GRIDRUNNER", w / 2, h * 0.36, 26, CYAN, "center", 16);
-        monoText(ctx, "HOLD TO THRUST — RELEASE TO FALL", w / 2, h * 0.36 + 32, 13, AMBER);
+        monoText(ctx, "TAP / PRESS TO BANK UP — HOLD FOR SUSTAINED THRUST", w / 2, h * 0.36 + 32, 13, AMBER);
         monoText(ctx, "SLIP THE GATES // BANK THE SHARDS // DODGE RED", w / 2, h * 0.36 + 54, 11, "rgba(232,236,241,0.6)");
         const a = 0.5 + 0.5 * Math.sin(f.t * 5);
         ctx.save();
         ctx.globalAlpha = a;
-        monoText(ctx, "HOLD / CLICK TO LAUNCH", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.85)");
+        monoText(ctx, "TAP / HOLD TO LAUNCH", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.85)");
         ctx.restore();
       }
       if (over) {
         ctx.fillStyle = "rgba(8,9,12,0.7)";
         ctx.fillRect(0, 0, w, h);
-        monoText(ctx, "DRONE DOWN", w / 2, h * 0.38, 26, RED, "center", 18);
+        monoText(ctx, "JET DOWN", w / 2, h * 0.38, 26, RED, "center", 18);
         monoText(ctx, `${Math.floor(dist)}M  //  ${shards} SHARDS  //  SCORE ${score}`, w / 2, h * 0.38 + 34, 14, CYAN);
         if (record) monoText(ctx, "◆ NEW RECORD ◆", w / 2, h * 0.38 + 56, 13, AMBER);
         const a = 0.5 + 0.5 * Math.sin(f.t * 5);
