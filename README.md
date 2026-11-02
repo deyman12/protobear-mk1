@@ -1,0 +1,40 @@
+# PROTOBEAR MK1 — Defending the Digital Frontier
+
+An immersive, cinematic 3D cyber-warfare website featuring an original anthropomorphic
+bear mascot, built entirely from **procedural Three.js geometry** — no external 3D assets.
+
+## Stack
+React 18 · TypeScript · Three.js · @react-three/fiber · @react-three/drei · GSAP-ready scroll
+choreography · Framer Motion · custom GLSL shaders (atmosphere + particle field) · Tailwind.
+
+## Features
+- Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
+  micro-movement, head tracking, idle weapon sway, weight shift).
+- Mouse-follow interaction and scroll-driven camera transitions.
+- Volumetric atmosphere shell, instanced particle field, instanced digital debris.
+- Floating holographic panels and glowing glyph environment.
+- Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
+  hover-reactive equipment inspection, animated counters.
+- Adaptive quality (DPR + particle counts), `prefers-reduced-motion` support.
+- Proper Three.js disposal of geometry/materials on unmount.
+
+## Setup
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+### Verify / build
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
+
+## Notes
+- `CyberSymbols.tsx` (Text3D glyphs) needs `public/fonts/helvetiker_bold.typeface.json`.
+  If you don't want the font file, remove the `<CyberSymbols />` line in
+  `src/components/canvas/Experience.tsx` — the particle + debris fields already provide the
+  floating-symbol atmosphere procedurally.
+- All pixel/material tuning is centralized in each canvas component; nothing is faked.
+- Target 60 FPS on modern desktop; quality auto-downgrades on mobile / low-core devices.

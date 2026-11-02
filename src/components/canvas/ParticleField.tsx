@@ -1,0 +1,72 @@
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { particleFrag, particleVert } from "@/shaders/particleShader";
+import type { Quality } from "@/hooks/useAdaptiveQuality";
+
+const COUNT_BY_QUALITY = { low: 900, medium: 2400, high: 4200 } as const;
+
+export function ParticleField({ quality, reduced }: { quality: Quality; reduced: boolean }) {
+  const points = useRef<THREE.Points>(null);
+  const material = useRef<THREE.ShaderMaterial>(null);
+
+  const { geometry, uniforms } = useMemo(() => {
+    const count = COUNT_BY_QUALITY[quality];
+    const positions = new Float32Array(count * 3);
+    const scales = new Float32Array(count);
+    const seeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 34;
+      positions[i * 3 + 1] = (Math.random() - 0.2) * 16;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+      scales[i] = 0.4 + Math.random() * 1.4;
+      seeds[i] = Math.random();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aScale", new THREE.BufferAttribute(scales, 1));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+
+    return {
+      geometry: geo,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uSize: { value: 42 },
+        uColorCyan: { value: new THREE.Color("#3ef0ff") },
+        uColorAmber: { value: new THREE.Color("#ffb347") },
+      },
+    };
+  }, [quality]);
+
+  useFrame((_, dt) => {
+    if (reduced || !material.current) return;
+    material.current.uniforms.uTime.value += dt;
+    if (points.current) points.current.rotation.y += dt * 0.012;
+  });
+
+  // dispose geometry on unmount / quality change
+  const cleanup = useMemo(
+    () => () => {
+      geometry.dispose();
+    },
+    [geometry]
+  );
+
+  return (
+    <points ref={points} frustumCulled={false} dispose={null} onPointerMissed={() => cleanup()}>
+      <primitive object={geometry} attach="geometry" />
+      <shaderMaterial
+        ref={material}
+        args={[{
+          uniforms,
+          vertexShader: particleVert,
+          fragmentShader: particleFrag,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }]}
+      />
+    </points>
+  );
+}
