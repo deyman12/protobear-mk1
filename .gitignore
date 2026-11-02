@@ -5,3 +5,9 @@ dist-ssr
 *.tsbuildinfo
 .DS_Store
 *.log
+
+# local-only planning docs
+planning/
+
+# local-only completion/work reports
+reports/
