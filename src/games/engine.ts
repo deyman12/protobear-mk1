@@ -123,7 +123,7 @@ export function startCanvasGame(
   if (!ctx) return () => undefined;
 
   const keys = new Set<string>();
-  const taps = new Set<string>();
+  let taps = new Set<string>();
   const pointer = { x: -999, y: -999, down: false, pressed: false };
   let typed = "";
   let w = 0;
@@ -236,7 +236,10 @@ export function startCanvasGame(
     frame.ctx = ctx;
     frame.typed = typed;
     typed = "";
-    taps.clear();
+    // hand this frame's key-tap set to the game, start a fresh accumulator
+    // (clearing the shared set in place would empty it before tick sees it)
+    frame.taps = taps;
+    taps = new Set();
 
     ctx.save();
     if (shake > 0.2) {
