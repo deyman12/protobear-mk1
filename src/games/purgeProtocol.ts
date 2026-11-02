@@ -1,0 +1,276 @@
+import {
+  monoText,
+  rnd,
+  pick,
+  submitScore,
+  getHighScore,
+  type Frame,
+  type GameFactory,
+} from "./engine";
+
+/**
+ * PURGE PROTOCOL — type hostile payloads out of existence before they reach
+ * the shield. First keystroke locks the nearest matching word; finish it to
+ * purge. Wrong keys break your combo.
+ */
+
+const CYAN = "#3ef0ff";
+const AMBER = "#ffb347";
+const RED = "#ff3b5c";
+
+const WORDS = [
+  "rootkit", "botnet", "phishing", "ransomware", "zeroday", "darkweb",
+  "firewall", "sentinel", "protobear", "datagram", "overflow", "keylogger",
+  "spoofing", "malware", "trojan", "backdoor", "honeypot", "cipher",
+  "payload", "handshake", "breach", "glitch", "packet", "daemon",
+  "kernel", "exploit", "bruteforce", "worm", "virus", "injection",
+  "sniffer", "proxy", "ddos", "spam", "revoke", "quarantine",
+];
+
+interface Word {
+  text: string; typed: number; x: number; y: number;
+  speed: number; locked: boolean; flash: number;
+}
+interface Part { x: number; y: number; vx: number; vy: number; life: number; ch: string }
+
+export const createPurgeProtocol: GameFactory = (onHud) => {
+  let started = false;
+  let over = false;
+  let record = false;
+  let score = 0;
+  let best = getHighScore("purge-protocol");
+  let integrity = 3;
+  let combo = 1;
+  let spawnT = 1;
+  let flash = 0;
+  let keystrokes = 0;
+  let hits = 0;
+
+  const words: Word[] = [];
+  const parts: Part[] = [];
+  const shieldX = () => 90;
+
+  const status = () => `INTEGRITY ${integrity}/3 // COMBO x${combo}`;
+  const push = () => onHud({ score, best, status: status(), over, record });
+
+  const reset = () => {
+    started = false; over = false; record = false;
+    score = 0; integrity = 3; combo = 1; spawnT = 1; flash = 0;
+    keystrokes = 0; hits = 0;
+    words.length = 0; parts.length = 0;
+    push();
+  };
+
+  const purge = (wd: Word, f: Frame, i: number) => {
+    words.splice(i, 1);
+    combo = Math.min(9, combo + 1);
+    const gained = wd.text.length * 10 * combo;
+    score += gained;
+    hits += wd.text.length;
+    for (const ch of wd.text) {
+      parts.push({ x: wd.x + rnd(-20, 60), y: wd.y, vx: rnd(-60, 160), vy: rnd(-140, -40), life: rnd(0.4, 0.8), ch });
+    }
+    f.sfx.play("purge");
+  };
+
+  const laneY = (f: Frame) => {
+    const lanes = [0.24, 0.38, 0.52, 0.66, 0.8].map((p) => p * f.h);
+    const used = new Set(words.map((w2) => w2.y));
+    const free = lanes.filter((l) => !used.has(l));
+    return free.length ? pick(free) : pick(lanes);
+  };
+
+  return {
+    tick(f: Frame) {
+      const { ctx, w, h, dt } = f;
+
+      if (!started) {
+        if (f.pointer.pressed || f.keys.has("enter") || f.typed.length > 0) {
+          started = true;
+          f.sfx.play("click");
+        }
+      } else if (!over) {
+        // ---- spawn ----
+        spawnT -= dt;
+        const maxWords = Math.min(5, 2 + Math.floor(f.t / 25));
+        if (spawnT <= 0 && words.length < maxWords) {
+          words.push({
+            text: pick(WORDS), typed: 0, x: w + 30, y: laneY(f),
+            speed: Math.min(84, 26 + f.t * 0.55) * rnd(0.85, 1.2),
+            locked: false, flash: 0,
+          });
+          spawnT = Math.max(1.0, 2.6 - f.t * 0.045) * rnd(0.8, 1.25);
+        }
+
+        // ---- typing ----
+        if (f.typed) {
+          for (const ch of f.typed.toLowerCase()) {
+            if (ch === " ") continue;
+            keystrokes += 1;
+            let target = words.find((wd) => wd.locked);
+            if (!target) {
+              // lock the closest word whose next char matches
+              let bx = Infinity;
+              for (const wd of words) {
+                if (wd.text[wd.typed] === ch && wd.x < bx) {
+                  bx = wd.x;
+                  target = wd;
+                }
+              }
+              if (target) target.locked = true;
+            }
+            if (target && target.text[target.typed] === ch) {
+              target.typed += 1;
+              hits += 1;
+              f.sfx.play("clack", 0.7);
+              if (target.typed >= target.text.length) {
+                const i = words.indexOf(target);
+                purge(target, f, i);
+              }
+            } else {
+              combo = 1;
+              if (target) target.flash = 0.25;
+              f.sfx.play("deny", 0.5);
+            }
+          }
+        }
+
+        // ---- movement / shield breach ----
+        for (let i = words.length - 1; i >= 0; i--) {
+          const wd = words[i];
+          wd.x -= wd.speed * dt;
+          if (wd.flash > 0) wd.flash -= dt;
+          if (wd.x < shieldX() + 14) {
+            words.splice(i, 1);
+            integrity -= 1;
+            combo = 1;
+            flash = 0.4;
+            f.shake(8);
+            f.sfx.play("boom", 0.7);
+            if (integrity <= 0) {
+              integrity = 0;
+              over = true;
+              record = submitScore("purge-protocol", score);
+              f.sfx.play("gameover");
+              if (record) f.sfx.play("chime");
+            }
+          }
+        }
+      } else if (over && f.pointer.pressed) {
+        reset();
+      }
+
+      // particles
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 260 * dt;
+        if (p.life <= 0) parts.splice(i, 1);
+      }
+      if (flash > 0) flash -= dt;
+
+      // ================= render =================
+      ctx.fillStyle = "#08090c";
+      ctx.fillRect(0, 0, w, h);
+
+      // faint column grid
+      ctx.strokeStyle = "rgba(62,240,255,0.05)";
+      ctx.lineWidth = 1;
+      for (let gx = shieldX() + 40; gx < w; gx += 72) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+
+      // shield wall
+      ctx.save();
+      ctx.strokeStyle = integrity > 1 ? CYAN : integrity > 0 ? AMBER : RED;
+      ctx.shadowColor = ctx.strokeStyle as string;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(shieldX(), 0);
+      ctx.lineTo(shieldX(), h);
+      ctx.stroke();
+      ctx.restore();
+      // integrity pips
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < integrity ? CYAN : "rgba(232,236,241,0.15)";
+        ctx.fillRect(shieldX() - 26, h * 0.42 + i * 18, 16, 6);
+      }
+      monoText(ctx, "SHIELD", shieldX() - 34, h * 0.42 - 10, 10, "rgba(232,236,241,0.5)", "left", 0);
+
+      // words
+      for (const wd of words) {
+        const done = wd.text.slice(0, wd.typed);
+        const rest = wd.text.slice(wd.typed);
+        ctx.save();
+        ctx.font = `600 16px "JetBrains Mono", monospace`;
+        ctx.textBaseline = "middle";
+        const doneW = ctx.measureText(done).width;
+        // bracket the locked target
+        if (wd.locked) {
+          ctx.strokeStyle = "rgba(62,240,255,0.45)";
+          ctx.strokeRect(wd.x - 12, wd.y - 15, ctx.measureText(wd.text).width + 24, 30);
+        }
+        if (done) {
+          ctx.shadowColor = CYAN;
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = CYAN;
+          ctx.fillText(done, wd.x, wd.y);
+        }
+        ctx.shadowColor = wd.flash > 0 ? RED : "transparent";
+        ctx.shadowBlur = wd.flash > 0 ? 12 : 0;
+        ctx.fillStyle = wd.flash > 0 ? RED : "rgba(255,122,110,0.85)";
+        ctx.fillText(rest, wd.x + doneW, wd.y);
+        ctx.restore();
+      }
+
+      // purge particles
+      ctx.save();
+      for (const p of parts) {
+        ctx.globalAlpha = Math.min(1, p.life / 0.4);
+        ctx.fillStyle = CYAN;
+        ctx.font = `600 14px "JetBrains Mono", monospace`;
+        ctx.fillText(p.ch, p.x, p.y);
+      }
+      ctx.restore();
+
+      // breach flash
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(255,59,92,${flash * 0.5})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // start / end screens
+      if (!started && !over) {
+        monoText(ctx, "PURGE PROTOCOL", w / 2, h * 0.36, 26, CYAN, "center", 16);
+        monoText(ctx, "TYPE THE PAYLOADS BEFORE THEY REACH THE SHIELD", w / 2, h * 0.36 + 32, 13, AMBER);
+        monoText(ctx, "FIRST KEY LOCKS THE NEAREST MATCH — MISKEYS BREAK COMBO", w / 2, h * 0.36 + 54, 11, "rgba(232,236,241,0.6)");
+        const a = 0.5 + 0.5 * Math.sin(f.t * 5);
+        ctx.save();
+        ctx.globalAlpha = a;
+        monoText(ctx, "PRESS ANY KEY / TAP TO JACK IN", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.85)");
+        ctx.restore();
+      }
+      if (over) {
+        ctx.fillStyle = "rgba(8,9,12,0.72)";
+        ctx.fillRect(0, 0, w, h);
+        monoText(ctx, "SHIELD COLLAPSED", w / 2, h * 0.36, 26, RED, "center", 18);
+        const mins = Math.max(f.t, 1) / 60;
+        const wpm = Math.round(hits / 5 / mins);
+        const acc = keystrokes ? Math.round((hits / keystrokes) * 100) : 100;
+        monoText(ctx, `SCORE ${score}  //  ${wpm} WPM  //  ${acc}% ACC`, w / 2, h * 0.36 + 34, 14, CYAN);
+        if (record) monoText(ctx, "◆ NEW RECORD ◆", w / 2, h * 0.36 + 56, 13, AMBER);
+        const a = 0.5 + 0.5 * Math.sin(f.t * 5);
+        ctx.save();
+        ctx.globalAlpha = a;
+        monoText(ctx, "CLICK / TAP TO RE-ENGAGE", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.8)");
+        ctx.restore();
+        if (score > best) best = score;
+      }
+
+      push();
+    },
+  };
+};

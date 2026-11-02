@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* vendored for full offline play — latin subsets, variable weight */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
 }
@@ -30,6 +46,85 @@ body,
 
 .hud-line { border-color: rgba(62, 240, 255, 0.28); }
 .text-glow { text-shadow: 0 0 14px rgba(62, 240, 255, 0.55), 0 0 34px rgba(62, 240, 255, 0.25); }
+
+/* ---------- pixel bear mascot ---------- */
+.pb-bear { image-rendering: pixelated; }
+
+.pb-bubble {
+  padding: 4px 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #3ef0ff;
+  background: rgba(8, 9, 12, 0.92);
+  border: 1px solid rgba(62, 240, 255, 0.45);
+  box-shadow: 0 0 14px rgba(62, 240, 255, 0.18), inset 0 0 8px rgba(62, 240, 255, 0.06);
+}
+.pb-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  transform: rotate(45deg);
+  background: rgba(8, 9, 12, 0.92);
+  border-right: 1px solid rgba(62, 240, 255, 0.45);
+  border-bottom: 1px solid rgba(62, 240, 255, 0.45);
+}
+
+/* card under attack — shake + red breach flash */
+@keyframes pb-hit-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-4px, 1px) rotate(-0.35deg); }
+  30% { transform: translate(4px, -1px) rotate(0.35deg); }
+  45% { transform: translate(-3px, -1px); }
+  60% { transform: translate(3px, 1px); }
+  80% { transform: translate(-1px, 0); }
+}
+.pb-hit {
+  animation: pb-hit-shake 0.5s steps(6, end) both;
+  border-color: rgba(255, 91, 91, 0.8) !important;
+  box-shadow: 0 0 26px rgba(255, 59, 92, 0.35) !important;
+}
+
+/* floating damage chip */
+@keyframes pb-dmg-float {
+  0% { opacity: 0; transform: translateY(4px); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-30px); }
+}
+.pb-dmg {
+  position: absolute;
+  z-index: 1;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ff5b5b;
+  text-shadow: 0 0 10px rgba(255, 59, 92, 0.7);
+  animation: pb-dmg-float 1s ease-out both;
+  pointer-events: none;
+}
+
+/* HUD threat ticker swap */
+@keyframes pb-ticker-in {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.pb-ticker { animation: pb-ticker-in 0.4s ease-out both; }
+
+/* ---------- arcade overlay ---------- */
+.pb-scan {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }

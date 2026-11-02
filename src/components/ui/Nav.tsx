@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { audio } from "@/audio/miniAudio";
 import { USERNAME } from "@/lib/constants";
 
 const LINKS = [
   { href: "#mission", label: "MISSION" },
   { href: "#intel", label: "INTEL" },
   { href: "#profile", label: "PROFILE" },
+  { href: "#arcade", label: "ARCADE" },
 ];
 
 export function Nav() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [muted, setMuted] = useState(audio.muted);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 40);
@@ -48,6 +51,20 @@ export function Nav() {
               <span className="absolute -bottom-1 left-0 h-px w-0 bg-cyan transition-all duration-300 group-hover:w-full" />
             </a>
           ))}
+          <button
+            aria-label={muted ? "Enable sound" : "Mute sound"}
+            aria-pressed={!muted}
+            onClick={() => {
+              audio.init();
+              const m = audio.toggleMuted();
+              setMuted(m);
+              if (!m) audio.play("toggle");
+            }}
+            onMouseEnter={() => audio.play("blip", 0.5)}
+            className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+          >
+            {muted ? "[SND OFF]" : "[SND ON]"}
+          </button>
           <a
             href="#enter"
             className="rounded-sm border border-amber/50 px-4 py-2 font-mono text-xs tracking-[0.2em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_20px_rgba(255,179,71,0.35)]"
@@ -84,6 +101,17 @@ export function Nav() {
           <a href="#enter" onClick={() => setOpen(false)} className="block py-3 font-mono text-sm tracking-[0.2em] text-amber">
             DEPLOY
           </a>
+          <button
+            onClick={() => {
+              audio.init();
+              const m = audio.toggleMuted();
+              setMuted(m);
+              if (!m) audio.play("toggle");
+            }}
+            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/50"
+          >
+            SOUND: {muted ? "OFF" : "ON"}
+          </button>
         </div>
       )}
     </motion.nav>

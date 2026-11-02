@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { audio } from "@/audio/miniAudio";
+import { GAMES, type GameId } from "@/content/games";
+import { getHighScore, HS_EVENT } from "@/games/engine";
+import { GameOverlay } from "./GameOverlay";
+
+/** Little inline SVG emblems per cabinet. */
+function Emblem({ id }: { id: GameId }) {
+  if (id === "packet-storm") {
+    return (
+      <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
+        <circle cx="24" cy="24" r="14" fill="none" stroke="#3ef0ff" strokeWidth="2" strokeDasharray="6 5" />
+        <circle cx="24" cy="24" r="5" fill="#3ef0ff" opacity="0.5" />
+        <path d="M24 2v9M24 37v9M2 24h9M37 24h9" stroke="#ffb347" strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (id === "grid-runner") {
+    return (
+      <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
+        <path d="M10 34 24 20l14 14M10 22 24 8l14 14" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M24 40v-6" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
+      <path d="M14 8h-6v32h6M34 8h6v32h-6" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 30h12" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 16h8M18 22h12" stroke="#3ef0ff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+    </svg>
+  );
+}
+
+export function Arcade() {
+  const [active, setActive] = useState<GameId | null>(null);
+  const [hsTick, setHsTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setHsTick((v) => v + 1);
+    window.addEventListener(HS_EVENT, refresh);
+    return () => window.removeEventListener(HS_EVENT, refresh);
+  }, []);
+
+  return (
+    <section id="arcade" className="relative px-5 py-28" data-hs-tick={hsTick}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.6 }}
+      >
+        <p className="font-mono text-xs tracking-[0.4em] text-cyan">// 04 — TRAINING SIMS</p>
+        <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">The Grid doesn&apos;t sleep.</h2>
+        <p className="mt-4 max-w-xl text-white/50">
+          Three field sims, streamed straight from MK1&apos;s neuro-helm. Fully offline —
+          the simulator runs on your machine, not ours. High scores persist on this terminal.
+        </p>
+      </motion.div>
+
+      <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {GAMES.map((g, i) => (
+          <motion.article
+            key={g.id}
+            data-bear-card
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5, delay: i * 0.1 }}
+            className="group relative flex flex-col overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm transition-colors hover:border-cyan/40"
+          >
+            <div className="flex items-start justify-between">
+              <Emblem id={g.id} />
+              <span className="font-mono text-[10px] tracking-[0.3em] text-white/30">
+                SIM-{String(i + 1).padStart(2, "0")}
+              </span>
+            </div>
+
+            <h3 className="mt-6 font-display text-xl font-bold tracking-wide text-white/90">{g.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>
+
+            <div className="mt-5 space-y-1.5 font-mono text-[11px]">
+              <div className="text-white/35">
+                <span className="text-cyan/70">CTL</span> {g.controls}
+              </div>
+              <div className="text-white/35">
+                <span className="text-amber/70">BEST</span>{" "}
+                <span className="text-white/70">{getHighScore(g.id).toLocaleString("en-US")}</span>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                audio.init();
+                audio.play("click");
+                setActive(g.id);
+              }}
+              className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgba(62,240,255,0.25)]"
+            >
+              ▸ LAUNCH SIM
+            </button>
+          </motion.article>
+        ))}
+      </div>
+
+      {active && <GameOverlay gameId={active} onClose={() => setActive(null)} />}
+    </section>
+  );
+}

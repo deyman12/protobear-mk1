@@ -1,0 +1,334 @@
+import {
+  monoText,
+  rnd,
+  submitScore,
+  getHighScore,
+  type Frame,
+  type GameFactory,
+} from "./engine";
+
+/**
+ * GRIDRUNNER — pilot a data-drone down the neon grid. Hold (pointer/space)
+ * to thrust up, release to fall. Slip through firewall gates, bank shards,
+ * don't touch anything that glows red.
+ */
+
+const CYAN = "#3ef0ff";
+const AMBER = "#ffb347";
+const RED = "#ff3b5c";
+
+interface Gate { x: number; gapY: number; gapH: number; passed: boolean }
+interface Shard { x: number; y: number; taken: boolean; ph: number }
+interface Mine { x: number; y: number; ph: number }
+interface Ghost { x: number; y: number; life: number }
+
+export const createGridRunner: GameFactory = (onHud) => {
+  let started = false; // waits for first press
+  let over = false;
+  let record = false;
+  let score = 0;
+  let best = getHighScore("grid-runner");
+  let dist = 0;
+  let shards = 0;
+  let speed = 150;
+
+  const player = { y: 0, vy: 0, r: 9, tilt: 0 };
+  const ghosts: Ghost[] = [];
+  const gates: Gate[] = [];
+  const shardList: Shard[] = [];
+  const mines: Mine[] = [];
+  let nextGateX = 320;
+
+  const status = () => `DIST ${String(Math.floor(dist)).padStart(4, "0")}M // SHARDS ${shards}`;
+  const push = () => onHud({ score, best, status: status(), over, record });
+
+  const reset = () => {
+    started = false; over = false; record = false;
+    score = 0; dist = 0; shards = 0; speed = 150;
+    player.y = 0; player.vy = 0; player.tilt = 0;
+    ghosts.length = 0; gates.length = 0; shardList.length = 0; mines.length = 0;
+    nextGateX = 320;
+    push();
+  };
+
+  const die = (f: Frame) => {
+    over = true;
+    record = submitScore("grid-runner", score);
+    f.shake(12);
+    f.sfx.play("boom");
+    f.sfx.play("gameover");
+    if (record) f.sfx.play("chime");
+  };
+
+  const hitRect = (x: number, y: number, w: number, h: number, px: number, py: number, r: number) =>
+    px + r > x && px - r < x + w && py + r > y && py - r < y + h;
+
+  return {
+    tick(f: Frame) {
+      const { ctx, w, h, dt } = f;
+      const px = w * 0.28;
+      const thrust = f.pointer.down || f.keys.has(" ") || f.keys.has("arrowup") || f.keys.has("w");
+
+      if (!over && f.pointer.pressed && !started) {
+        started = true;
+        player.y = h * 0.45;
+        player.vy = -120;
+      }
+      if (started && player.y === 0) player.y = h * 0.45;
+
+      if (started && !over) {
+        speed = Math.min(520, 150 + dist * 0.55);
+        dist += (speed * dt) / 10;
+        score = Math.floor(dist) + shards * 25;
+
+        // physics — smooth accel, velocity-clamped hover
+        const g = 900;
+        player.vy += (thrust ? -g * 1.85 : g) * dt;
+        player.vy = Math.max(-430, Math.min(460, player.vy));
+        player.y += player.vy * dt;
+        player.tilt += ((player.vy / 900) - player.tilt) * Math.min(1, dt * 10);
+
+        // trail ghosts
+        if (Math.random() < dt * 40) ghosts.push({ x: px, y: player.y, life: 0.35 });
+        for (let i = ghosts.length - 1; i >= 0; i--) {
+          ghosts[i].life -= dt;
+          ghosts[i].x -= speed * dt;
+          if (ghosts[i].life <= 0) ghosts.splice(i, 1);
+        }
+
+        // spawn gates ahead
+        nextGateX -= speed * dt;
+        if (nextGateX <= 0) {
+          const gapH = Math.max(130, 210 - dist * 0.05);
+          const gapY = rnd(gapH * 0.6 + 30, h - gapH * 0.6 - 30);
+          gates.push({ x: w + 40, gapY, gapH, passed: false });
+          // decorations in the gap: shards always, mines sometimes
+          const n = 1 + (Math.random() < 0.5 ? 1 : 0);
+          for (let i = 0; i < n; i++) {
+            shardList.push({ x: w + 40 + rnd(-14, 14), y: gapY + (n === 1 ? 0 : rnd(-gapH * 0.25, gapH * 0.25)), taken: false, ph: rnd(0, 6) });
+          }
+          if (Math.random() < Math.min(0.5, 0.12 + dist * 0.0004)) {
+            mines.push({ x: w + 40 + rnd(120, 260), y: rnd(60, h - 60), ph: rnd(0, 6) });
+          }
+          nextGateX = Math.max(150, 260 - dist * 0.04) + rnd(-20, 40);
+        }
+
+        // scroll + collide
+        for (let i = gates.length - 1; i >= 0; i--) {
+          const gt = gates[i];
+          gt.x -= speed * dt;
+          if (!gt.passed && gt.x + 22 < px) {
+            gt.passed = true;
+            score += 10;
+          }
+          if (hitRect(gt.x, 0, 22, gt.gapY - gt.gapH / 2, px, player.y, player.r) ||
+              hitRect(gt.x, gt.gapY + gt.gapH / 2, 22, h, px, player.y, player.r)) {
+            die(f);
+          }
+          if (gt.x < -40) gates.splice(i, 1);
+        }
+        for (let i = shardList.length - 1; i >= 0; i--) {
+          const s = shardList[i];
+          s.x -= speed * dt;
+          s.ph += dt * 4;
+          if (Math.hypot(s.x - px, s.y - player.y) < player.r + 11) {
+            shardList.splice(i, 1);
+            shards += 1;
+            score += 25;
+            f.sfx.play("pickup");
+          } else if (s.x < -30) shardList.splice(i, 1);
+        }
+        for (let i = mines.length - 1; i >= 0; i--) {
+          const m = mines[i];
+          m.x -= speed * dt;
+          m.ph += dt * 3;
+          const my = m.y + Math.sin(m.ph) * 14;
+          if (Math.hypot(m.x - px, my - player.y) < player.r + 12) die(f);
+          if (m.x < -30) mines.splice(i, 1);
+        }
+        // floor / ceiling
+        if (player.y < player.r || player.y > h - player.r) {
+          player.y = Math.max(player.r, Math.min(h - player.r, player.y));
+          die(f);
+        }
+      } else if (over && f.pointer.pressed) {
+        reset();
+      }
+
+      // ================= render =================
+      // hard clear (parallax needs it)
+      ctx.fillStyle = "#08090c";
+      ctx.fillRect(0, 0, w, h);
+
+      // far stars
+      ctx.save();
+      for (let i = 0; i < 46; i++) {
+        const sx = (i * 137.5 - dist * 2) % (w + 20);
+        const sy = (i * 89.7) % h;
+        const tw = 0.25 + 0.2 * Math.sin(f.t * 2 + i);
+        ctx.fillStyle = `rgba(232,236,241,${tw})`;
+        ctx.fillRect(((sx % (w + 20)) + w + 20) % (w + 20), sy, 2, 2);
+      }
+      ctx.restore();
+
+      // mid parallax grid columns
+      ctx.strokeStyle = "rgba(62,240,255,0.07)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 12; i++) {
+        const gx = ((i * 120 - dist * 6) % (w + 120) + w + 120) % (w + 120) - 60;
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      // floor + ceiling energy lines
+      ctx.save();
+      ctx.shadowColor = CYAN;
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = "rgba(62,240,255,0.5)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 1.5); ctx.lineTo(w, 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, h - 1.5); ctx.lineTo(w, h - 1.5); ctx.stroke();
+      ctx.restore();
+
+      // gates
+      for (const gt of gates) {
+        const topH = gt.gapY - gt.gapH / 2;
+        const botY = gt.gapY + gt.gapH / 2;
+        // hazard-striped wall faces
+        ctx.fillStyle = "rgba(255,179,71,0.12)";
+        ctx.fillRect(gt.x, 0, 22, topH);
+        ctx.fillRect(gt.x, botY, 22, h - botY);
+        ctx.save();
+        ctx.shadowColor = AMBER;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gt.x, -4, 22, topH + 4);
+        ctx.strokeRect(gt.x, botY, 22, h - botY + 4);
+        ctx.restore();
+        // gap markers
+        ctx.save();
+        ctx.strokeStyle = "rgba(62,240,255,0.5)";
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        ctx.moveTo(gt.x + 11, topH);
+        ctx.lineTo(gt.x + 11, botY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // shards
+      for (const s of shardList) {
+        if (s.taken) continue;
+        const y = s.y + Math.sin(s.ph) * 3;
+        ctx.save();
+        ctx.translate(s.x, y);
+        ctx.rotate(s.ph * 0.5);
+        ctx.shadowColor = CYAN;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = CYAN;
+        ctx.beginPath();
+        ctx.moveTo(0, -8); ctx.lineTo(6, 0); ctx.lineTo(0, 8); ctx.lineTo(-6, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // mines
+      for (const m of mines) {
+        const y = m.y + Math.sin(m.ph) * 14;
+        ctx.save();
+        ctx.translate(m.x, y);
+        ctx.rotate(m.ph);
+        ctx.shadowColor = RED;
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = RED;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI / 4) * i;
+          const rr = i % 2 === 0 ? 11 : 6;
+          i === 0 ? ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,59,92,0.4)";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // trail ghosts
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const gho of ghosts) {
+        ctx.globalAlpha = (gho.life / 0.35) * 0.3;
+        ctx.fillStyle = CYAN;
+        ctx.beginPath();
+        ctx.arc(gho.x, gho.y, player.r * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // drone
+      if (started || over) {
+        ctx.save();
+        ctx.translate(px, player.y);
+        ctx.rotate(player.tilt * 0.6);
+        ctx.shadowColor = CYAN;
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#0d1420";
+        ctx.strokeStyle = CYAN;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(13, 0);
+        ctx.lineTo(-8, -8);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // thruster
+        if (thrust && !over) {
+          ctx.fillStyle = AMBER;
+          ctx.shadowColor = AMBER;
+          const fl = 6 + Math.random() * 8;
+          ctx.beginPath();
+          ctx.moveTo(-6, -3);
+          ctx.lineTo(-6 - fl, 0);
+          ctx.lineTo(-6, 3);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // start / end screens
+      if (!started && !over) {
+        monoText(ctx, "GRIDRUNNER", w / 2, h * 0.36, 26, CYAN, "center", 16);
+        monoText(ctx, "HOLD TO THRUST — RELEASE TO FALL", w / 2, h * 0.36 + 32, 13, AMBER);
+        monoText(ctx, "SLIP THE GATES // BANK THE SHARDS // DODGE RED", w / 2, h * 0.36 + 54, 11, "rgba(232,236,241,0.6)");
+        const a = 0.5 + 0.5 * Math.sin(f.t * 5);
+        ctx.save();
+        ctx.globalAlpha = a;
+        monoText(ctx, "HOLD / CLICK TO LAUNCH", w / 2, h * 0.36 + 88, 12, "rgba(232,236,241,0.85)");
+        ctx.restore();
+      }
+      if (over) {
+        ctx.fillStyle = "rgba(8,9,12,0.7)";
+        ctx.fillRect(0, 0, w, h);
+        monoText(ctx, "DRONE DOWN", w / 2, h * 0.38, 26, RED, "center", 18);
+        monoText(ctx, `${Math.floor(dist)}M  //  ${shards} SHARDS  //  SCORE ${score}`, w / 2, h * 0.38 + 34, 14, CYAN);
+        if (record) monoText(ctx, "◆ NEW RECORD ◆", w / 2, h * 0.38 + 56, 13, AMBER);
+        const a = 0.5 + 0.5 * Math.sin(f.t * 5);
+        ctx.save();
+        ctx.globalAlpha = a;
+        monoText(ctx, "CLICK / TAP TO RE-RUN", w / 2, h * 0.38 + 88, 12, "rgba(232,236,241,0.8)");
+        ctx.restore();
+        if (score > best) best = score;
+      }
+
+      push();
+    },
+  };
+};

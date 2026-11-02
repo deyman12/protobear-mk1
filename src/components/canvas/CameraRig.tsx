@@ -10,6 +10,7 @@ const WAYPOINTS: { y: number; z: number; look: number }[] = [
   { y: 1.4, z: 5.2, look: 0.45 },   // mission control — slight push in
   { y: 2.6, z: 5.6, look: 0.85 },   // threat intel — pan up-left
   { y: 1.0, z: 4.4, look: 0.35 },   // character profile — close profile
+  { y: 2.0, z: 5.4, look: 0.7 },    // arcade — look up toward the sims
   { y: 0.3, z: 6.2, look: 0.1 },    // final — pull back
 ];
 
