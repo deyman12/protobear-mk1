@@ -25,6 +25,7 @@ export function ThreatIntelligence() {
             {THREATS.map((t) => (
               <button
                 key={t.id}
+                data-bear-card
                 onClick={() => setActive(t.id)}
                 className={`w-full rounded-lg border px-5 py-4 text-left transition-all ${
                   active === t.id
@@ -45,7 +46,7 @@ export function ThreatIntelligence() {
           </div>
 
           {/* scanner */}
-          <div className="relative overflow-hidden rounded-lg border border-cyan/15 bg-black/50 p-7">
+          <div data-bear-card className="relative overflow-hidden rounded-lg border border-cyan/15 bg-black/50 p-7">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-24 animate-sweep bg-gradient-to-b from-cyan/10 to-transparent" />
             <AnimatePresence mode="wait">
               <motion.div

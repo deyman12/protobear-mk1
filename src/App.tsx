@@ -3,10 +3,12 @@ import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
+import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
 import { Hero } from "@/components/sections/Hero";
 import { MissionControl } from "@/components/sections/MissionControl";
 import { ThreatIntelligence } from "@/components/sections/ThreatIntelligence";
 import { CharacterProfile } from "@/components/sections/CharacterProfile";
+import { Arcade } from "@/components/arcade/Arcade";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
 
@@ -15,6 +17,18 @@ export default function App() {
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
     return () => clearTimeout(t);
+  }, []);
+
+  // for the operatives who open devtools
+  useEffect(() => {
+    console.log(
+      "%c PROTOBEAR MK1 %c\n%ccall me if the grid gets loud. %c\n%c> grid://protobear.mk1 — unauthorized cuteness detected.",
+      "background:#3ef0ff;color:#08090c;font-weight:bold;padding:2px 6px;",
+      "",
+      "color:#ffb347;",
+      "",
+      "color:#3ef0ff;",
+    );
   }, []);
 
   return (
@@ -27,6 +41,7 @@ export default function App() {
 
         <HudOverlay />
         <Nav />
+        <PixelBearLayer />
 
         {/* Foreground scrollable content */}
         <main className="relative z-10">
@@ -34,6 +49,7 @@ export default function App() {
           <MissionControl />
           <ThreatIntelligence />
           <CharacterProfile />
+          <Arcade />
           <FinalSection />
           <Footer />
         </main>

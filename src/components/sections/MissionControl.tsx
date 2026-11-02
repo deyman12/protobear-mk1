@@ -55,6 +55,7 @@ export function MissionControl() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
+                data-bear-card
                 className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm"
               >
                 <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">{s.label.toUpperCase()}</div>
@@ -65,7 +66,7 @@ export function MissionControl() {
               </motion.div>
             ))}
 
-            <div className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm sm:col-span-2">
+            <div data-bear-card className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm sm:col-span-2">
               <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">SYSTEM STATUS</div>
               <div className="mt-4 space-y-3">
                 {[

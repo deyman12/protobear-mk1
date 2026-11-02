@@ -14,7 +14,17 @@ choreography · Framer Motion · custom GLSL shaders (atmosphere + particle fiel
 - Volumetric atmosphere shell, instanced particle field, instanced digital debris.
 - Floating holographic panels and glowing glyph environment.
 - Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
-  hover-reactive equipment inspection, animated counters.
+  hover-reactive equipment inspection, animated counters, live telemetry + threat ticker.
+- **Arcade**: three fully offline canvas training sims — PACKET STORM (aim/intercept
+  defense), GRIDRUNNER (one-touch neon dodger) and PURGE PROTOCOL (typing defense) —
+  with synthesized SFX, high scores persisted per terminal, and mobile support.
+- **Living mascot**: a pixel-art MK1 that flies around the page, perches (and rides)
+  cards, chats, and hunts cards while the visitor is idle (6s+). He stops the moment
+  you move and pretends nothing happened.
+- Fully offline: fonts are vendored (`public/fonts/`), all audio is synthesized via
+  Web Audio (zero audio files), all game art is procedural. No network requests.
+- Sound toggle in the nav (`[SND ON]`), muted state persisted; `prefers-reduced-motion`
+  disables the mascot's motion and the site still works fully muted.
 - Adaptive quality (DPR + particle counts), `prefers-reduced-motion` support.
 - Proper Three.js disposal of geometry/materials on unmount.
 

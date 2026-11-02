@@ -42,7 +42,7 @@ export function CharacterProfile() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 backdrop-blur-sm">
+          <div data-bear-card className="relative overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 backdrop-blur-sm">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(62,240,255,0.12),transparent_60%)]" />
             <AnimatePresence mode="wait">
               <motion.div

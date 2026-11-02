@@ -17,7 +17,7 @@ export function FinalSection() {
 
       <p className="mt-6 font-mono text-sm tracking-[0.3em] text-amber">@{USERNAME}</p>
 
-      <div className="mt-14 grid w-full place-items-center">
+      <div data-bear-card className="mt-14 grid w-full place-items-center px-4">
         <Terminal />
       </div>
 
