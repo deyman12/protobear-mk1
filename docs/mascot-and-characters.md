@@ -28,6 +28,11 @@ The idle rig is ref-driven inside a single `useFrame` (no React re-renders):
 - head tracking toward the pointer (neutral inside the Archive canvas, which is
   orbit-controlled instead)
 - weapon idle sway, root weight shift, muzzle sway
+- **per-variant body language** (`idle` profile on each definition): breathing cadence,
+  sway amplitude and a ready-vs-low weapon pose — FROST breathes quick and shallow,
+  SHADOW holds a minimal lowered stance, TITAN sways slow and heavy
+
+A soft radial contact shadow grounds the character in the backdrop scene.
 
 This is a **stylized primitive** character language by design. It does not attempt
 realistic fur, cloth or facial rigging — the visual identity comes from silhouette,
