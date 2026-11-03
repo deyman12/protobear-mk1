@@ -19,14 +19,41 @@ let CYAN = "rgb(62 240 255)";
 let AMBER = "rgb(255 179 71)";
 let RED = "rgb(255 91 91)";
 
-const WORDS = [
-  "rootkit", "botnet", "phishing", "ransomware", "zeroday", "darkweb",
-  "firewall", "sentinel", "protobear", "datagram", "overflow", "keylogger",
-  "spoofing", "malware", "trojan", "backdoor", "honeypot", "cipher",
-  "payload", "handshake", "breach", "glitch", "packet", "daemon",
-  "kernel", "exploit", "bruteforce", "worm", "virus", "injection",
-  "sniffer", "proxy", "ddos", "spam", "revoke", "quarantine",
+/**
+ * Signature pool generator — the visitor asked for pool sizes that actually
+ * differ per threat level: CALM builds 16×16 = 256 unique payloads, STANDARD
+ * adds executable doubles (512), OVERCLOCK ships four file strains (1024).
+ */
+const POOL_A = [
+  "zero", "dark", "cyber", "ghost", "iron", "void", "hex", "byte",
+  "grim", "static", "null", "bolt", "chrome", "echo", "frost", "ember",
 ];
+const POOL_B = [
+  "fang", "ward", "lock", "crawl", "bite", "storm", "veil", "bind",
+  "shade", "pulse", "drift", "wake", "gnaw", "howl", "spike", "husk",
+];
+const POOL_EXT: string[][] = [
+  [""],                                // CALM      16 × 16        = 256
+  [".exe", ".dll"],                    // STANDARD  16 × 16 × 2   = 512
+  [".exe", ".dll", ".sys", ".bin"],    // OVERCLOCK 16 × 16 × 4   = 1024
+];
+const POOL_SIZE = [256, 512, 1024] as const;
+
+const poolCache = new Map<number, string[]>();
+function signaturePool(level: number): string[] {
+  const hit = poolCache.get(level);
+  if (hit) return hit;
+  const pool: string[] = [];
+  for (const a of POOL_A) {
+    for (const b of POOL_B) {
+      for (const ext of POOL_EXT[level]) {
+        pool.push(a + b + ext);
+      }
+    }
+  }
+  poolCache.set(level, pool);
+  return pool;
+}
 
 const SPEED_MULT = [0.65, 1, 1.5] as const;
 const SPEED_NAMES = ["CALM", "STANDARD", "OVERCLOCK"] as const;
@@ -60,6 +87,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
   let keystrokes = 0;
   let hits = 0;
   let speedIdx = loadSpeed();
+  let pool = signaturePool(speedIdx); // rebuilt when the threat level changes
 
   const words: Word[] = [];
   const parts: Part[] = [];
@@ -115,6 +143,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
         for (let i = 0; i < 3; i++) {
           if (f.taps.has(String(i + 1))) {
             speedIdx = i;
+            pool = signaturePool(i);
             try { localStorage.setItem(SPEED_KEY, String(i)); } catch { /* noop */ }
             f.sfx.play("click", 0.7);
             selectionHandled = true;
@@ -122,6 +151,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
             const b = optionBox(i);
             if (f.pointer.x >= b.x && f.pointer.x <= b.x + b.w && f.pointer.y >= b.y && f.pointer.y <= b.y + b.h) {
               speedIdx = i;
+            pool = signaturePool(i);
               try { localStorage.setItem(SPEED_KEY, String(i)); } catch { /* noop */ }
               f.sfx.play("click", 0.7);
               selectionHandled = true;
@@ -138,7 +168,8 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
         const maxWords = Math.min(5, 2 + Math.floor(f.t / 25));
         if (spawnT <= 0 && words.length < maxWords) {
           words.push({
-            text: pick(WORDS), typed: 0, x: w + 30, y: laneY(f),
+            text: pick(pool.filter((w) => !words.some((wd) => wd.text === w))) ?? pick(pool),
+            typed: 0, x: w + 30, y: laneY(f),
             speed: Math.min(84, 26 + f.t * 0.55) * SPEED_MULT[speedIdx] * rnd(0.85, 1.2),
             locked: false, flash: 0,
           });
@@ -312,7 +343,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
           ctx.fillStyle = sel ? "rgba(62,240,255,0.08)" : "transparent";
           ctx.fillRect(b.x, b.y, b.w, b.h);
           ctx.restore();
-          monoText(ctx, `[${i + 1}] ${SPEED_NAMES[i]}`, b.x + b.w / 2, b.y + 22, 11, sel ? CYAN : "rgba(232,236,241,0.45)", "center", sel ? 8 : 0);
+          monoText(ctx, `[${i + 1}] ${SPEED_NAMES[i]} · ${POOL_SIZE[i]}`, b.x + b.w / 2, b.y + 22, 11, sel ? CYAN : "rgba(232,236,241,0.45)", "center", sel ? 8 : 0);
         }
         const a = 0.5 + 0.5 * Math.sin(f.t * 5);
         ctx.save();

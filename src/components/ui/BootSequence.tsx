@@ -28,6 +28,84 @@ const LINES: { text: string; delay?: number; tone?: "cyan" | "amber" | "dim" }[]
 const toneClass = (tone?: string) =>
   tone === "amber" ? "text-amber" : tone === "cyan" ? "text-cyan" : tone === "dim" ? "text-white/30" : "text-white/55";
 
+/** Living backdrop for the boot: drifting stars + a slow radar sweep, so the
+ *  cold boot happens IN the Grid instead of on a dead black screen. */
+function BootBackdrop({ reduced }: { reduced: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d")!;
+    let raf = 0;
+    let t = 0;
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      s: 0.5 + Math.random() * 1.4,
+      ph: Math.random() * 6.28,
+      sp: 0.02 + Math.random() * 0.05,
+    }));
+    const resize = () => {
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const w = cv.width;
+      const h = cv.height;
+      t += 0.016;
+      ctx.clearRect(0, 0, w, h);
+
+      // drifting stars
+      for (const st of stars) {
+        const a = 0.12 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.4 + st.ph));
+        ctx.fillStyle = `rgba(62,240,255,${a.toFixed(3)})`;
+        ctx.fillRect(st.x * w, ((((st.y - t * st.sp) % 1) + 1) % 1) * h, st.s, st.s);
+      }
+
+      // radar rings + sweep behind the log
+      const cx = w / 2;
+      const cy = h * 0.44;
+      ctx.strokeStyle = "rgba(62,240,255,0.07)";
+      ctx.lineWidth = 1;
+      for (const r of [110, 190, 270]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + Math.sin(t * 0.6) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (!reduced) {
+        const ang = t * 0.9;
+        const grad = ctx.createConicGradient?.(ang, cx, cy);
+        if (grad) {
+          grad.addColorStop(0, "rgba(62,240,255,0.10)");
+          grad.addColorStop(0.12, "rgba(62,240,255,0)");
+          grad.addColorStop(1, "rgba(62,240,255,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 270, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(62,240,255,0.16)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * 270, cy + Math.sin(ang) * 270);
+        ctx.stroke();
+      }
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, [reduced]);
+
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
+
 export function BootSequence({ onComplete }: { onComplete: () => void }) {
   const reduced = useReducedMotion();
   const [doneLines, setDoneLines] = useState<string[]>(() =>
@@ -112,6 +190,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
       <span className="absolute bottom-4 left-4 h-6 w-6 border-b border-l border-cyan/40" />
       <span className="absolute bottom-4 right-4 h-6 w-6 border-b border-r border-cyan/40" />
       <div className="pb-scan pointer-events-none absolute inset-0" />
+      <BootBackdrop reduced={reduced} />
 
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6">
         {!reduced && (
