@@ -22,7 +22,6 @@ function ShowcaseLights() {
 
   useEffect(() => {
     // seed colors instantly on environment switch; intensities lerp in useFrame
-    key.current?.color.set(env.key.color);
     p1.current?.color.set(env.points[0].color);
     p2.current?.color.set(env.points[1].color);
     ambient.current?.color.set(env.ambient.color);
@@ -31,10 +30,13 @@ function ShowcaseLights() {
   useFrame((_, dt) => {
     pulse.current += dt;
     const k = Math.min(1, dt * 4);
+    // key stays NEUTRAL white: the archive's job is to show the character's
+    // true palette — env color comes from the fills/platform instead. Without
+    // this, a near-white fur under the amber CYBER key reads as a gold bear.
     if (key.current) key.current.intensity += (env.key.intensity - key.current.intensity) * k;
-    if (p1.current) p1.current.intensity += (env.points[0].intensity * 0.5 - p1.current.intensity) * k;
-    if (p2.current) p2.current.intensity += (env.points[1].intensity * 0.5 - p2.current.intensity) * k;
-    if (ambient.current) ambient.current.intensity += (env.ambient.intensity * 2 - ambient.current.intensity) * k;
+    if (p1.current) p1.current.intensity += (env.points[0].intensity * 0.28 - p1.current.intensity) * k;
+    if (p2.current) p2.current.intensity += (env.points[1].intensity * 0.28 - p2.current.intensity) * k;
+    if (ambient.current) ambient.current.intensity += (env.ambient.intensity * 3 - ambient.current.intensity) * k;
     // the key light breathes, same as the backdrop scene
     if (key.current) key.current.intensity += Math.sin(pulse.current * 0.7) * 0.1 * dt;
   });
@@ -42,9 +44,11 @@ function ShowcaseLights() {
   return (
     <>
       <ambientLight ref={ambient} intensity={0.4} color={env.ambient.color} />
-      <directionalLight ref={key} position={[4, 6, 5]} intensity={env.key.intensity} color={env.key.color} />
+      <directionalLight ref={key} position={[4, 6, 5]} intensity={env.key.intensity} color="#e9edf4" />
       <pointLight ref={p1} position={[-3.5, 2.5, -2]} intensity={env.points[0].intensity * 0.5} color={env.points[0].color} distance={18} decay={2} />
       <pointLight ref={p2} position={[3, -0.5, 3]} intensity={env.points[1].intensity * 0.5} color={env.points[1].color} distance={14} decay={2} />
+      {/* env-tinted kicker from behind for silhouette separation */}
+      <pointLight position={[-2.5, 3, -3.5]} intensity={6} color={env.ground.ring} distance={16} decay={2} />
     </>
   );
 }
