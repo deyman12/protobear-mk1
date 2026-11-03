@@ -3,12 +3,24 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { particleFrag, particleVert } from "@/shaders/particleShader";
 import type { Quality } from "@/hooks/useAdaptiveQuality";
+import { useEnvironmentSelection } from "@/state/showcase";
 
 const COUNT_BY_QUALITY = { low: 900, medium: 2400, high: 4200 } as const;
 
 export function ParticleField({ quality, reduced }: { quality: Quality; reduced: boolean }) {
   const points = useRef<THREE.Points>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
+  const env = useEnvironmentSelection();
+
+  // damp shader colors toward the active environment (uColorCyan = primary,
+  // uColorAmber = secondary — GLSL names kept for stability)
+  const targets = useMemo(
+    () => ({
+      primary: new THREE.Color(env.particles.primary),
+      secondary: new THREE.Color(env.particles.secondary),
+    }),
+    [env]
+  );
 
   const { geometry, uniforms } = useMemo(() => {
     const count = COUNT_BY_QUALITY[quality];
@@ -41,7 +53,11 @@ export function ParticleField({ quality, reduced }: { quality: Quality; reduced:
 
   useFrame((_, dt) => {
     if (reduced || !material.current) return;
-    material.current.uniforms.uTime.value += dt;
+    const u = material.current.uniforms;
+    u.uTime.value += dt;
+    const k = Math.min(1, dt * 2.2);
+    (u.uColorCyan.value as THREE.Color).lerp(targets.primary, k);
+    (u.uColorAmber.value as THREE.Color).lerp(targets.secondary, k);
     if (points.current) points.current.rotation.y += dt * 0.012;
   });
 

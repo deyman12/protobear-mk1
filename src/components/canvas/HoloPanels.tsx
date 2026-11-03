@@ -3,22 +3,24 @@ import { useFrame } from "@react-three/fiber";
 import { Float, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { Quality } from "@/hooks/useAdaptiveQuality";
+import { useEnvironmentSelection } from "@/state/showcase";
 
 interface PanelDef { pos: [number, number, number]; rot: [number, number, number]; color: string; scale: number }
 
 /** Floating holographic interface panels orbiting the mascot. */
 export function HoloPanels({ quality }: { quality: Quality }) {
   const group = useRef<THREE.Group>(null);
+  const env = useEnvironmentSelection();
 
   const panels = useMemo<PanelDef[]>(() => {
     const base: PanelDef[] = [
-      { pos: [-3, 1.8, -1.5], rot: [0, 0.6, 0], color: "#3ef0ff", scale: 1 },
-      { pos: [3.2, 2.2, -2], rot: [0, -0.7, 0], color: "#ffb347", scale: 1 },
-      { pos: [-2.6, 3.4, 0.5], rot: [0, 0.4, 0.1], color: "#3ef0ff", scale: 0.8 },
-      { pos: [2.4, 4.1, 1.2], rot: [0, -0.3, -0.08], color: "#3ef0ff", scale: 0.9 },
+      { pos: [-3, 1.8, -1.5], rot: [0, 0.6, 0], color: env.holo.primary, scale: 1 },
+      { pos: [3.2, 2.2, -2], rot: [0, -0.7, 0], color: env.holo.secondary, scale: 1 },
+      { pos: [-2.6, 3.4, 0.5], rot: [0, 0.4, 0.1], color: env.holo.primary, scale: 0.8 },
+      { pos: [2.4, 4.1, 1.2], rot: [0, -0.3, -0.08], color: env.holo.primary, scale: 0.9 },
     ];
     return quality === "low" ? base.slice(0, 2) : base;
-  }, [quality]);
+  }, [quality, env]);
 
   useFrame((_, dt) => {
     if (group.current) group.current.rotation.y += dt * 0.05;

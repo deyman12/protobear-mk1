@@ -1,14 +1,31 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Quality } from "@/hooks/useAdaptiveQuality";
+import { useEnvironmentSelection } from "@/state/showcase";
 
 const COUNT_BY_QUALITY = { low: 8, medium: 18, high: 30 } as const;
 
 /** Instanced floating digital debris — satisfies the instancing requirement. */
 export function DebrisField({ quality, reduced }: { quality: Quality; reduced: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
+  const material = useRef<THREE.MeshStandardMaterial>(null);
+  const env = useEnvironmentSelection();
   const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  const colorTargets = useMemo(
+    () => ({
+      color: new THREE.Color(env.debris.color),
+      emissive: new THREE.Color(env.debris.emissive),
+    }),
+    [env]
+  );
+
+  useEffect(() => {
+    // seed instantly on switch; per-frame lerp handles the rest of the fade
+    material.current?.color.set(env.debris.color);
+    material.current?.emissive.set(env.debris.emissive);
+  }, [env]);
   const seeds = useMemo(() => {
     const n = COUNT_BY_QUALITY[quality];
     return Array.from({ length: n }, () => ({
@@ -22,6 +39,11 @@ export function DebrisField({ quality, reduced }: { quality: Quality; reduced: b
   }, [quality]);
 
   useFrame((_, dt) => {
+    if (material.current) {
+      const k = Math.min(1, dt * 2.2);
+      material.current.color.lerp(colorTargets.color, k);
+      material.current.emissive.lerp(colorTargets.emissive, k);
+    }
     if (reduced || !mesh.current) return;
     seeds.forEach((s, i) => {
       s.y += s.speed * dt;
@@ -44,7 +66,15 @@ export function DebrisField({ quality, reduced }: { quality: Quality; reduced: b
       castShadow={false}
     >
       <tetrahedronGeometry args={[1, 0]} />
-      <meshStandardMaterial color="#2b3a4a" emissive="#0e2a33" emissiveIntensity={0.4} metalness={0.6} roughness={0.35} flatShading />
+      <meshStandardMaterial
+        ref={material}
+        color="#2b3a4a"
+        emissive="#0e2a33"
+        emissiveIntensity={0.4}
+        metalness={0.6}
+        roughness={0.35}
+        flatShading
+      />
     </instancedMesh>
   );
 }

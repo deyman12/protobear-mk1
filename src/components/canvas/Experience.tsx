@@ -6,6 +6,8 @@ import { useAdaptiveQuality } from "@/hooks/useAdaptiveQuality";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { CameraRig } from "./CameraRig";
+import { EnvironmentRig } from "./EnvironmentRig";
+import { EnvironmentDecor } from "./EnvironmentDecor";
 import { Lights } from "./Lights";
 import { Protobear } from "./Protobear";
 import { ParticleField } from "./ParticleField";
@@ -51,6 +53,8 @@ export function Experience() {
       <fog attach="fog" args={["#0a0d12", 14, 46]} />
 
       <Suspense fallback={null}>
+        <EnvironmentRig />
+        <EnvironmentDecor reduced={reduced} quality={quality} />
         <Lights quality={quality} reduced={reduced} />
         <Atmosphere />
         {/* the backdrop always shows the operative, WARBEAR MK1 — variants live
