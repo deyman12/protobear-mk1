@@ -27,11 +27,13 @@ const ENVIRONMENT_KEY = "pbmk1:environment";
 const listeners = new Set<() => void>();
 
 const validCharacterIds = new Set(CHARACTERS.map((c) => c.id));
+const VIEW_KEY = "pbmk1:view";
+const VIEWS = new Set(["default", "warfront", "skyline"]);
 
-function readValidated(key: string, fallback: string, valid: Set<string>): string {
+function readValidated<T extends string>(key: string, fallback: T, valid: Set<string>): T {
   try {
     const v = localStorage.getItem(key);
-    return v && valid.has(v) ? v : fallback;
+    return v && valid.has(v) ? (v as T) : fallback;
   } catch {
     return fallback;
   }
@@ -40,11 +42,13 @@ function readValidated(key: string, fallback: string, valid: Set<string>): strin
 interface ShowcaseState {
   characterId: string;
   environmentId: string;
+  viewMode: "default" | "warfront" | "skyline";
 }
 
 let state: ShowcaseState = {
   characterId: readValidated(CHARACTER_KEY, DEFAULT_CHARACTER_ID, validCharacterIds),
   environmentId: readValidated(ENVIRONMENT_KEY, DEFAULT_ENVIRONMENT_ID, validEnvironmentIds()),
+  viewMode: readValidated(VIEW_KEY, "default", VIEWS),
 };
 
 function validEnvironmentIds(): Set<string> {
@@ -87,6 +91,12 @@ export const showcaseStore = {
     persist(ENVIRONMENT_KEY, id);
     emit();
   },
+  setView(v: ShowcaseState["viewMode"]) {
+    if (!VIEWS.has(v) || state.viewMode === v) return;
+    state = { ...state, viewMode: v };
+    persist(VIEW_KEY, v);
+    emit();
+  },
 };
 
 /** Single subscription hook — components derive what they need from the snapshot. */
@@ -100,4 +110,9 @@ export function useCharacterSelection(): CharacterDefinition {
 
 export function useEnvironmentSelection(): EnvironmentDefinition {
   return getEnvironment(useShowcaseSelection().environmentId);
+}
+
+export type ViewMode = ShowcaseState["viewMode"];
+export function useViewMode(): ViewMode {
+  return useShowcaseSelection().viewMode;
 }

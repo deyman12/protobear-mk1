@@ -3,6 +3,9 @@ import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
 import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
 import { BootSequence } from "@/components/ui/BootSequence";
+import { CustomCursor } from "@/components/ui/CustomCursor";
+import { useContextMenu } from "@/components/ui/GridCommands";
+import { showcaseStore } from "@/state/showcase";
 import { AchievementToasts } from "@/components/ui/AchievementToasts";
 import { achievementStore } from "@/state/achievements";
 import { useCharacterSelection } from "@/state/showcase";
@@ -34,6 +37,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.variant = character.id;
   }, [character.id]);
+
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
     return () => clearTimeout(t);
@@ -62,6 +66,8 @@ export default function App() {
     );
   }, []);
 
+  const { menu } = useContextMenu((v) => showcaseStore.setView(v));
+
   return (
     <MouseProvider>
       <div className="relative min-h-screen bg-void text-white/90">
@@ -82,6 +88,8 @@ export default function App() {
         {/* first impression: PROTOBEAR OS cold boot (session-once, audio gate) */}
         {!booted && <BootSequence onComplete={() => setBooted(true)} />}
         <AchievementToasts />
+        <CustomCursor />
+        {menu}
 
         {/* Foreground scrollable content */}
         <main className="relative z-10">

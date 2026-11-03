@@ -8,6 +8,8 @@ import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { CameraRig } from "./CameraRig";
 import { EnvironmentRig } from "./EnvironmentRig";
 import { EnvironmentDecor } from "./EnvironmentDecor";
+import { ViewDecor } from "./ViewDecor";
+import { useViewMode } from "@/state/showcase";
 import { Lights } from "./Lights";
 import { Protobear } from "./Protobear";
 import { ParticleField } from "./ParticleField";
@@ -22,6 +24,7 @@ export function Experience() {
   const quality = useAdaptiveQuality();
   const reduced = useReducedMotion();
   const scroll = useScrollProgress();
+  const view = useViewMode();
   // fullscreen arcade games set body[data-arcade-open] — freeze the backdrop
   // while one is open (audit 06: wasted GPU behind an opaque overlay)
   const [arcadeOpen, setArcadeOpen] = useState(false);
@@ -66,6 +69,7 @@ export function Experience() {
       <Suspense fallback={null}>
         <EnvironmentRig />
         <EnvironmentDecor reduced={reduced} quality={quality} />
+        <ViewDecor view={view} reduced={reduced} />
         <Lights quality={quality} reduced={reduced} />
         <Atmosphere />
         {/* grounding blob — soft contact shadow under the operative */}
