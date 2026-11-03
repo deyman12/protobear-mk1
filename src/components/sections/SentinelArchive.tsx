@@ -7,6 +7,7 @@ import { ENVIRONMENTS } from "@/content/environments";
 import { showcaseStore, useShowcaseSelection } from "@/state/showcase";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { ShowcaseCanvas } from "@/components/canvas/ShowcaseCanvas";
+import { useScreenStress, CrackLayer } from "@/components/ui/CrackOverlay";
 
 /**
  * // 05 — SENTINEL ARCHIVE
@@ -25,6 +26,8 @@ const WEAPON_LABEL: Record<string, string> = {
 
 export function SentinelArchive() {
   const root = useRef<HTMLDivElement>(null);
+  // SCREEN STRESS easter egg: hammer the viewport and the glass cracks
+  const crack = useScreenStress(true);
   // mount the second WebGL context only when the section is near the viewport
   const near = useInView(root, { margin: "400px", once: false });
   const { characterId, environmentId } = useShowcaseSelection();
@@ -58,7 +61,8 @@ export function SentinelArchive() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
-            className="relative aspect-[4/3.4] overflow-hidden rounded-lg border border-cyan/20 bg-void"
+            onClick={crack.register}
+            className="relative aspect-[4/3.4] cursor-stress overflow-hidden rounded-lg border border-cyan/20 bg-void"
           >
             <span className="absolute left-3 top-3 z-10 h-4 w-4 border-l border-t border-cyan/50" />
             <span className="absolute right-3 top-3 z-10 h-4 w-4 border-r border-t border-cyan/50" />
@@ -76,6 +80,7 @@ export function SentinelArchive() {
             <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.3em] text-white/35">
               DRAG TO ROTATE · 360°
             </div>
+            <CrackLayer stage={crack.stage} paths={crack.paths} healing={crack.healing} />
           </motion.div>
 
           {/* controls */}

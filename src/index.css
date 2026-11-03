@@ -74,6 +74,9 @@ body,
 .hud-line { border-color: rgb(var(--pb-cyan) / 0.28); }
 .text-glow { text-shadow: 0 0 14px rgb(var(--pb-cyan) / 0.55), 0 0 34px rgb(var(--pb-cyan) / 0.25); }
 
+/* screen-stress viewport — crosshair hint (custom cursor takes over anyway) */
+.cursor-stress { cursor: crosshair; }
+
 /* ---------- pixel bear mascot ---------- */
 .pb-bear { image-rendering: pixelated; }
 
