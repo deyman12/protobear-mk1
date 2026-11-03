@@ -24,18 +24,21 @@ Full public documentation lives in [`docs/`](docs/README.md):
 ## Features
 - Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
   micro-movement, head tracking, idle weapon sway, weight shift).
+- **Sentinel Archive** — four switchable guardian variants (WARBEAR MK1, FROST SENTINEL,
+  SHADOW PROTOCOL, TITAN BEAR) with distinct weapon assemblies, inspectable in 360°, plus
+  four environment themes that re-color the whole scene (fog, lights, particles, dressing).
 - Mouse-follow interaction and scroll-driven camera transitions.
 - Volumetric atmosphere shell, instanced particle field, instanced digital debris.
 - Floating holographic panels and glowing glyph environment.
 - Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
   hover-reactive equipment inspection, animated counters, live telemetry + threat ticker.
-- **Arcade**: three fully offline canvas training sims — PACKET STORM (aim/intercept
-  defense), GRIDRUNNER (one-touch neon dodger) and PURGE PROTOCOL (typing defense) —
-  with synthesized SFX, high scores persisted per terminal, and mobile support.
+- **Arcade**: five fully offline canvas training sims — PACKET STORM, GRIDRUNNER,
+  PURGE PROTOCOL (selectable threat levels), VOID SWEEPER and FIREWALL ROUTING — with
+  synthesized SFX, high scores persisted per terminal, and mobile support.
 - **Living mascot**: a pixel-art MK1 that flies around the page, perches (and rides)
   cards, chats, and hunts cards while the visitor is idle (6s+). He stops the moment
   you move and pretends nothing happened.
-- Fully offline: fonts are vendored (`public/fonts/`), all audio is synthesized via
+- Fully offline: fonts are vendored (`src/assets/fonts/`), all audio is synthesized via
   Web Audio (zero audio files), all game art is procedural. No network requests.
 - Sound toggle in the nav (`[SND ON]`), muted state persisted; `prefers-reduced-motion`
   disables the mascot's motion and the site still works fully muted.
