@@ -62,7 +62,7 @@ and hold styles work. Release and gravity takes over.
 - Cyan **data shards** float in the gaps — each is worth 25.
 - Red **mines** bob in the lane between gates. Touching a gate, mine, the floor or the
   ceiling destroys the jet.
-- Speed climbs continuously with distance (150 → 520 px/s).
+- Speed starts at pace and climbs continuously with distance (195 → 520 px/s).
 
 **Scoring** — `distance + shards × 25 + gates × 10`.
 
@@ -130,7 +130,8 @@ Accuracy beats speed: one miskey costs your whole multiplier.
   **drones** (amber, weave on sine waves, 1 HP, 100 pts), **divers** (orange, home in on
   your altitude, 1 HP, 150 pts) and **tanks** (red, zigzag, 3 HP, 300 pts).
 - Enemies shoot back — red bolts that must be dodged, not absorbed.
-- Destroyed enemies occasionally drop an **amber cell**: collect it for 50 points and
+- Destroyed enemies occasionally drop an **amber cell** (12% chance, with a guaranteed
+  drop chance after a long dry streak — no more cell-droughts): collect it for 50 points and
   **OVERCHARGE** — triple-shot and double fire rate for 7 seconds (a dashed ring marks it).
 - Getting hit consumes one hull, grants brief invulnerability (the jet blinks) and cancels
   an active overcharge.

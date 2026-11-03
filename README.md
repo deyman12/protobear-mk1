@@ -4,8 +4,8 @@ An immersive, cinematic 3D cyber-warfare website featuring an original anthropom
 bear mascot, built entirely from **procedural Three.js geometry** — no external 3D assets.
 
 ## Stack
-React 18 · TypeScript · Three.js · @react-three/fiber · @react-three/drei · GSAP-ready scroll
-choreography · Framer Motion · custom GLSL shaders (atmosphere + particle field) · Tailwind.
+React 18 · TypeScript · Three.js · @react-three/fiber · @react-three/drei · scroll-choreographed
+camera waypoints · Framer Motion · custom GLSL shaders (atmosphere + particle field) · Tailwind.
 
 ## Documentation
 

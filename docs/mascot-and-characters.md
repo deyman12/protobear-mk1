@@ -12,12 +12,15 @@ He appears in three places: the 3D backdrop scene (always on duty), the Sentinel
 
 ## The 3D character assembly
 
-`src/components/canvas/Protobear.tsx` builds the character entirely from procedural
-primitives (capsules, spheres, boxes, cones) — there is no authored model file. The
-component renders **from a `CharacterDefinition`** (`src/content/characters.ts`): fur,
-inner-ear, muzzle, armor, belt, emissive and accent colors all come from the definition,
-and the weapon is a separate assembly selected by `character.weapon`
-(`src/components/canvas/weapons.tsx`).
+`src/components/canvas/Protobear.tsx` builds the character from procedural primitives
+(capsules, spheres, boxes, cones) — there is no authored model file. The current build
+(the "MK1 armor kit" redesign) layers **deliberate equipment** over the body: a ballistic
+vest with front/back plates and emissive seams, shoulder straps, a utility belt with
+pouches and holster, knee pads, boots with toe caps and glowing soles, a proper helmet
+(dome + rim + ear pods + visor band), and visible fists — with the AK-CYBER held across
+the chest in a ready pose, reaching into a visible grip. Colors flow from a
+`CharacterDefinition` (`src/content/characters.ts`), and the weapon is a separate
+assembly selected by `character.weapon` (`src/components/canvas/weapons.tsx`).
 
 The idle rig is ref-driven inside a single `useFrame` (no React re-renders):
 
