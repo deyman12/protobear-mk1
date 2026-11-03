@@ -81,6 +81,9 @@ Once the page is loaded it keeps working with the network unplugged — includin
 
 Created and maintained by **[motebaya](https://github.com/motebaya)**.
 
-The repository currently ships without an explicit license file; all rights are reserved by
-the author until one is added. Third-party runtime dependencies are licensed by their
-respective authors (see `package.json`).
+The project is released under the [MIT License](../LICENSE).
+
+Note: the MIT license covers this project's source code. Third-party runtime dependencies
+(React, Three.js, Vite, Tailwind and the rest of `package.json`) remain under their own
+licenses, and the vendored fonts carry their respective upstream licenses (both JetBrains
+Mono and Space Grotesk are SIL Open Font License 1.1).

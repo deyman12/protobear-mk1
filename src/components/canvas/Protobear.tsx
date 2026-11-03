@@ -54,10 +54,11 @@ export function Protobear({ character: c, reduced }: Props) {
     if (reduced) return;
     t0.current += dt;
     const t = t0.current;
+    const idle = c.idle;
 
-    // breathing lifts the whole torso group
+    // breathing lifts the whole torso group — cadence is part of the identity
     if (chest.current) {
-      const b = Math.sin(t * 1.5) * 0.5 + 0.5;
+      const b = Math.sin(t * 1.5 * idle.breath) * 0.5 + 0.5;
       chest.current.scale.set(1 + b * 0.03, 1 + b * 0.045, 1 + b * 0.03);
     }
 
@@ -79,20 +80,23 @@ export function Protobear({ character: c, reduced }: Props) {
 
     if (muzzle.current) muzzle.current.rotation.x = Math.sin(t * 0.9) * 0.03;
 
-    // weapon: ready pose held across the chest + idle sway
+    // weapon: pose + sway amplitude come from the variant's idle profile
+    const readyZ = idle.pose === "ready" ? 0.16 : 0.5;
+    const readyY = idle.pose === "ready" ? -0.55 : -0.15;
     if (weapon.current) {
-      weapon.current.rotation.z = 0.16 + Math.sin(t * 0.8) * 0.04;
-      weapon.current.rotation.y = -0.55 + Math.sin(t * 0.6) * 0.03;
-      weapon.current.position.x = 0.3 + Math.sin(t * 1.1) * 0.008;
-      weapon.current.position.y = 1.16 + Math.sin(t * 1.3) * 0.012;
+      weapon.current.rotation.z = readyZ + Math.sin(t * 0.8) * 0.04 * idle.sway;
+      weapon.current.rotation.y = readyY + Math.sin(t * 0.6) * 0.03 * idle.sway;
+      weapon.current.position.x = 0.3 + Math.sin(t * 1.1) * 0.008 * idle.sway;
+      weapon.current.position.y = 1.16 - (idle.pose === "low" ? 0.22 : 0) + Math.sin(t * 1.3) * 0.012 * idle.sway;
     }
-    // right arm reaches to the grip
+    // right arm reaches to the grip (lowered for "low" pose)
     if (armR.current) {
-      armR.current.rotation.x = damp(armR.current.rotation.x, -0.9 + Math.sin(t * 0.8) * 0.03, 4, dt);
+      const armTarget = (idle.pose === "ready" ? -0.9 : -0.35) + Math.sin(t * 0.8) * 0.03 * idle.sway;
+      armR.current.rotation.x = damp(armR.current.rotation.x, armTarget, 4, dt);
     }
 
     if (root.current) {
-      root.current.position.y = Math.sin(t * 1.5) * 0.035;
+      root.current.position.y = Math.sin(t * 1.5 * idle.breath) * 0.035 * idle.sway;
       root.current.rotation.y = Math.sin(t * 0.4) * 0.05;
     }
   });

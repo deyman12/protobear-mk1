@@ -11,6 +11,16 @@
 
 export type WeaponId = "ak-cyber" | "energy-katana" | "dual-blades" | "titan-hammer";
 
+/** Per-variant idle body language — identity through movement, not just color. */
+export interface IdleProfile {
+  /** breathing frequency multiplier */
+  breath: number;
+  /** weapon/arm sway amplitude multiplier */
+  sway: number;
+  /** ready = weapon up across the chest; low = weapon lowered at the side */
+  pose: "ready" | "low";
+}
+
 export interface CharacterDefinition {
   id: string;
   name: string;
@@ -32,6 +42,8 @@ export interface CharacterDefinition {
   envId: string;
   /** body scale — heavy frames run slightly larger */
   scale?: number;
+  /** idle body language */
+  idle: IdleProfile;
 }
 
 export const CHARACTERS: CharacterDefinition[] = [
@@ -52,6 +64,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     accent: "#ffb347",
     weapon: "ak-cyber",
     envId: "cyber-grid",
+    idle: { breath: 1, sway: 1, pose: "ready" },
   },
   {
     id: "frost",
@@ -70,6 +83,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     accent: "#bfeaff",
     weapon: "energy-katana",
     envId: "frost-zone",
+    idle: { breath: 2.1, sway: 0.6, pose: "ready" },
   },
   {
     id: "shadow",
@@ -88,6 +102,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     accent: "#8a5cf6",
     weapon: "dual-blades",
     envId: "shadow-domain",
+    idle: { breath: 1.15, sway: 0.35, pose: "low" },
   },
   {
     id: "titan",
@@ -107,6 +122,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     weapon: "titan-hammer",
     envId: "titan-forge",
     scale: 1.06,
+    idle: { breath: 0.75, sway: 1.5, pose: "low" },
   },
 ];
 

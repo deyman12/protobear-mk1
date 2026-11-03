@@ -290,7 +290,8 @@ export const createFirewallRouting: GameFactory = (onHud) => {
         const a = (Math.PI / 3) * i + f.t * 0.4;
         const px = Math.cos(a) * cell * 0.3;
         const py = Math.sin(a) * cell * 0.3;
-        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       }
       ctx.closePath();
       ctx.stroke();

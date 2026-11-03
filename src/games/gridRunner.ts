@@ -293,7 +293,8 @@ export const createGridRunner: GameFactory = (onHud) => {
         for (let i = 0; i < 8; i++) {
           const a = (Math.PI / 4) * i;
           const rr = i % 2 === 0 ? 11 : 6;
-          i === 0 ? ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
         }
         ctx.closePath();
         ctx.stroke();
