@@ -28,18 +28,23 @@ export function AchievementToasts() {
     return achievementStore.subscribe(sync);
   }, []);
 
-  // drain the queue: show the head for VISIBLE_MS, then advance
+  // advance the queue: pop the head and show it
   useEffect(() => {
     if (current || !queue.length) return;
     const [head, ...rest] = queue;
+    setQueue(rest);
     setCurrent(head);
-    audio.play("chime", 0.55);
-    const t = window.setTimeout(() => {
-      setCurrent(null);
-      setQueue(rest);
-    }, VISIBLE_MS);
-    return () => window.clearTimeout(t);
   }, [current, queue]);
+
+  // dismissal is scheduled ONLY against the shown achievement — a queue
+  // update must never cancel it (this exact bug shipped in round 6 draft:
+  // the toast stayed on screen forever)
+  useEffect(() => {
+    if (!current) return;
+    audio.play("chime", 0.55);
+    const t = window.setTimeout(() => setCurrent(null), VISIBLE_MS);
+    return () => window.clearTimeout(t);
+  }, [current]);
 
   return (
     <div className="pointer-events-none fixed bottom-16 right-5 z-[60] flex flex-col items-end gap-2">
