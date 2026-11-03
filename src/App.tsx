@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
 import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
+import { BootSequence } from "@/components/ui/BootSequence";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
@@ -16,6 +17,14 @@ import { Footer } from "@/components/sections/Footer";
 
 export default function App() {
   const [ready, setReady] = useState(false);
+  // first visit of the session gets the cold boot; afterwards straight in
+  const [booted, setBooted] = useState(() => {
+    try {
+      return sessionStorage.getItem("pbmk1:booted") === "1";
+    } catch {
+      return false;
+    }
+  });
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
     return () => clearTimeout(t);
@@ -48,7 +57,10 @@ export default function App() {
 
         <HudOverlay />
         <Nav />
-        <PixelBearLayer />
+        {booted && <PixelBearLayer />}
+
+        {/* first impression: PROTOBEAR OS cold boot (session-once, audio gate) */}
+        {!booted && <BootSequence onComplete={() => setBooted(true)} />}
 
         {/* Foreground scrollable content */}
         <main className="relative z-10">
