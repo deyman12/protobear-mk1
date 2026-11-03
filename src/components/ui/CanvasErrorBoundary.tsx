@@ -2,6 +2,8 @@ import { Component, type ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
+  /** called when the 3D subtree throws — App schedules a remount */
+  onError?: () => void;
 }
 interface State {
   failed: boolean;
@@ -20,8 +22,12 @@ export class CanvasErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
-    // console only — the site remains fully usable without the 3D layer
+    // console + live diagnostics — the site remains fully usable without the 3D layer
     console.error("[PROTOBEAR] 3D backdrop failed:", error);
+    const w = window as unknown as { __pbGLFailures?: number; __pbGLLastError?: string };
+    w.__pbGLFailures = (w.__pbGLFailures ?? 0) + 1;
+    w.__pbGLLastError = error instanceof Error ? error.message : String(error);
+    this.props.onError?.();
   }
 
   render() {
