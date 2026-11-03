@@ -32,6 +32,14 @@ Full public documentation lives in [`docs/`](docs/README.md):
 - Floating holographic panels and glowing glyph environment.
 - Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
   hover-reactive equipment inspection, animated counters, live telemetry + threat ticker.
+- **PROTOBEAR OS cold boot** — a session-once opening sequence that brings sound online.
+- **Achievements** — five secure-channel commendations for real actions, with toast
+  announcements and persistent tracking.
+- **Custom operative cursor** — reticle ring that expands over interactive elements.
+- **GRID COMMAND right-click menu** — SPAWN ARMY BEAR (a swarm of tinted mini-bears),
+  CHANGE VIEW (WARFRONT tanks + jet flyby / CITADEL SKYLINE palace dressing).
+- **Draggable UI sheets** — mission cards and the archive dossier can be picked up and
+  spring back; the Archive viewport cracks under repeated clicks (and self-repairs).
 - **Arcade**: five fully offline canvas training sims — PACKET STORM, GRIDRUNNER,
   PURGE PROTOCOL (selectable threat levels), VOID SWEEPER and FIREWALL ROUTING — with
   synthesized SFX, high scores persisted per terminal, and mobile support.
