@@ -9,6 +9,7 @@ import { MissionControl } from "@/components/sections/MissionControl";
 import { ThreatIntelligence } from "@/components/sections/ThreatIntelligence";
 import { CharacterProfile } from "@/components/sections/CharacterProfile";
 import { Arcade } from "@/components/arcade/Arcade";
+import { SentinelArchive } from "@/components/sections/SentinelArchive";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
 
@@ -50,6 +51,7 @@ export default function App() {
           <ThreatIntelligence />
           <CharacterProfile />
           <Arcade />
+          <SentinelArchive />
           <FinalSection />
           <Footer />
         </main>

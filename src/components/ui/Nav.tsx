@@ -8,6 +8,7 @@ const LINKS = [
   { href: "#intel", label: "INTEL" },
   { href: "#profile", label: "PROFILE" },
   { href: "#arcade", label: "ARCADE" },
+  { href: "#archive", label: "ARCHIVE" },
 ];
 
 export function Nav() {
