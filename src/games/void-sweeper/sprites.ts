@@ -40,14 +40,15 @@ export function buildSprite(grid: readonly string[], pal: SpritePalette, scale: 
 
 /* --------------------------------- player --------------------------------- */
 
+/* chars follow the shared buildSprite mapping: o dark · # body · + glow · - accent */
 export const JET = [
-  ".......gA.......",
-  ".....ggggggg....",
-  "..gggggCCCgggg..",
-  "gggggggCCCgggggg",
-  "..gggggCCCgggg..",
-  ".....ggggggg....",
-  ".......gA.......",
+  ".......o-.......",
+  ".....o#####o....",
+  "..o####+++####..",
+  "o######+++######",
+  "..o####+++####..",
+  ".....o#####o....",
+  ".......o-.......",
 ];
 export const JET_PALETTE: SpritePalette = {
   body: "#454f5f",
