@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
+import { getCharacter } from "@/content/characters";
 import { useAdaptiveQuality } from "@/hooks/useAdaptiveQuality";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
@@ -52,7 +53,9 @@ export function Experience() {
       <Suspense fallback={null}>
         <Lights quality={quality} reduced={reduced} />
         <Atmosphere />
-        <Protobear reduced={reduced} />
+        {/* the backdrop always shows the operative, WARBEAR MK1 — variants live
+            in the Sentinel Archive */}
+        <Protobear character={getCharacter("warbear")} reduced={reduced} />
         <HoloPanels quality={quality} />
         <CyberSymbols />
         <ParticleField quality={quality} reduced={reduced} />
