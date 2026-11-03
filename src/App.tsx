@@ -3,6 +3,8 @@ import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
 import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
 import { BootSequence } from "@/components/ui/BootSequence";
+import { AchievementToasts } from "@/components/ui/AchievementToasts";
+import { achievementStore } from "@/state/achievements";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
@@ -28,6 +30,17 @@ export default function App() {
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
     return () => clearTimeout(t);
+  }, []);
+
+  // returning visitor detection (REGULAR achievement) — counts across sessions
+  useEffect(() => {
+    try {
+      const visits = Number(localStorage.getItem("pbmk1:visits") ?? "0") + 1;
+      localStorage.setItem("pbmk1:visits", String(visits));
+      if (visits >= 2) achievementStore.unlock("regular");
+    } catch {
+      /* private mode */
+    }
   }, []);
 
   // for the operatives who open devtools
@@ -61,6 +74,7 @@ export default function App() {
 
         {/* first impression: PROTOBEAR OS cold boot (session-once, audio gate) */}
         {!booted && <BootSequence onComplete={() => setBooted(true)} />}
+        <AchievementToasts />
 
         {/* Foreground scrollable content */}
         <main className="relative z-10">

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
+import { achievementStore } from "@/state/achievements";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 /**
@@ -40,6 +41,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     }
     audio.init();
     audio.play("chime");
+    achievementStore.unlock("operative-online");
     setLeaving(true);
     window.setTimeout(() => {
       onComplete();
@@ -97,7 +99,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
   const progress = Math.min(1, (lineCount + (typed >= 999 ? 0 : 0.5)) / LINES.length);
 
   return (
-    <AnimatePresence>
+
       <motion.div
         key="boot"
         aria-modal="true"
@@ -179,6 +181,6 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
           </div>
         </div>
       </motion.div>
-    </AnimatePresence>
+
   );
 }

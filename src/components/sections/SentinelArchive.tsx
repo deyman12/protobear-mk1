@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
+import { achievementStore } from "@/state/achievements";
 import { CHARACTERS } from "@/content/characters";
 import { ENVIRONMENTS } from "@/content/environments";
 import { showcaseStore, useShowcaseSelection } from "@/state/showcase";
@@ -88,6 +89,7 @@ export function SentinelArchive() {
                     data-bear-card
                     onClick={() => {
                       audio.play("click");
+                      achievementStore.unlock("sentinel-scholar");
                       showcaseStore.setCharacter(c.id);
                     }}
                     onMouseEnter={() => audio.play("blip", 0.4)}
@@ -120,6 +122,7 @@ export function SentinelArchive() {
                     key={e.id}
                     onClick={() => {
                       audio.play("toggle");
+                      achievementStore.unlock("world-walker");
                       showcaseStore.setEnvironment(e.id);
                     }}
                     onMouseEnter={() => audio.play("blip", 0.35)}

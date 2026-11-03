@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
+import { achievementStore } from "@/state/achievements";
 import { GAMES, type GameId } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
 import { DecodeText } from "@/components/ui/DecodeText";
@@ -113,11 +114,12 @@ export function Arcade() {
               </div>
 
               <button
-                onClick={() => {
-                  audio.init();
-                  audio.play("click");
-                  setActive(g.id);
-                }}
+              onClick={() => {
+                audio.init();
+                audio.play("click");
+                achievementStore.unlock("sim-operator");
+                setActive(g.id);
+              }}
                 className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgba(62,240,255,0.25)]"
               >
                 ▸ LAUNCH SIM
