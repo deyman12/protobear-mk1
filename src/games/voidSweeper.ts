@@ -69,6 +69,8 @@ export const createVoidSweeper: GameFactory = (onHud) => {
   let charge = 0; // overcharge seconds left
   let wave = 1;
   let spawnT = 0.8;
+  let firstBurst = true; // front-load the opening so wave 1 never feels empty
+  let killsSinceCell = 0;
   let jet: HTMLCanvasElement | null = null;
   let banner = 0; // wave banner timer
 
@@ -85,6 +87,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
   const reset = () => {
     started = false; over = false; record = false;
     score = 0; hull = 3; invuln = 0; charge = 0; wave = 1; spawnT = 0.8; banner = 0;
+    firstBurst = true; killsSinceCell = 0;
     bolts.length = 0; enemies.length = 0; cells.length = 0; parts.length = 0;
     push();
   };
@@ -164,6 +167,18 @@ export const createVoidSweeper: GameFactory = (onHud) => {
         spawnT -= dt;
         if (spawnT <= 0) {
           spawnEnemy(f);
+          if (firstBurst) {
+            // opening formation — the first ten seconds should feel alive
+            const lead = enemies[enemies.length - 1];
+            for (let k = 1; k <= 2; k++) {
+              spawnEnemy(f);
+              const e = enemies[enemies.length - 1];
+              e.x = lead.x + k * 90;
+              e.y = lead.y;
+              e.baseY = lead.baseY;
+            }
+            firstBurst = false;
+          }
           if (wave > 2 && Math.random() < 0.3) spawnEnemy(f);
           spawnT = Math.max(0.38, 1.15 - wave * 0.12) * rnd(0.7, 1.3);
         }
@@ -200,7 +215,13 @@ export const createVoidSweeper: GameFactory = (onHud) => {
                   score += e.score;
                   boom(e.x, e.y, e.color);
                   f.sfx.play("pop", 0.8);
-                  if (Math.random() < 0.12) cells.push({ x: e.x, y: e.y, ph: 0 });
+                  killsSinceCell += 1;
+                  // pity timer: guarantee an overcharge chance within a stretch
+                  const drop = Math.random() < 0.12 || killsSinceCell >= 8;
+                  if (drop) {
+                    cells.push({ x: e.x, y: e.y, ph: 0 });
+                    killsSinceCell = 0;
+                  }
                 } else {
                   f.sfx.play("tick", 0.6);
                 }

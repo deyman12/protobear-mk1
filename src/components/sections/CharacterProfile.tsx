@@ -166,7 +166,7 @@ export function CharacterProfile() {
                 </div>
 
                 {/* spec chips */}
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {item.specs.map((s) => (
                     <span
                       key={s}
@@ -175,6 +175,17 @@ export function CharacterProfile() {
                       {s}
                     </span>
                   ))}
+                </div>
+
+                {/* field-origin log — fills the panel's lower register with lore */}
+                <div className="mt-6 rounded border border-white/5 bg-black/40 px-4 py-3">
+                  <div className="flex items-center gap-2 font-mono text-[9px] tracking-[0.3em] text-white/35">
+                    <span className="inline-block h-1.5 w-1.5 animate-blink rounded-full bg-amber" />
+                    FIELD ORIGIN
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] leading-relaxed text-white/55">
+                    {item.origin}
+                  </p>
                 </div>
               </motion.div>
             </AnimatePresence>

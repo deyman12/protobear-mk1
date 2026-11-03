@@ -64,7 +64,7 @@ export const createGridRunner: GameFactory = (onHud) => {
   let best = getHighScore("grid-runner");
   let dist = 0;
   let shards = 0;
-  let speed = 150;
+  let speed = 195;
 
   const player = { y: 0, vy: 0, r: 10, tilt: 0 };
   const ghosts: Ghost[] = [];
@@ -80,7 +80,7 @@ export const createGridRunner: GameFactory = (onHud) => {
 
   const reset = () => {
     started = false; over = false; record = false;
-    score = 0; dist = 0; shards = 0; speed = 150;
+    score = 0; dist = 0; shards = 0; speed = 195;
     player.y = 0; player.vy = 0; player.tilt = 0;
     ghosts.length = 0; gates.length = 0; shardList.length = 0; mines.length = 0;
     nextGateX = 320;
@@ -116,7 +116,8 @@ export const createGridRunner: GameFactory = (onHud) => {
       if (started && player.y === 0) player.y = h * 0.45;
 
       if (started && !over) {
-        speed = Math.min(520, 150 + dist * 0.55);
+        // audit 05: the crawl start read as "nothing is happening" — begin at pace
+        speed = Math.min(520, 195 + dist * 0.55);
         dist += (speed * dt) / 10;
         score = Math.floor(dist) + shards * 25;
 
