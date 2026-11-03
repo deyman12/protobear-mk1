@@ -7,6 +7,20 @@ bear mascot, built entirely from **procedural Three.js geometry** — no externa
 React 18 · TypeScript · Three.js · @react-three/fiber · @react-three/drei · GSAP-ready scroll
 choreography · Framer Motion · custom GLSL shaders (atmosphere + particle field) · Tailwind.
 
+## Documentation
+
+Full public documentation lives in [`docs/`](docs/README.md):
+
+| | |
+|---|---|
+| [Architecture](docs/architecture.md) | how the app, scene, games and audio systems fit together |
+| [Installation](docs/installation.md) | setup, builds, GitHub Pages deployment |
+| [Development](docs/development.md) | conventions, adding games, engine interfaces |
+| [Games](docs/games.md) | playable guide to all five arcade sims |
+| [Mascot & characters](docs/mascot-and-characters.md) | character identity, variants, pixel companion |
+| [Visual system](docs/visual-system.md) | palette, typography, motion and accessibility |
+| [FAQ](docs/faq.md) | offline behavior, scores, browsers, audio |
+
 ## Features
 - Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
   micro-movement, head tracking, idle weapon sway, weight shift).

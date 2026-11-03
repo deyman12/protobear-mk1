@@ -1,0 +1,185 @@
+# Arcade games guide
+
+Five fully offline sims live in the **// 04 — TRAINING SIMS** sector. Everything runs in
+your browser on a Canvas 2D engine — no downloads, no accounts, no network. High scores
+persist per browser via `localStorage`.
+
+All games share conventions:
+
+- **ESC** exits a running sim.
+- Games pause fairly while the tab is hidden (the simulation freezes).
+- Click/tap to dismiss game-over screens and restart.
+- Difficulty ramps internally over time unless a game offers explicit levels.
+
+---
+
+## PACKET STORM
+
+- **Genre:** arcade defense / target interception
+- **Premise:** hostile packets converge on your datacore. You are the perimeter.
+
+**Objective** — destroy packets before they touch the core. The core has 100 HP; the run
+ends when it reaches zero.
+
+**Controls** — aim with the mouse (or finger); **hold** to auto-fire tracer beams from the
+core turret (150 ms cadence). Beams hit the first packet on their ray.
+
+**Mechanics**
+
+- Packets spawn from the top and upper side edges and home toward the core with a wobbling
+  drift. Three types: **standard** (red, 1 HP), **fast** (amber, small, quicker), and
+  **tank** (deep red, 2 HP, slower, hits hard).
+- Waves: each wave spawns `5 + 3 × wave` packets with shortening gaps; clearing a wave
+  pays `25 × wave` bonus points; a 2-second breather announces the next wave.
+- Packets that reach the core deal 5–16 damage, shake the screen and reset your combo.
+
+**Scoring** — kills pay the packet's base value (10 / 15 / 30) multiplied by your **combo**.
+Chaining kills within 1.6 s raises the combo (up to ×8); taking core damage resets it.
+
+**Losing** — core HP reaches 0 ("CORE BREACHED"). Click/tap to redeploy.
+
+**Tips** — lead your target: beams are instant but packets drift sideways. Hold fire and
+sweep the ray through a cluster rather than clicking single shots. Tanks need two hits —
+tag them early.
+
+---
+
+## GRIDRUNNER
+
+- **Genre:** one-touch hover-dodger
+- **Premise:** pilot the MK1 recon jet down the neon grid at full burn.
+
+**Objective** — survive as long as possible. Distance is the score.
+
+**Controls** — **tap / click / Space / ↑ / W** to bank upward (each press is a thrust
+impulse). **Holding** input re-fires the impulse for sustained thrust, so both tap-rhythm
+and hold styles work. Release and gravity takes over.
+
+**Mechanics**
+
+- Firewall gates (amber walls with a gap) scroll toward you; the gap shrinks as you go
+  faster. Passing a gate pays 10.
+- Cyan **data shards** float in the gaps — each is worth 25.
+- Red **mines** bob in the lane between gates. Touching a gate, mine, the floor or the
+  ceiling destroys the jet.
+- Speed climbs continuously with distance (150 → 520 px/s).
+
+**Scoring** — `distance + shards × 25 + gates × 10`.
+
+**Losing** — any collision ("JET DOWN"). Click/tap to re-run.
+
+**Tips** — short rhythmic taps hold an altitude line better than long holds. Save a
+double-tap in reserve for mine clusters; shards are placed where the gap is — read the gap
+before committing.
+
+---
+
+## PURGE PROTOCOL
+
+- **Genre:** typing defense
+- **Premise:** hostile payloads crawl toward your shield. Type them out of existence.
+
+**Objective** — purge payloads before any of them crosses the shield line. The shield
+survives 3 breaches.
+
+**Controls** — your keyboard. The **first keystroke** locks the nearest word whose next
+letter matches; subsequent correct letters strip it. Wrong keys break your combo (and the
+word flashes red). On mobile, tap the input field at the bottom to summon the keyboard.
+Press any non-number key or click to jack in.
+
+**Difficulty levels** (selected on the title screen with **1 / 2 / 3** or by clicking the
+boxes; your choice persists):
+
+| Level | Word speed | Spawn rate |
+|-------|-----------|------------|
+| 1 — CALM | ×0.65 | slower |
+| 2 — STANDARD | ×1.0 | baseline |
+| 3 — OVERCLOCK | ×1.5 | faster |
+
+**Mechanics**
+
+- Payloads spawn on lanes from the right and accelerate over time (more words, more
+  speed, up to 5 concurrent).
+- Purging a word scatters its letters as particles and pays `length × 10 × combo`.
+- Each purged word raises the combo (up to ×9); miskeys and shield hits reset it.
+- A breach costs one integrity pip, red-flashes the screen and resets the combo.
+
+**Scoring / stats** — the game-over screen shows score, **WPM** (correct characters ÷ 5
+per minute) and **accuracy** (correct ÷ total keystrokes).
+
+**Losing** — third breach ("SHIELD COLLAPSED"). Click/tap to re-engage.
+
+**Tips** — lock the word closest to the shield first; the bracket shows your target.
+Accuracy beats speed: one miskey costs your whole multiplier.
+
+---
+
+## VOID SWEEPER
+
+- **Genre:** horizontal shooter
+- **Premise:** a glitch-swarm is sweeping in from the east. Sweep it back.
+
+**Objective** — survive and score. Your hull takes 3 hits.
+
+**Controls** — the jet follows your **pointer** (or **WASD / arrows**) with smoothing;
+**hold** pointer / **Space** to fire. Works fully on touch.
+
+**Mechanics**
+
+- Enemies spawn in escalating waves (a new wave every ~22 s, announced on screen):
+  **drones** (amber, weave on sine waves, 1 HP, 100 pts), **divers** (orange, home in on
+  your altitude, 1 HP, 150 pts) and **tanks** (red, zigzag, 3 HP, 300 pts).
+- Enemies shoot back — red bolts that must be dodged, not absorbed.
+- Destroyed enemies occasionally drop an **amber cell**: collect it for 50 points and
+  **OVERCHARGE** — triple-shot and double fire rate for 7 seconds (a dashed ring marks it).
+- Getting hit consumes one hull, grants brief invulnerability (the jet blinks) and cancels
+  an active overcharge.
+
+**Scoring** — kill points + 50 per overcharge cell. The HUD tracks `WAVE // HULL`.
+
+**Losing** — third hull hit ("JET LOST"). Click/tap to re-scramble.
+
+**Tips** — keep moving in vertical sweeps; divers chase your altitude, so a moving target
+breaks their lock. Save overcharge for tank waves. Enemy bolts travel straight — after a
+kill, drift sideways before re-engaging.
+
+---
+
+## FIREWALL ROUTING
+
+- **Genre:** puzzle defense (tile rotation)
+- **Premise:** the Grid's routing matrix is scrambled. Reconnect it before the rot wins.
+
+**Objective** — energize all **three servers** (right side) by connecting them to the
+**core** (left hexagon) through the pipe matrix.
+
+**Controls** — **click / tap a tile** to rotate it 90° clockwise. That's the whole verb.
+
+**Mechanics**
+
+- The 7×5 board is generated by carving valid routes from the core to every server, then
+  scrambling tile rotations — a solution always exists.
+- Data flows the instant a connection is valid: connected pipes glow cyan with flowing
+  dashes; energized servers light up (you get a chime when one connects).
+- A **corruption timer** drains constantly. When all three servers are online you bank
+  `150 × level + remaining-seconds × 10`, and the next level scrambles harder with less
+  time (56 s at level 1, four seconds less per level, floor 30 s).
+
+**Scoring** — level clear bonuses; the game-over screen reports the deepest level.
+
+**Losing** — the timer empties ("PERIMETER COLLAPSED"). Click/tap to rebuild.
+
+**Tips** — trace from the servers backwards; elbows only connect on two sides, tees on
+three. A tile that looks connected but isn't glowing is facing the wrong way. Leave tees
+for last — they solve three-way junctions.
+
+---
+
+## What is planned but not implemented
+
+- Online leaderboards (the project is offline-first; scores are local to your browser).
+- Additional sims and a daily-seeded challenge mode.
+- Gamepad support.
+
+Feature requests are welcome — see [Development](development.md) for how to build a game
+into the existing engine.
