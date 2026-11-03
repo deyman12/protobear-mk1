@@ -25,7 +25,7 @@ export function FinalSection() {
       <motion.a
         href="#top"
         whileHover={{ scale: 1.03 }}
-        className="mt-14 border border-cyan/50 px-8 py-4 font-mono text-sm tracking-[0.25em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_40px_rgba(62,240,255,0.3)]"
+        className="mt-14 border border-cyan/50 px-8 py-4 font-mono text-sm tracking-[0.25em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_40px_rgb(var(--pb-cyan) /0.3)]"
       >
         RETURN TO BASE ▲
       </motion.a>

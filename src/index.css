@@ -20,6 +20,33 @@
 
 :root {
   color-scheme: dark;
+  /* UI theme — overridden per selected sentinel (dataset.variant, see App) */
+  --pb-cyan: 62 240 255;      /* #3ef0ff — WARBEAR MK1 */
+  --pb-cyan-dim: 10 58 68;
+  --pb-amber: 255 179 71;     /* #ffb347 */
+  --pb-amber-dim: 58 42 16;
+  --pb-hostile: 255 91 91;
+}
+
+:root[data-variant="frost"] {
+  --pb-cyan: 127 216 255;     /* #7fd8ff — ice */
+  --pb-cyan-dim: 18 74 102;
+  --pb-amber: 191 234 255;    /* #bfeaff — pale frost */
+  --pb-amber-dim: 28 74 102;
+}
+
+:root[data-variant="shadow"] {
+  --pb-cyan: 179 102 255;     /* #b366ff — violet */
+  --pb-cyan-dim: 42 26 68;
+  --pb-amber: 138 92 246;     /* #8a5cf6 */
+  --pb-amber-dim: 42 26 68;
+}
+
+:root[data-variant="titan"] {
+  --pb-cyan: 255 198 92;      /* #ffc65c — gold primary */
+  --pb-cyan-dim: 106 68 16;
+  --pb-amber: 255 213 138;    /* #ffd58a */
+  --pb-amber-dim: 106 68 16;
 }
 
 html,
@@ -34,7 +61,7 @@ body,
 }
 
 ::selection {
-  background: #3ef0ff;
+  background: rgb(var(--pb-cyan));
   color: #08090c;
 }
 
@@ -44,8 +71,8 @@ body,
 ::-webkit-scrollbar-thumb { background: #1c2430; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #2b3a4a; }
 
-.hud-line { border-color: rgba(62, 240, 255, 0.28); }
-.text-glow { text-shadow: 0 0 14px rgba(62, 240, 255, 0.55), 0 0 34px rgba(62, 240, 255, 0.25); }
+.hud-line { border-color: rgb(var(--pb-cyan) / 0.28); }
+.text-glow { text-shadow: 0 0 14px rgb(var(--pb-cyan) / 0.55), 0 0 34px rgb(var(--pb-cyan) / 0.25); }
 
 /* ---------- pixel bear mascot ---------- */
 .pb-bear { image-rendering: pixelated; }
@@ -55,10 +82,10 @@ body,
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.06em;
-  color: #3ef0ff;
+  color: rgb(var(--pb-cyan));
   background: rgba(8, 9, 12, 0.92);
-  border: 1px solid rgba(62, 240, 255, 0.45);
-  box-shadow: 0 0 14px rgba(62, 240, 255, 0.18), inset 0 0 8px rgba(62, 240, 255, 0.06);
+  border: 1px solid rgb(var(--pb-cyan) / 0.45);
+  box-shadow: 0 0 14px rgb(var(--pb-cyan) / 0.18), inset 0 0 8px rgb(var(--pb-cyan) / 0.06);
 }
 .pb-bubble::after {
   content: "";
@@ -70,8 +97,8 @@ body,
   margin-left: -4px;
   transform: rotate(45deg);
   background: rgba(8, 9, 12, 0.92);
-  border-right: 1px solid rgba(62, 240, 255, 0.45);
-  border-bottom: 1px solid rgba(62, 240, 255, 0.45);
+  border-right: 1px solid rgb(var(--pb-cyan) / 0.45);
+  border-bottom: 1px solid rgb(var(--pb-cyan) / 0.45);
 }
 
 /* card under attack — shake + red breach flash */

@@ -4,9 +4,9 @@ import { THREATS } from "@/lib/constants";
 import { DecodeText } from "@/components/ui/DecodeText";
 
 const SEV_COLOR: Record<string, string> = {
-  LOW: "#3ef0ff",
+  LOW: "rgb(var(--pb-cyan))",
   MODERATE: "#7dd3fc",
-  HIGH: "#ffb347",
+  HIGH: "rgb(var(--pb-amber))",
   CRITICAL: "#ff5b5b",
 };
 
@@ -32,7 +32,7 @@ export function ThreatIntelligence() {
                 onClick={() => setActive(t.id)}
                 className={`w-full rounded-lg border px-5 py-4 text-left transition-all ${
                   active === t.id
-                    ? "border-cyan/60 bg-cyan/10 shadow-[0_0_30px_rgba(62,240,255,0.15)]"
+                    ? "border-cyan/60 bg-cyan/10 shadow-[0_0_30px_rgb(var(--pb-cyan) /0.15)]"
                     : "border-white/10 bg-charcoal/40 hover:border-cyan/30"
                 }`}
               >
@@ -76,7 +76,7 @@ export function ThreatIntelligence() {
                       animate={{ width: selected.status === "NEUTRALIZED" ? "100%" : selected.status === "CONTAINED" ? "65%" : "35%" }}
                       transition={{ duration: 1, ease: "easeOut" }}
                       className="h-full rounded-full bg-cyan"
-                      style={{ boxShadow: "0 0 14px #3ef0ff" }}
+                      style={{ boxShadow: "0 0 14px rgb(var(--pb-cyan))" }}
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between font-mono text-[11px]">

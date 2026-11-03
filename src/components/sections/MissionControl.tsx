@@ -80,10 +80,10 @@ function useLiveCounter(base: number, maxStep: number, intervalMs = 2200) {
 }
 
 const STATUS_ROWS = [
-  { k: "FIREWALL", base: 100, spread: 0, color: "#3ef0ff" },
-  { k: "ENCRYPTION", base: 98, spread: 1.2, color: "#3ef0ff" },
-  { k: "HONEYPOTS ACTIVE", base: 74, spread: 4.5, color: "#ffb347" },
-  { k: "ANOMALY SCAN", base: 88, spread: 3.5, color: "#3ef0ff" },
+  { k: "FIREWALL", base: 100, spread: 0, color: "rgb(var(--pb-cyan))" },
+  { k: "ENCRYPTION", base: 98, spread: 1.2, color: "rgb(var(--pb-cyan))" },
+  { k: "HONEYPOTS ACTIVE", base: 74, spread: 4.5, color: "rgb(var(--pb-amber))" },
+  { k: "ANOMALY SCAN", base: 88, spread: 3.5, color: "rgb(var(--pb-cyan))" },
 ];
 
 export function MissionControl() {

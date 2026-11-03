@@ -6,8 +6,10 @@ export default {
       colors: {
         void: "#08090c",
         charcoal: "#12141a",
-        cyan: { DEFAULT: "#3ef0ff", dim: "#0a3a44" },
-        amber: { DEFAULT: "#ffb347", dim: "#3a2a10" },
+        // theme-following accents — the RGB triplet variables are overridden per
+        // selected sentinel (see index.css + App.tsx dataset.variant)
+        cyan: { DEFAULT: "rgb(var(--pb-cyan) / <alpha-value>)", dim: "rgb(var(--pb-cyan-dim) / <alpha-value>)" },
+        amber: { DEFAULT: "rgb(var(--pb-amber) / <alpha-value>)", dim: "rgb(var(--pb-amber-dim) / <alpha-value>)" },
       },
       fontFamily: {
         mono: ["'JetBrains Mono'", "'SFMono-Regular'", "monospace"],

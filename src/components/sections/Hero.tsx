@@ -27,7 +27,7 @@ export function Hero() {
           href="#enter"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="group mt-10 inline-flex items-center gap-3 border border-cyan/60 bg-cyan/5 px-7 py-4 font-mono text-sm tracking-[0.25em] text-cyan transition-all hover:bg-cyan/15 hover:shadow-[0_0_40px_rgba(62,240,255,0.35)]"
+          className="group mt-10 inline-flex items-center gap-3 border border-cyan/60 bg-cyan/5 px-7 py-4 font-mono text-sm tracking-[0.25em] text-cyan transition-all hover:bg-cyan/15 hover:shadow-[0_0_40px_rgb(var(--pb-cyan) /0.35)]"
         >
           {HERO.cta}
           <span className="transition-transform group-hover:translate-x-1">→</span>

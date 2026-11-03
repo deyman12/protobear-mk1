@@ -145,7 +145,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
                 finish();
               }}
               onMouseEnter={() => audio.play("blip", 0.5)}
-              className="border border-amber/60 bg-amber/10 px-10 py-4 text-sm tracking-[0.4em] text-amber transition-all hover:bg-amber/20 hover:shadow-[0_0_44px_rgba(255,179,71,0.4)]"
+              className="border border-amber/60 bg-amber/10 px-10 py-4 text-sm tracking-[0.4em] text-amber transition-all hover:bg-amber/20 hover:shadow-[0_0_44px_rgb(var(--pb-amber) /0.4)]"
             >
               ▸ ENTER THE GRID
             </button>

@@ -68,7 +68,7 @@ export function Nav() {
           </button>
           <a
             href="#enter"
-            className="rounded-sm border border-amber/50 px-4 py-2 font-mono text-xs tracking-[0.2em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_20px_rgba(255,179,71,0.35)]"
+            className="rounded-sm border border-amber/50 px-4 py-2 font-mono text-xs tracking-[0.2em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_20px_rgb(var(--pb-amber) /0.35)]"
           >
             DEPLOY
           </a>

@@ -14,9 +14,9 @@ import {
  * anything that glows red.
  */
 
-const CYAN = "#3ef0ff";
-const AMBER = "#ffb347";
-const RED = "#ff3b5c";
+let CYAN = "rgb(62 240 255)";
+let AMBER = "rgb(255 179 71)";
+const RED = "rgb(255 91 91)";
 
 /* ---- pixel jet sprite (top-down, nose pointing right, 16×7) ---- */
 const JET = [
@@ -115,6 +115,8 @@ export const createGridRunner: GameFactory = (onHud) => {
       }
       if (started && player.y === 0) player.y = h * 0.45;
 
+      CYAN = f.palette.primary;
+      AMBER = f.palette.secondary;
       if (started && !over) {
         // audit 05: the crawl start read as "nothing is happening" — begin at pace
         speed = Math.min(520, 195 + dist * 0.55);

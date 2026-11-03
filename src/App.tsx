@@ -5,6 +5,7 @@ import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
 import { BootSequence } from "@/components/ui/BootSequence";
 import { AchievementToasts } from "@/components/ui/AchievementToasts";
 import { achievementStore } from "@/state/achievements";
+import { useCharacterSelection } from "@/state/showcase";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
@@ -27,6 +28,12 @@ export default function App() {
       return false;
     }
   });
+  // the selected sentinel drives the whole site's accent palette (CSS vars)
+  const character = useCharacterSelection();
+
+  useEffect(() => {
+    document.documentElement.dataset.variant = character.id;
+  }, [character.id]);
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
     return () => clearTimeout(t);

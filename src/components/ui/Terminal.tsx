@@ -53,7 +53,7 @@ export function Terminal() {
   }, []);
 
   return (
-    <div className="w-full max-w-2xl overflow-hidden rounded-lg border border-cyan/25 bg-black/60 shadow-[0_0_40px_rgba(62,240,255,0.12)]">
+    <div className="w-full max-w-2xl overflow-hidden rounded-lg border border-cyan/25 bg-black/60 shadow-[0_0_40px_rgb(var(--pb-cyan) /0.12)]">
       <div className="flex items-center gap-2 border-b border-cyan/20 px-4 py-2">
         <span className="h-2.5 w-2.5 rounded-full bg-amber" />
         <span className="h-2.5 w-2.5 rounded-full bg-cyan" />

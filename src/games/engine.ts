@@ -21,6 +21,8 @@ export interface Frame {
   taps: Set<string>; // keys pressed since last frame (edge, auto-repeat ignored)
   pointer: { x: number; y: number; down: boolean; pressed: boolean };
   typed: string; // printable chars typed since last frame (typing games); consumed + cleared each frame
+  /** theme-following palette, read from the sentinel CSS variables at mount */
+  palette: { primary: string; secondary: string; hostile: string };
   sfx: typeof audio;
   shake: (px: number) => void; // screen shake, decays automatically
 }
@@ -145,6 +147,18 @@ export function startCanvasGame(
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
+  // theme palette — read from the sentinel CSS variables once at mount
+  const css = getComputedStyle(document.documentElement);
+  const triplet = (name: string, fallback: string) => {
+    const v = css.getPropertyValue(name).trim();
+    return v ? `rgb(${v.split(/\s+/).join(" ")})` : fallback;
+  };
+  const palette = {
+    primary: triplet("--pb-cyan", "rgb(62 240 255)"),
+    secondary: triplet("--pb-amber", "rgb(255 179 71)"),
+    hostile: "rgb(255 91 91)",
+  };
+
   const frame = {
     ctx,
     w: 0,
@@ -155,6 +169,7 @@ export function startCanvasGame(
     taps,
     pointer,
     typed: "",
+    palette,
     sfx: audio,
     shake(px: number) {
       shake = Math.min(14, shake + px);

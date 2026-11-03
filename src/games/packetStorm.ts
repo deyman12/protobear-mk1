@@ -14,8 +14,8 @@ import {
  * tracer beams, intercept hostile packets before they breach the core.
  */
 
-const CYAN = "#3ef0ff";
-const AMBER = "#ffb347";
+let CYAN = "rgb(62 240 255)";
+let AMBER = "rgb(255 179 71)";
 
 interface Packet {
   x: number; y: number; vx: number; vy: number;
@@ -108,6 +108,8 @@ export const createPacketStorm: GameFactory = (onHud) => {
   return {
     tick(f: Frame) {
       const { ctx, w, h, dt } = f;
+      CYAN = f.palette.primary;
+      AMBER = f.palette.secondary;
       const cx = w / 2;
       const cy = h * 0.66;
       const coreR = Math.min(38, Math.max(26, w * 0.045));

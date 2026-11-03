@@ -49,7 +49,7 @@ export function HudOverlay() {
             key={tick}
             className="pb-ticker absolute bottom-4 left-12 hidden text-white/45 sm:block"
           >
-            <span style={{ color: threat.severity === "CRITICAL" ? "#ff5b5b" : "#ffb347" }}>▲</span>{" "}
+            <span style={{ color: threat.severity === "CRITICAL" ? "#ff5b5b" : "rgb(var(--pb-amber))" }}>▲</span>{" "}
             {threat.id} <span className="text-cyan/70">{threat.name}</span> — {threat.status.toLowerCase()} ·{" "}
             <span className="text-white/30">MK1 ON IT</span>
           </span>

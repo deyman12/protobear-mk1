@@ -56,7 +56,7 @@ export function AchievementToasts() {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 24 }}
             transition={{ duration: 0.32, ease: "easeOut" }}
-            className="rounded-md border border-cyan/45 bg-void/95 px-5 py-3.5 shadow-[0_0_34px_rgba(62,240,255,0.2)] backdrop-blur-sm"
+            className="rounded-md border border-cyan/45 bg-void/95 px-5 py-3.5 shadow-[0_0_34px_rgb(var(--pb-cyan) /0.2)] backdrop-blur-sm"
           >
             <div className="font-mono text-[9px] tracking-[0.35em] text-amber">
               ◆ ACHIEVEMENT UNLOCKED

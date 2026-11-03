@@ -12,24 +12,24 @@ function Emblem({ id }: { id: GameId }) {
   if (id === "packet-storm") {
     return (
       <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-        <circle cx="24" cy="24" r="14" fill="none" stroke="#3ef0ff" strokeWidth="2" strokeDasharray="6 5" />
-        <circle cx="24" cy="24" r="5" fill="#3ef0ff" opacity="0.5" />
-        <path d="M24 2v9M24 37v9M2 24h9M37 24h9" stroke="#ffb347" strokeWidth="2" />
+        <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="6 5" />
+        <circle cx="24" cy="24" r="5" fill="currentColor" opacity="0.5" />
+        <path d="M24 2v9M24 37v9M2 24h9M37 24h9" style={{ stroke: "var(--pb-amber)" }} strokeWidth="2" />
       </svg>
     );
   }
   if (id === "grid-runner") {
     return (
       <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-        <path d="M8 30 24 14l16 16M12 38h24" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M30 10l6-4-2 7" fill="none" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8 30 24 14l16 16M12 38h24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M30 10l6-4-2 7" fill="none" style={{ stroke: "var(--pb-amber)" }} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );
   }
   if (id === "void-sweeper") {
     return (
       <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-        <path d="M6 24h26M18 24l-6-8M18 24l-6 8M32 24l-8-7v14z" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M6 24h26M18 24l-6-8M18 24l-6 8M32 24l-8-7v14z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="41" cy="24" r="3" fill="#ff5b5b" />
       </svg>
     );
@@ -37,18 +37,18 @@ function Emblem({ id }: { id: GameId }) {
   if (id === "firewall-routing") {
     return (
       <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-        <rect x="4" y="19" width="10" height="10" fill="none" stroke="#3ef0ff" strokeWidth="2.5" />
-        <rect x="34" y="5" width="10" height="10" fill="none" stroke="#ffb347" strokeWidth="2.5" />
-        <rect x="34" y="33" width="10" height="10" fill="none" stroke="#ffb347" strokeWidth="2.5" />
-        <path d="M14 24h8V10h12M22 24v14h12" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="4" y="19" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <rect x="34" y="5" width="10" height="10" fill="none" style={{ stroke: "var(--pb-amber)" }} strokeWidth="2.5" />
+        <rect x="34" y="33" width="10" height="10" fill="none" style={{ stroke: "var(--pb-amber)" }} strokeWidth="2.5" />
+        <path d="M14 24h8V10h12M22 24v14h12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 48 48" className="h-10 w-10" aria-hidden>
-      <path d="M14 8h-6v32h6M34 8h6v32h-6" fill="none" stroke="#3ef0ff" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M18 30h12" stroke="#ffb347" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M18 16h8M18 22h12" stroke="#3ef0ff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+      <path d="M14 8h-6v32h6M34 8h6v32h-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 30h12" style={{ stroke: "var(--pb-amber)" }} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M18 16h8M18 22h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
     </svg>
   );
 }
@@ -120,7 +120,7 @@ export function Arcade() {
                 achievementStore.unlock("sim-operator");
                 setActive(g.id);
               }}
-                className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgba(62,240,255,0.25)]"
+                className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgb(var(--pb-cyan) /0.25)]"
               >
                 ▸ LAUNCH SIM
               </button>

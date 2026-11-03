@@ -14,9 +14,9 @@ import {
  * Amber cells drop from wrecks: OVERCHARGE — triple shot for 7 seconds.
  */
 
-const CYAN = "#3ef0ff";
-const AMBER = "#ffb347";
-const RED = "#ff3b5c";
+let CYAN = "rgb(62 240 255)";
+let AMBER = "rgb(255 179 71)";
+let RED = "rgb(255 91 91)";
 const ORANGE = "#ff8a3d";
 
 const JET = [
@@ -135,6 +135,9 @@ export const createVoidSweeper: GameFactory = (onHud) => {
   return {
     tick(f: Frame) {
       const { ctx, w, h, dt } = f;
+      CYAN = f.palette.primary;
+      AMBER = f.palette.secondary;
+      RED = f.palette.hostile;
       if (!jet) jet = buildJet(Math.max(2, Math.round(h / 160)));
       if (player.x === 0) { player.x = w * 0.16; player.y = h / 2; }
 

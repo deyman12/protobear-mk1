@@ -14,9 +14,9 @@ import {
  * timer runs out. Each level scrambles harder and drains faster.
  */
 
-const CYAN = "#3ef0ff";
-const AMBER = "#ffb347";
-const RED = "#ff3b5c";
+let CYAN = "rgb(62 240 255)";
+let AMBER = "rgb(255 179 71)";
+let RED = "rgb(255 91 91)";
 
 const COLS = 7;
 const ROWS = 5;
@@ -175,6 +175,9 @@ export const createFirewallRouting: GameFactory = (onHud) => {
   return {
     tick(f: Frame) {
       const { ctx, w, h, dt } = f;
+      CYAN = f.palette.primary;
+      AMBER = f.palette.secondary;
+      RED = f.palette.hostile;
       const { cell, bx, by } = geometry(f);
 
       if (!started) {

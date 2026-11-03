@@ -31,17 +31,17 @@ export function RadarChart() {
       <div className="mb-4 self-start font-mono text-[10px] tracking-[0.3em] text-white/40">PERIMETER RADAR</div>
       <svg viewBox="0 0 300 300" className="w-full max-w-[300px]">
         {[0.33, 0.66, 1].map((f) => (
-          <circle key={f} cx={C} cy={C} r={R * f} fill="none" stroke="#3ef0ff" strokeOpacity={0.18} />
+          <circle key={f} cx={C} cy={C} r={R * f} fill="none" stroke="rgb(var(--pb-cyan))" strokeOpacity={0.18} />
         ))}
-        <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="#3ef0ff" strokeOpacity={0.12} />
-        <line x1={C - R} y1={C} x2={C + R} y2={C} stroke="#3ef0ff" strokeOpacity={0.12} />
+        <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="rgb(var(--pb-cyan))" strokeOpacity={0.12} />
+        <line x1={C - R} y1={C} x2={C + R} y2={C} stroke="rgb(var(--pb-cyan))" strokeOpacity={0.12} />
 
         {/* sweep */}
         <g transform={`rotate(${sweep} ${C} ${C})`}>
           <defs>
             <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#3ef0ff" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#3ef0ff" stopOpacity="0" />
+              <stop offset="0%" stopColor="rgb(var(--pb-cyan))" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="rgb(var(--pb-cyan))" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={`M ${C} ${C} L ${C} ${C - R} A ${R} ${R} 0 0 1 ${C + R * Math.sin(0.5)} ${C - R * Math.cos(0.5)} Z`} fill="url(#sweepGrad)" />
@@ -51,7 +51,7 @@ export function RadarChart() {
           const rad = (b.angle * Math.PI) / 180;
           const x = C + Math.cos(rad) * R * b.r;
           const y = C + Math.sin(rad) * R * b.r;
-          const color = b.sev === "CRITICAL" ? "#ff5b5b" : b.sev === "HIGH" ? "#ffb347" : "#3ef0ff";
+          const color = b.sev === "CRITICAL" ? "#ff5b5b" : b.sev === "HIGH" ? "rgb(var(--pb-amber))" : "rgb(var(--pb-cyan))";
           return (
             <g key={b.label}>
               <circle cx={x} cy={y} r={4} fill={color}>

@@ -103,8 +103,8 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
             className="h-full transition-[width] duration-200"
             style={{
               width: `${Math.round(hud.hp * 100)}%`,
-              background: hud.hp > 0.35 ? "#3ef0ff" : "#ff5b5b",
-              boxShadow: `0 0 12px ${hud.hp > 0.35 ? "#3ef0ff" : "#ff5b5b"}`,
+              background: hud.hp > 0.35 ? "rgb(var(--pb-cyan))" : "#ff5b5b",
+              boxShadow: `0 0 12px ${hud.hp > 0.35 ? "rgb(var(--pb-cyan))" : "#ff5b5b"}`,
             }}
           />
         </div>

@@ -95,7 +95,7 @@ export function SentinelArchive() {
                     onMouseEnter={() => audio.play("blip", 0.4)}
                     className={`rounded-md border px-4 py-3 text-left transition-all ${
                       c.id === characterId
-                        ? "border-cyan/60 bg-cyan/10 shadow-[0_0_24px_rgba(62,240,255,0.15)]"
+                        ? "border-cyan/60 bg-cyan/10 shadow-[0_0_24px_rgb(var(--pb-cyan) /0.15)]"
                         : "border-white/10 bg-charcoal/50 hover:border-cyan/35"
                     }`}
                   >
