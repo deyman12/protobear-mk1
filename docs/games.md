@@ -88,13 +88,14 @@ word flashes red). On mobile, tap the input field at the bottom to summon the ke
 Press any non-number key or click to jack in.
 
 **Difficulty levels** (selected on the title screen with **1 / 2 / 3** or by clicking the
-boxes; your choice persists):
+boxes; your choice persists). Each level also ships a different pool of unique payload
+signatures — 256, 512 or 1024 — so higher levels throw longer, stranger words at you:
 
 | Level | Word speed | Spawn rate |
 |-------|-----------|------------|
-| 1 — CALM | ×0.65 | slower |
-| 2 — STANDARD | ×1.0 | baseline |
-| 3 — OVERCLOCK | ×1.5 | faster |
+| 1 — CALM | ×0.65 | slower | 256 unique signatures |
+| 2 — STANDARD | ×1.0 | baseline | 512 unique signatures |
+| 3 — OVERCLOCK | ×1.5 | faster | 1024 unique signatures |
 
 **Mechanics**
 
@@ -116,35 +117,49 @@ Accuracy beats speed: one miskey costs your whole multiplier.
 
 ## VOID SWEEPER
 
-- **Genre:** horizontal shooter
-- **Premise:** a glitch-swarm is sweeping in from the east. Sweep it back.
+- **Genre:** horizontal shooter (full arcade build)
+- **Premise:** ten hostile archetypes and their bosses are sweeping in from the east.
+  Sweep them back.
 
-**Objective** — survive and score. Your hull takes 3 hits.
+**Objective** — survive and score. Your hull takes 3 hits (the AEGIS pickup absorbs one).
 
 **Controls** — the jet follows your **pointer** (or **WASD / arrows**) with smoothing;
 **hold** pointer / **Space** to fire. Works fully on touch.
 
-**Mechanics**
+**Enemies — ten archetypes**, unlocked wave by wave, each with its own sprite, movement
+and fire pattern (full stats scale with wave):
 
-- Enemies spawn in escalating waves (a new wave every ~22 s, announced on screen):
-  **drones** (amber, weave on sine waves, 1 HP, 100 pts), **divers** (orange, home in on
-  your altitude, 1 HP, 150 pts) and **tanks** (red, zigzag, 3 HP, 300 pts).
-- Enemies shoot back — red bolts that must be dodged, not absorbed.
-- Destroyed enemies occasionally drop an **amber cell** (12% chance, with a guaranteed
-  drop chance after a long dry streak — no more cell-droughts): collect it for 50 points and
-  **OVERCHARGE** — triple-shot and double fire rate for 7 seconds (a dashed ring marks it).
-- Getting hit consumes one hull, grants brief invulnerability (the jet blinks) and cancels
-  an active overcharge.
+| Enemy | Behavior |
+|-------|----------|
+| SIGNAL DRONE | weaves on a sine wave, single bolts |
+| TALON DIVER | homes in on your altitude |
+| WEAVER | fast sine weave, 3-way spread |
+| IRON HUSK | slow zigzag, 4 HP, aimed shots |
+| SPLITTER | drifts; splits into two divers on death |
+| ORBITER | shadows your altitude, radial burst on death |
+| NULLSNIPER | holds position, telegraphs, fires a fast bolt |
+| RIGHOOK | arms, then dashes straight at you |
+| BULWARK | 8 HP wall, slow heavy orbs |
+| PHANTOM | flickers invulnerable on a cycle |
 
-**Scoring** — kill points + 50 per overcharge cell. The HUD tracks `WAVE // HULL`.
+**Bosses — every fifth wave.** BROODKEEPER (fan barrage + spawns drones) and
+SIEGEBREAKER (telegraphed lance columns aimed at your position + escorts), with HP bars
+and escalating health per cycle.
+
+**Pickups — ten distinct glyphs**, each a different effect: TRI-SHOT (3-way fire),
+OVERDRIVE (double fire rate), LANCE (piercing beam), SEEKER (homing bolts), SENTRIES
+(two orbiting damage drones), TRACTOR (cells drift to you), TAR PIT (enemies slow), AEGIS
+(absorbs one hit), FIELD KIT (+1 hull), PURGE CHARGE (damages everything on screen).
+Weapon mods occupy one slot — a new mod replaces the old one; support effects run on
+their own timers.
+
+**Scoring** — kill points scale with wave, plus 40 per pickup and large boss bonuses.
 
 **Losing** — third hull hit ("JET LOST"). Click/tap to re-scramble.
 
-**Tips** — keep moving in vertical sweeps; divers chase your altitude, so a moving target
-breaks their lock. Save overcharge for tank waves. Enemy bolts travel straight — after a
-kill, drift sideways before re-engaging.
-
----
+**Tips** — read the glyph before grabbing a cell (TAR PIT helps, but it slows you too).
+Save PURGE CHARGE for a boss wave. LANCE melts slow walls like BULWARK — hold the beam
+and sweep the column.
 
 ## FIREWALL ROUTING
 

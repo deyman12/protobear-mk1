@@ -36,9 +36,8 @@ npm run typecheck
 Runs `tsc --noEmit` over `src` and `vite.config.ts`. This is the project's code-quality
 gate — run it before committing.
 
-> Note: a `lint` script also exists but currently fails because the repository still uses
-> the legacy `.eslintrc.cjs` format with ESLint 9, which expects a flat config. Migrating
-> it is a welcome contribution; until then, rely on `typecheck`.
+> A `lint` script also exists and passes (ESLint 9 flat config with TypeScript and
+> react-hooks rules). Run it alongside `typecheck` before committing.
 
 ## Production build
 

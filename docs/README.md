@@ -19,14 +19,17 @@ network traffic — fonts, art, and audio are either bundled or generated proced
 - **Living pixel companion** — a pixel-art MK1 that flies around the page, perches on
   cards, and hunts them while you are idle.
 - **Sentinel Archive** — a character showcase with four guardian variants and four
-  environment themes; rotate the character 360° and inspect the loadout.
-- **PROTOBEAR OS boot** — a cold-boot opening sequence (once per session) that brings the
-  sound online, plus **achievements** for real actions: running a sim, inspecting
-  variants, changing sectors, returning to the Grid.
+  environment themes; rotate the character 360°, inspect the loadout, and crack the
+  viewport glass if you click it too much (it self-repairs). Picking a sentinel carries
+  its home sector theme along — **the whole site re-colors to match**.
+- **PROTOBEAR OS boot** — a cold-boot opening sequence (once per session, living radar
+  backdrop) that brings the sound online, plus **achievements** for real actions: running
+  a sim, inspecting variants, changing sectors, returning to the Grid.
+- **Custom operative cursor + GRID COMMAND** — a right-click menu with SPAWN ARMY BEAR
+  (a swarm of tinted mini-bears) and CHANGE VIEW backdrop dressing (WARFRONT,
+  CITADEL SKYLINE).
 - **Synthesized audio** — every sound effect is generated with the Web Audio API at
   runtime. No audio files exist.
-- **Sentinel Archive / environment theming** — the background scene adopts your chosen
-  environment (fog, lighting, particles) page-wide.
 
 ## Technology stack
 

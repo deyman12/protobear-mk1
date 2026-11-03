@@ -14,8 +14,8 @@ Owner: @motebaya. The mascot is PROTOBEAR MK1, guardian of the Grid.
 4. **Commit your verified work.** Do not leave a dirty tree at the end of a task. Small,
    conventional commits (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`) grouped by concern.
    The owner has explicitly authorized committing.
-5. **Typecheck before every commit**: `npx tsc --noEmit` must pass. (`npm run lint` is
-   broken — ESLint 9 needs a flat config; fixing it is optional, do not trust it.)
+5. **Typecheck + lint before every commit**: `npx tsc --noEmit` and `npm run lint`
+   (ESLint 9 flat config) must both pass.
 6. **Browser-verify** gameplay/UI changes (dev server + screenshots) before committing them.
 
 ## Design rules

@@ -37,7 +37,9 @@ src/
 
 ## Adding an arcade game
 
-1. **Create the module** — `src/games/myGame.ts`, exporting a `GameFactory`:
+1. **Create the module** — `src/games/<my-game>/index.ts`, exporting a `GameFactory`.
+   Keep everything the game needs (sprites, bestiary, item tables) inside its own folder;
+   shared code lives in `../engine.ts`:
 
    ```ts
    import { type Frame, type GameFactory } from "./engine";
@@ -104,9 +106,9 @@ no image files at runtime. If you truly need a binary asset, it must be bundled 
 
 ## Verification workflow
 
-1. `npx tsc --noEmit` — must pass. (`npm run lint` is currently broken — ESLint 9 flat
-   config migration pending.)
-2. `npm run build` — must pass; it type-checks again.
+1. `npm run lint` — must pass (ESLint 9 flat config: TypeScript + react-hooks rules).
+2. `npx tsc --noEmit` — must pass.
+3. `npm run build` — must pass; it type-checks again.
 3. Browser-verify gameplay/UI changes against a **single known-good** `npm run dev`
    server (stale duplicate servers have caused false bugs before).
 4. Check `prefers-reduced-motion` behavior for anything animated.

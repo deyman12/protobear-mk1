@@ -42,20 +42,27 @@ Scene members and their responsibilities:
 
 | Component | Responsibility |
 |-----------|----------------|
+| `EnvironmentRig.tsx` | Damps `scene.background`, `scene.fog` and light targets to the selected environment. |
 | `Lights.tsx` | Ambient + hemisphere + breathing amber key (shadow-casting above `low`) + two point lights + floor rect light. Colors/intensities lerp toward the active environment. |
-| `EnvironmentRig.tsx` | Damps `scene.background`, `scene.fog` and light targets to the selected environment definition. |
 | `Atmosphere.tsx` | Inside-out sphere with a custom GLSL fresnel/gradient shader (`shaders/atmosphereShader.ts`). Uniforms lerp per environment. |
 | `Protobear.tsx` | The procedural bear assembly. Consumes a `CharacterDefinition`; ref-driven idle animation in `useFrame`. |
 | `weapons.tsx` | Weapon assemblies selected by the definition (`ak-cyber`, `energy-katana`, `dual-blades`, `titan-hammer`). |
 | `HoloPanels.tsx` | Floating holographic panels (drei `Float` + `RoundedBox`), count gated by quality. |
-| `CyberSymbols.tsx` | `Text3D` glyphs; the typeface JSON is bundled via `?url` import. |
+| `CyberSymbols.tsx` | `Text3D` glyphs restricted to the typeface's real character set (0/1/λ); the typeface JSON is bundled via `?url` import. |
+| `ViewDecor.tsx` | Optional CHANGE VIEW set dressing — WARFRONT (tanks + jet flyby) and CITADEL SKYLINE (walled palace, lit spires), mounted per the persisted view mode. |
 | `ParticleField.tsx` | Instanced `Points` with a custom shader; 900 / 2 400 / 4 200 particles by quality. |
 | `DebrisField.tsx` | Instanced tetrahedra (8 / 18 / 30 by quality). |
 | `EnvironmentDecor.tsx` | Per-environment set dressing (ice shards / shadow arcs / forge pillars), mounted only for the active theme. |
-| `CameraRig.tsx` | Six scroll waypoints; Y/Z + look-target damped per frame, constrained mouse parallax. |
+| `CameraRig.tsx` | Six scroll waypoints; Y/Z + look-target damped per frame, constrained mouse parallax; pulls back on narrow viewports so the character stays framed on phones. |
 
 Communication with the DOM happens without React re-renders: scroll progress and pointer
 position live in refs (`useScrollProgress`, `useMouse`) that `useFrame` reads every frame.
+
+**WebGL context-loss watchdog.** Browsers can drop a WebGL context under memory pressure.
+`Experience.tsx` listens for `webglcontextlost` (preventDefault — three keeps its
+resources) and `webglcontextrestored`; if the context is not restored within 3 seconds the
+Canvas remounts with a fresh context (key bump), and the error boundary provides a second
+remount path with `window.__pbGLFailures` / `__pbGLLastError` diagnostics.
 
 ## 3. State management
 
@@ -63,10 +70,12 @@ Deliberately dependency-free:
 
 - **Refs for per-frame values** — scroll progress (`useScrollProgress`), pointer
   (`useMouse`), quality (`useAdaptiveQuality`), reduced motion (`useReducedMotion`).
-- **Module store for selections** — `state/showcase.ts` exposes the active character and
-  environment via `useSyncExternalStore`; both canvases (backdrop and showcase) subscribe
-  without prop drilling. Selections persist to `localStorage` and are validated against
-  the catalogs.
+- **Module store for selections** — `state/showcase.ts` exposes the active character,
+  environment and view mode via `useSyncExternalStore`; both canvases (backdrop and
+  showcase) subscribe without prop drilling. Selecting a sentinel carries its home sector
+  theme along. Selections persist to `localStorage` and are validated against the catalogs.
+- **Achievements store** — `state/achievements.ts` persists the unlocked set and
+  announces new unlocks; `components/ui/AchievementToasts.tsx` renders the queue.
 - **Custom events** — arcade high scores broadcast `pbmk1:hs` (see `games/engine.ts`);
   the arcade cabinets listen and re-read `localStorage`.
 - **Context** — `useMouse` provides a normalized pointer to 3D components.
@@ -82,9 +91,13 @@ Deliberately dependency-free:
   (canvas ctx, size, `dt`, key states, tap edges, pointer, typed characters, sfx, shake).
 - High scores: `getHighScore` / `submitScore` (`localStorage`, `pbmk1:hs:<id>` keys) and a
   `pbmk1:hs` window event.
-- Games are registered in `content/games.ts` (metadata) and
-  `components/arcade/GameOverlay.tsx` (factory map). `Arcade.tsx` renders the cabinet grid
-  and mounts the fullscreen overlay (React portal, so it stacks above nav/HUD).
+- Games live in per-game folders (`games/<name>/index.ts` — void-sweeper additionally
+  splits into `sprites.ts`, `bestiary.ts` and `items.ts`) and are registered in
+  `content/games.ts` (metadata) + the `FACTORIES` map in
+  `components/arcade/GameOverlay.tsx`. `Arcade.tsx` renders the cabinet grid and mounts
+  the fullscreen overlay (React portal, so it stacks above nav/HUD).
+- The engine exposes a theme `palette` (primary/secondary/hostile) read from the sentinel
+  CSS variables at mount, so canvas colors follow the sector theme.
 
 ```mermaid
 sequenceDiagram
@@ -112,6 +125,20 @@ sequenceDiagram
   recipes in one `play(cue, vol)` switch.
 - Mute state persists to `localStorage` (`pbmk1:muted`); the Nav toggle controls it.
 - All systems call `audio.play(...)`; nothing is sound-only — visual twins exist for cues.
+
+## 5b. Boot sequence, cursor and command menu
+
+- `components/ui/BootSequence.tsx` — session-once cold boot (typewriter OS log, progress
+  rail, radar-sweep backdrop) ending at an ENTER THE GRID gate that unlocks the
+  AudioContext on a real gesture. ESC/Enter skips; App owns the session flag and mounts
+  the pixel companion only after the gate.
+- `components/ui/CustomCursor.tsx` — desktop-pointer cursor: exact dot + eased reticle
+  ring that expands over interactive elements (reduced-motion disables the easing).
+- `components/ui/GridCommands.tsx` — right-click GRID COMMAND menu: SPAWN ARMY BEAR
+  (a self-cleaning canvas swarm of tinted mini-bears), CHANGE VIEW ▸ (backdrop dressing
+  modes persisted through the showcase store), DISPERSE THE BEARS.
+- `components/ui/CanvasErrorBoundary.tsx` + the Experience watchdog keep the site usable
+  if the WebGL context is lost (see the watchdog note above).
 
 ## 6. Pixel mascot
 
