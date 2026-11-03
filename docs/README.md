@@ -20,6 +20,9 @@ network traffic — fonts, art, and audio are either bundled or generated proced
   cards, and hunts them while you are idle.
 - **Sentinel Archive** — a character showcase with four guardian variants and four
   environment themes; rotate the character 360° and inspect the loadout.
+- **PROTOBEAR OS boot** — a cold-boot opening sequence (once per session) that brings the
+  sound online, plus **achievements** for real actions: running a sim, inspecting
+  variants, changing sectors, returning to the Grid.
 - **Synthesized audio** — every sound effect is generated with the Web Audio API at
   runtime. No audio files exist.
 - **Sentinel Archive / environment theming** — the background scene adopts your chosen

@@ -184,3 +184,21 @@ for last — they solve three-way junctions.
 
 Feature requests are welcome — see [Development](development.md) for how to build a game
 into the existing engine.
+
+---
+
+## Achievements
+
+The Grid keeps score beyond the sims. Completing real actions unlocks
+**secure-channel commendations** (bottom-right toast, with a chirp):
+
+| Commendation | How to earn it |
+|--------------|----------------|
+| OPERATIVE ONLINE | Complete a cold boot |
+| SIM OPERATOR | Launch any training sim |
+| SENTINEL SCHOLAR | Inspect a guardian variant in the Archive |
+| WORLD WALKER | Change the sector theme |
+| REGULAR | Return to the Grid in a later session |
+
+Earned commendations persist per browser (like high scores). More are planned —
+per-game medals and streaks are natural next steps.
