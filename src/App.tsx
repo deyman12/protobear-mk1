@@ -24,6 +24,7 @@ import { Footer } from "@/components/sections/Footer";
 export default function App() {
   const [ready, setReady] = useState(false);
   // first visit of the session gets the cold boot; afterwards straight in
+  const [canvasKey, setCanvasKey] = useState(0);
   const [booted, setBooted] = useState(() => {
     try {
       return sessionStorage.getItem("pbmk1:booted") === "1";
@@ -76,8 +77,13 @@ export default function App() {
           aria-hidden="true"
           className={`fixed inset-0 -z-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
         >
-          <CanvasErrorBoundary>
-            <Experience />
+          <CanvasErrorBoundary
+            onError={() => {
+              console.warn("[PROTOBEAR] remounting the 3D backdrop in 2.5s…");
+              window.setTimeout(() => setCanvasKey((k) => k + 1), 2500);
+            }}
+          >
+            <Experience key={canvasKey} />
           </CanvasErrorBoundary>
         </div>
 
