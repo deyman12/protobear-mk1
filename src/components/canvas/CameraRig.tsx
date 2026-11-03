@@ -21,7 +21,7 @@ export function CameraRig({
   scroll: MutableRefObject<number>;
   reduced: boolean;
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const mouse = useMouseRef();
   const target = useRef(new THREE.Vector3());
 
@@ -37,13 +37,17 @@ export function CameraRig({
     const targetZ = a.z + (b.z - a.z) * t;
     const lookY = a.look + (b.look - a.look) * t;
 
+    // narrow viewports frame the bear out entirely (audit 02) — pull the camera
+    // back so the character stays the centerpiece on phones
+    const narrowBoost = size.width < 820 ? 1.55 : 1;
+
     // mouse parallax — constrained so orbit never spins wildly
     const px = clamp(mouse.x, -1, 1) * 0.55;
     const py = clamp(mouse.y, -1, 1) * 0.35;
 
     camera.position.x = damp(camera.position.x, px, 1.6, dt);
     camera.position.y = damp(camera.position.y, targetY + py, 1.6, dt);
-    camera.position.z = damp(camera.position.z, targetZ, 1.6, dt);
+    camera.position.z = damp(camera.position.z, targetZ * narrowBoost, 1.6, dt);
 
     target.current.set(px * 0.25, 0.9 + lookY, 0);
     camera.lookAt(target.current);

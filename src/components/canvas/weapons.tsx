@@ -16,25 +16,79 @@ interface Props {
   c: CharacterDefinition;
 }
 
-/** AK-CYBER — box-frame energy rifle (the WARBEAR MK1 original). */
+/** AK-CYBER v2 — energy rifle with a readable silhouette (receiver, stock, curved
+ *  energy magazine, barrel, top rail + sight). Held across the chest in a ready pose. */
 export function WeaponAkCyber({ c }: Props) {
+  const gun = "#4a5563"; // lighter gunmetal — contrasts dark fur (audit 04)
+  const gunDark = "#2a3038";
   return (
     <>
+      {/* receiver */}
       <mesh castShadow>
-        <boxGeometry args={[0.09, 0.09, 0.9]} />
-        <meshStandardMaterial color={c.armor} metalness={0.7} roughness={0.35} />
+        <boxGeometry args={[0.11, 0.14, 0.58]} />
+        <meshStandardMaterial color={gun} metalness={0.7} roughness={0.32} />
       </mesh>
-      <mesh castShadow position={[0, -0.16, 0.08]}>
-        <boxGeometry args={[0.08, 0.28, 0.14]} />
-        <meshStandardMaterial color={c.belt} metalness={0.6} roughness={0.4} />
+      {/* barrel + gas tube + muzzle brake */}
+      <mesh castShadow position={[0, 0.03, -0.48]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.028, 0.028, 0.42, 12]} />
+        <meshStandardMaterial color={gunDark} metalness={0.8} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 0.04, -0.5]}>
-        <boxGeometry args={[0.05, 0.05, 0.24]} />
-        <meshStandardMaterial color={c.emissive} emissive={c.emissive} emissiveIntensity={1} />
+      <mesh castShadow position={[0, 0.085, -0.42]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.3, 10]} />
+        <meshStandardMaterial color={gunDark} metalness={0.8} roughness={0.3} />
       </mesh>
-      <mesh position={[0, -0.02, -0.7]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.03, 0.03, 0.3, 12]} />
-        <meshStandardMaterial color="#2a3038" metalness={0.8} roughness={0.3} />
+      <mesh castShadow position={[0, 0.03, -0.72]}>
+        <boxGeometry args={[0.06, 0.07, 0.1]} />
+        <meshStandardMaterial color={gun} metalness={0.75} roughness={0.3} />
+      </mesh>
+      {/* muzzle energy tip */}
+      <mesh position={[0, 0.03, -0.79]}>
+        <boxGeometry args={[0.04, 0.04, 0.05]} />
+        <meshStandardMaterial color={c.emissive} emissive={c.emissive} emissiveIntensity={1.6} />
+      </mesh>
+      {/* stock (angled to the shoulder) */}
+      <mesh castShadow position={[0, -0.1, 0.42]} rotation={[0.28, 0, 0]}>
+        <boxGeometry args={[0.08, 0.15, 0.34]} />
+        <meshStandardMaterial color={c.belt} metalness={0.4} roughness={0.55} />
+      </mesh>
+      {/* pistol grip */}
+      <mesh castShadow position={[0, -0.16, 0.16]} rotation={[0.45, 0, 0]}>
+        <boxGeometry args={[0.07, 0.2, 0.09]} />
+        <meshStandardMaterial color={c.belt} metalness={0.35} roughness={0.6} />
+      </mesh>
+      {/* curved magazine: two segments + glowing energy cell */}
+      <group position={[0, -0.22, -0.06]} rotation={[-0.35, 0, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.09, 0.2, 0.13]} />
+          <meshStandardMaterial color={gun} metalness={0.65} roughness={0.35} />
+        </mesh>
+        <mesh castShadow position={[0, -0.16, 0.045]} rotation={[0.4, 0, 0]}>
+          <boxGeometry args={[0.085, 0.16, 0.12]} />
+          <meshStandardMaterial color={gun} metalness={0.65} roughness={0.35} />
+        </mesh>
+        {/* energy cell glow between segments */}
+        <mesh position={[0, -0.08, 0.075]}>
+          <boxGeometry args={[0.05, 0.22, 0.02]} />
+          <meshStandardMaterial color={c.emissive} emissive={c.emissive} emissiveIntensity={1.8} />
+        </mesh>
+      </group>
+      {/* top rail + holographic sight */}
+      <mesh castShadow position={[0, 0.095, -0.05]}>
+        <boxGeometry args={[0.07, 0.03, 0.44]} />
+        <meshStandardMaterial color={gunDark} metalness={0.75} roughness={0.3} />
+      </mesh>
+      <mesh castShadow position={[0, 0.16, 0.02]}>
+        <boxGeometry args={[0.06, 0.09, 0.1]} />
+        <meshStandardMaterial color={gunDark} metalness={0.7} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 0.16, -0.035]}>
+        <boxGeometry args={[0.045, 0.05, 0.005]} />
+        <meshStandardMaterial color={c.emissive} emissive={c.emissive} emissiveIntensity={1.4} />
+      </mesh>
+      {/* amber selector accent */}
+      <mesh position={[0.062, 0.02, 0.12]}>
+        <boxGeometry args={[0.012, 0.05, 0.03]} />
+        <meshStandardMaterial color={c.accent} emissive={c.accent} emissiveIntensity={0.9} />
       </mesh>
     </>
   );

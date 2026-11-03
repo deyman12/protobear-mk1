@@ -6,7 +6,9 @@ import { seededRandom } from "@/lib/utils";
 // bundled via ?url so it resolves under any deploy base (GitHub Pages subpath)
 import helvetikerFontUrl from "@/assets/fonts/helvetiker_bold.typeface.json?url";
 
-const GLYPHS = ["01", "10", "◆", "▚", "⌘", "⟁", "∑", "λ", "★", "≠"];
+// The helvetiker typeface only contains 0/1/λ — every other glyph renders as
+// garbage "?"s (audit 02). Binary + lambda is the Grid's written language anyway.
+const GLYPHS = ["0", "1", "λ", "01", "10", "110", "0λ", "101", "λ0", "1λ"];
 
 /** Glowing glyphs floating in the environment. */
 export function CyberSymbols() {

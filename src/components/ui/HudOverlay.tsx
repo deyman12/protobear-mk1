@@ -44,8 +44,11 @@ export function HudOverlay() {
             <span className="block">SESSION {mm}:{ss}</span>
           </span>
 
-          {/* threat ticker */}
-          <span key={tick} className="pb-ticker absolute bottom-4 left-12 text-white/45">
+          {/* threat ticker — desktop only (collides with the channel tag on mobile) */}
+          <span
+            key={tick}
+            className="pb-ticker absolute bottom-4 left-12 hidden text-white/45 sm:block"
+          >
             <span style={{ color: threat.severity === "CRITICAL" ? "#ff5b5b" : "#ffb347" }}>▲</span>{" "}
             {threat.id} <span className="text-cyan/70">{threat.name}</span> — {threat.status.toLowerCase()} ·{" "}
             <span className="text-white/30">MK1 ON IT</span>

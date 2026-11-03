@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { particleFrag, particleVert } from "@/shaders/particleShader";
@@ -61,16 +61,12 @@ export function ParticleField({ quality, reduced }: { quality: Quality; reduced:
     if (points.current) points.current.rotation.y += dt * 0.012;
   });
 
-  // dispose geometry on unmount / quality change
-  const cleanup = useMemo(
-    () => () => {
-      geometry.dispose();
-    },
-    [geometry]
-  );
+  // dispose geometry on unmount / quality change (primitive attachment means
+  // the reconciler will not dispose it for us)
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
-    <points ref={points} frustumCulled={false} dispose={null} onPointerMissed={() => cleanup()}>
+    <points ref={points} frustumCulled={false}>
       <primitive object={geometry} attach="geometry" />
       <shaderMaterial
         ref={material}

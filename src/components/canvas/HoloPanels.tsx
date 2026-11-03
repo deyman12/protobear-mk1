@@ -13,11 +13,13 @@ export function HoloPanels({ quality }: { quality: Quality }) {
   const env = useEnvironmentSelection();
 
   const panels = useMemo<PanelDef[]>(() => {
+    // pushed wide + high so they frame the scene instead of drifting behind
+    // DOM cards (audit 02: readability of mission/arcade cards)
     const base: PanelDef[] = [
-      { pos: [-3, 1.8, -1.5], rot: [0, 0.6, 0], color: env.holo.primary, scale: 1 },
-      { pos: [3.2, 2.2, -2], rot: [0, -0.7, 0], color: env.holo.secondary, scale: 1 },
-      { pos: [-2.6, 3.4, 0.5], rot: [0, 0.4, 0.1], color: env.holo.primary, scale: 0.8 },
-      { pos: [2.4, 4.1, 1.2], rot: [0, -0.3, -0.08], color: env.holo.primary, scale: 0.9 },
+      { pos: [-4.6, 2.9, -2.2], rot: [0, 0.6, 0], color: env.holo.primary, scale: 1 },
+      { pos: [4.7, 3.3, -2.6], rot: [0, -0.7, 0], color: env.holo.secondary, scale: 1 },
+      { pos: [-4.1, 4.6, 0.2], rot: [0, 0.4, 0.1], color: env.holo.primary, scale: 0.8 },
+      { pos: [4.0, 5.3, 0.9], rot: [0, -0.3, -0.08], color: env.holo.primary, scale: 0.9 },
     ];
     return quality === "low" ? base.slice(0, 2) : base;
   }, [quality, env]);

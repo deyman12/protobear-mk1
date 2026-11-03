@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
+import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
@@ -36,8 +37,13 @@ export default function App() {
     <MouseProvider>
       <div className="relative min-h-screen bg-void text-white/90">
         {/* Fixed 3D backdrop — content scrolls above it */}
-        <div className={`fixed inset-0 -z-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-          <Experience />
+        <div
+          aria-hidden="true"
+          className={`fixed inset-0 -z-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
+        >
+          <CanvasErrorBoundary>
+            <Experience />
+          </CanvasErrorBoundary>
         </div>
 
         <HudOverlay />

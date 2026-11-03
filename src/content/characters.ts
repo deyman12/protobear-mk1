@@ -46,7 +46,7 @@ export const CHARACTERS: CharacterDefinition[] = [
     furShade: "#59473a",
     innerEar: "#d9a5c4",
     muzzle: "#e8ceb0",
-    armor: "#252a33",
+    armor: "#39424f",
     belt: "#8a6a2f",
     emissive: "#3ef0ff",
     accent: "#ffb347",
