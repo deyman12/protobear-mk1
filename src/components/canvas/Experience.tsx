@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { getCharacter } from "@/content/characters";
@@ -28,6 +28,10 @@ export function Experience() {
   // fullscreen arcade games set body[data-arcade-open] — freeze the backdrop
   // while one is open (audit 06: wasted GPU behind an opaque overlay)
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  // WebGL context-loss watchdog state (see effect below)
+  const [glLost, setGlLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const restoreTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const sync = () => setArcadeOpen(document.body.dataset.arcadeOpen === "1");
@@ -50,10 +54,45 @@ export function Experience() {
     };
   }, []);
 
+  // WebGL context-loss watchdog — browsers can drop a context under memory
+  // pressure (long sessions, many HMR reloads, GPU switching). preventDefault
+  // keeps three's resources alive for an automatic restore; if the context
+  // does not come back within 3 seconds, the canvas remounts fresh.
+  useEffect(() => {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setGlLost(true);
+      restoreTimer.current = window.setTimeout(() => {
+        setCanvasKey((k) => k + 1);
+        setGlLost(false);
+      }, 3000);
+    };
+    const onRestored = () => {
+      if (restoreTimer.current) window.clearTimeout(restoreTimer.current);
+      setGlLost(false);
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
+      if (restoreTimer.current) window.clearTimeout(restoreTimer.current);
+    };
+  }, [canvasKey]);
+
   return (
-    <Canvas
-      className="!fixed inset-0"
-      dpr={dpr}
+    <>
+      {glLost && (
+        <div className="pointer-events-none fixed left-1/2 top-16 z-40 -translate-x-1/2 rounded border border-amber/50 bg-void/80 px-4 py-1.5 font-mono text-[10px] tracking-[0.3em] text-amber">
+          RENDERER REBUILDING…
+        </div>
+      )}
+      <Canvas
+        key={canvasKey}
+        className="!fixed inset-0"
+        dpr={dpr}
       gl={{
         antialias: quality !== "low",
         alpha: false,
@@ -66,6 +105,11 @@ export function Experience() {
       <color attach="background" args={["#08090c"]} />
       <fog attach="fog" args={["#0a0d12", 14, 46]} />
 
+      {glLost && (
+        <div className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 rounded border border-amber/50 bg-void/80 px-4 py-1.5 font-mono text-[10px] tracking-[0.3em] text-amber">
+          RENDERER REBUILDING…
+        </div>
+      )}
       <Suspense fallback={null}>
         <EnvironmentRig />
         <EnvironmentDecor reduced={reduced} quality={quality} />
@@ -82,8 +126,9 @@ export function Experience() {
         <ParticleField quality={quality} reduced={reduced} />
         <DebrisField quality={quality} reduced={reduced} />
         <CameraRig scroll={scroll} reduced={reduced} />
-      </Suspense>
-    </Canvas>
+        </Suspense>
+      </Canvas>
+    </>
   );
 }
 
