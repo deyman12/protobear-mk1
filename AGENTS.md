@@ -10,7 +10,7 @@ Owner: @motebaya. The mascot is PROTOBEAR MK1, guardian of the Grid.
    mascot art is procedural (pixel grids / canvas primitives). Never add a CDN link,
    external image, or runtime asset fetch.
 2. **Nothing fake.** Every button, link, and control does something real. No decorative buttons.
-3. **Never commit** `planning/` or `reports/` — they are gitignored internal artifacts.
+3. **Never commit** `planning/` or `reports/` or `task.md` — they are gitignored internal artifacts.
 4. **Commit your verified work.** Do not leave a dirty tree at the end of a task. Small,
    conventional commits (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`) grouped by concern.
    The owner has explicitly authorized committing.

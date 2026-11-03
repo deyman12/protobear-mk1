@@ -11,3 +11,6 @@ planning/
 
 # local-only completion/work reports
 reports/
+task.md
+# internal audit artifacts
+audits/
