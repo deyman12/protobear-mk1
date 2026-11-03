@@ -8,7 +8,7 @@ import { useContextMenu } from "@/components/ui/GridCommands";
 import { showcaseStore } from "@/state/showcase";
 import { AchievementToasts } from "@/components/ui/AchievementToasts";
 import { achievementStore } from "@/state/achievements";
-import { useCharacterSelection } from "@/state/showcase";
+import { useEnvironmentSelection } from "@/state/showcase";
 import { Nav } from "@/components/ui/Nav";
 import { HudOverlay } from "@/components/ui/HudOverlay";
 import { PixelBearLayer } from "@/components/mascot/PixelBearLayer";
@@ -31,12 +31,12 @@ export default function App() {
       return false;
     }
   });
-  // the selected sentinel drives the whole site's accent palette (CSS vars)
-  const character = useCharacterSelection();
+  // the selected SECTOR THEME drives the whole site's accent palette (CSS vars)
+  const environment = useEnvironmentSelection();
 
   useEffect(() => {
-    document.documentElement.dataset.variant = character.id;
-  }, [character.id]);
+    document.documentElement.dataset.theme = environment.id;
+  }, [environment.id]);
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);

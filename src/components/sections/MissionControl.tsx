@@ -130,11 +130,16 @@ export function MissionControl() {
               <motion.div
                 key={s.label}
                 data-bear-card
+                drag
+                dragSnapToOrigin
+                dragElastic={0.24}
+                whileDrag={{ rotate: i % 2 === 0 ? -2.2 : 2.2, scale: 1.04, zIndex: 30 }}
+                whileHover={{ scale: 1.015 }}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm"
+                className="cursor-grab rounded-lg border border-cyan/15 bg-charcoal/60 p-6 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)] backdrop-blur-sm active:cursor-grabbing"
               >
                 <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/40">
                   <span>{s.label.toUpperCase()}</span>

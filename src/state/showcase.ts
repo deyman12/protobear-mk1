@@ -81,8 +81,16 @@ export const showcaseStore = {
   getSnapshot,
   setCharacter(id: string) {
     if (!validCharacterIds.has(id) || id === state.characterId) return;
-    state = { ...state, characterId: id };
+    const homeEnv = CHARACTERS.find((c) => c.id === id)?.envId;
+    state = {
+      ...state,
+      characterId: id,
+      // theme + sentinel + backdrop stay matched: a new sentinel brings its
+      // home sector theme along (still manually overridable afterwards)
+      environmentId: homeEnv && validEnvironmentIds().has(homeEnv) ? homeEnv : state.environmentId,
+    };
     persist(CHARACTER_KEY, id);
+    if (homeEnv) persist(ENVIRONMENT_KEY, state.environmentId);
     emit();
   },
   setEnvironment(id: string) {

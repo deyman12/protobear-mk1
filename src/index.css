@@ -20,29 +20,30 @@
 
 :root {
   color-scheme: dark;
-  /* UI theme — overridden per selected sentinel (dataset.variant, see App) */
-  --pb-cyan: 62 240 255;      /* #3ef0ff — WARBEAR MK1 */
+  /* UI theme — follows the selected SECTOR THEME (dataset.theme, see App):
+     sentinel, theme and backdrop all share one palette */
+  --pb-cyan: 62 240 255;      /* #3ef0ff — CYBER GRID */
   --pb-cyan-dim: 10 58 68;
   --pb-amber: 255 179 71;     /* #ffb347 */
   --pb-amber-dim: 58 42 16;
   --pb-hostile: 255 91 91;
 }
 
-:root[data-variant="frost"] {
+:root[data-theme="frost-zone"] {
   --pb-cyan: 127 216 255;     /* #7fd8ff — ice */
   --pb-cyan-dim: 18 74 102;
   --pb-amber: 191 234 255;    /* #bfeaff — pale frost */
   --pb-amber-dim: 28 74 102;
 }
 
-:root[data-variant="shadow"] {
+:root[data-theme="shadow-domain"] {
   --pb-cyan: 179 102 255;     /* #b366ff — violet */
   --pb-cyan-dim: 42 26 68;
   --pb-amber: 138 92 246;     /* #8a5cf6 */
   --pb-amber-dim: 42 26 68;
 }
 
-:root[data-variant="titan"] {
+:root[data-theme="titan-forge"] {
   --pb-cyan: 255 198 92;      /* #ffc65c — gold primary */
   --pb-cyan-dim: 106 68 16;
   --pb-amber: 255 213 138;    /* #ffd58a */

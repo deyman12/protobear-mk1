@@ -148,7 +148,13 @@ export function SentinelArchive() {
             </div>
 
             {/* dossier */}
-            <div className="relative flex-1 rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm">
+            <motion.div
+              drag
+              dragSnapToOrigin
+              dragElastic={0.24}
+              whileDrag={{ rotate: -1.4, scale: 1.02, zIndex: 30 }}
+              className="relative flex-1 cursor-grab rounded-lg border border-cyan/15 bg-charcoal/60 p-6 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)] backdrop-blur-sm active:cursor-grabbing"
+            >
               <div className="pointer-events-none absolute inset-x-0 top-0 h-20 animate-sweep bg-gradient-to-b from-cyan/10 to-transparent" />
               <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em]">
                 <span className="text-amber">DOSSIER — {character.designation}</span>
@@ -169,7 +175,7 @@ export function SentinelArchive() {
                 </button>{" "}
                 — ACTIVE THEME: <span className="text-white/60">{environment.name}</span>
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
