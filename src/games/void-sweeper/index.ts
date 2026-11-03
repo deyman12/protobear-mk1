@@ -72,6 +72,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
   let bannerText = "WAVE 1";
   let jet: HTMLCanvasElement | null = null;
   let kills = 0;
+  let firstBurst = true;
 
   // effect state: one weapon mod + separate support timers
   let weapon: ItemEffect | null = null;
@@ -108,7 +109,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
     started = false; over = false; record = false;
     score = 0; hull = 3; invuln = 0; fireT = 0; wave = 1; spawnT = 0.5; banner = 2.2;
     bannerText = "WAVE 1"; weapon = null; weaponT = 0; orbital = []; orbitalT = 0;
-    shield = false; slowT = 0; magnetT = 0; boss = null; kills = 0;
+    shield = false; slowT = 0; magnetT = 0; boss = null; kills = 0; firstBurst = true;
     bolts.length = 0; enemies.length = 0; cells.length = 0; parts.length = 0;
     push();
   };
@@ -271,7 +272,8 @@ export const createVoidSweeper: GameFactory = (onHud) => {
       CYAN = f.palette.primary;
       AMBER = f.palette.secondary;
       RED = f.palette.hostile;
-      if (!jet) jet = buildJetSprite(Math.max(2, Math.round(h / 160)));
+      const wantScale = Math.max(2, Math.round(h / 160));
+      if (!jet || jet.width / 16 !== wantScale) jet = buildJetSprite(wantScale);
       if (player.x === 0) { player.x = w * 0.16; player.y = h / 2; }
 
       if (!started) {
@@ -311,6 +313,18 @@ export const createVoidSweeper: GameFactory = (onHud) => {
           spawnT -= dt;
           if (spawnT <= 0) {
             spawnEnemy(f);
+            if (firstBurst) {
+              // opening flight of three — the void should feel inhabited
+              const lead = enemies[enemies.length - 1];
+              for (let k = 1; k <= 2; k++) {
+                spawnEnemy(f);
+                const e = enemies[enemies.length - 1];
+                e.x = lead.x + k * 90;
+                e.y = lead.y;
+                e.baseY = lead.baseY;
+              }
+              firstBurst = false;
+            }
             if (wave > 2 && Math.random() < 0.35) spawnEnemy(f);
             spawnT = Math.max(0.34, 1.1 - wave * 0.1) * rnd(0.7, 1.3);
           }

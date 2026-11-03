@@ -38,8 +38,8 @@ export const GAMES: GameMeta[] = [
   {
     id: "void-sweeper",
     title: "VOID SWEEPER",
-    tagline: "The glitch-swarm is coming. Sweep it.",
-    controls: "MOVE pointer/WASD · HOLD to fire · amber cell = overcharge",
+    tagline: "Ten hostiles, two bosses, ten pickups. Sweep it.",
+    controls: "MOVE pointer/WASD · HOLD to fire · glyphs = different pickups",
     training: "Target tracking under swarm pressure",
   },
   {
