@@ -85,8 +85,10 @@ Switching environments damps the whole scene over ~1 second (fog, lights, shader
 uniforms — no hard cuts) and mounts the new dressing layer. The choice applies to both
 the backdrop scene and the Archive viewport, and persists across visits.
 
-Characters and environments are **independent** selections — the dossier suggests each
-variant's home sector with a one-click switch, but any combination is allowed.
+Selecting a sentinel **carries its home sector theme along** — sentinel, sector theme
+and backdrop always share one palette. The theme can still be switched independently
+afterwards from the Archive (the dossier links each sentinel's home sector with a
+one-click switch).
 
 ## The pixel companion
 

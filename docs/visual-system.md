@@ -61,7 +61,12 @@ Both fonts are bundled by Vite — nothing loads from a CDN (see
 Four environment definitions re-skin fog, background, lights, atmosphere/particle colors
 and set dressing: **CYBER GRID** (cyan/amber), **FROST ZONE** (ice blues), **SHADOW
 DOMAIN** (violet darks) and **TITAN FORGE** (gold ambers). Transitions are damped (~1 s)
-rather than instant cuts. Details in
+rather than instant cuts.
+
+The theme is also the site's **single palette source**: the Tailwind cyan/amber tokens
+read CSS variables (`--pb-cyan`, `--pb-amber`) that the active theme overrides, so every
+UI accent — headings, buttons, HUD, toasts, game canvas colors — follows the sector.
+Picking a sentinel carries its home theme along. Details in
 [Mascot & characters](mascot-and-characters.md#environment-themes).
 
 ## VFX and animation principles
