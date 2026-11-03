@@ -5,7 +5,7 @@ import {
   getHighScore,
   type Frame,
   type GameFactory,
-} from "./engine";
+} from "../engine";
 
 /**
  * FIREWALL ROUTING — puzzle defense. The Grid's routing matrix is scrambled.

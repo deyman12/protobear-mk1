@@ -7,7 +7,7 @@ import {
   getHighScore,
   type Frame,
   type GameFactory,
-} from "./engine";
+} from "../engine";
 
 /**
  * PACKET STORM — defend the datacore. Aim with the pointer, hold to fire

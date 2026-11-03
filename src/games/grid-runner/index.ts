@@ -5,7 +5,7 @@ import {
   getHighScore,
   type Frame,
   type GameFactory,
-} from "./engine";
+} from "../engine";
 
 /**
  * GRIDRUNNER — pilot the MK1 recon jet down the neon grid.

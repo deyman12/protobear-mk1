@@ -6,7 +6,7 @@ import {
   getHighScore,
   type Frame,
   type GameFactory,
-} from "./engine";
+} from "../engine";
 
 /**
  * VOID SWEEPER — horizontal shooter. Fly the MK1 recon jet (it follows your

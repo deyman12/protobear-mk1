@@ -6,7 +6,7 @@ import {
   getHighScore,
   type Frame,
   type GameFactory,
-} from "./engine";
+} from "../engine";
 
 /**
  * PURGE PROTOCOL — type hostile payloads out of existence before they reach

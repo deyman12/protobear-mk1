@@ -7,11 +7,11 @@ import {
   type GameFactory,
   type GameHud,
 } from "@/games/engine";
-import { createPacketStorm } from "@/games/packetStorm";
-import { createGridRunner } from "@/games/gridRunner";
-import { createPurgeProtocol } from "@/games/purgeProtocol";
-import { createVoidSweeper } from "@/games/voidSweeper";
-import { createFirewallRouting } from "@/games/firewallRouting";
+import { createPacketStorm } from "@/games/packet-storm";
+import { createGridRunner } from "@/games/grid-runner";
+import { createPurgeProtocol } from "@/games/purge-protocol";
+import { createVoidSweeper } from "@/games/void-sweeper";
+import { createFirewallRouting } from "@/games/firewall-routing";
 
 const FACTORIES: Record<GameId, GameFactory> = {
   "packet-storm": createPacketStorm,
