@@ -6,6 +6,10 @@ import { useOS, osStore, type AppId } from "./osStore";
 import { APPS, appById } from "./apps";
 import { OSWindow, useOSWindowHotkeys } from "./OSWindow";
 import { ShellProvider } from "./shell";
+import { useProgress } from "@/state/progress";
+import { activeMission } from "@/content/missions";
+import { dailyStore } from "@/state/daily";
+import { showcaseStore } from "@/state/showcase";
 
 /**
  * PROTOBEAR OS — the desktop shell (brief §4). The scroll page's sections
@@ -13,7 +17,7 @@ import { ShellProvider } from "./shell";
  * page stays available as an escape hatch (taskbar toggle).
  */
 
-function DesktopIcon({ appId, glyph, title, hint, i }: { appId: AppId; glyph: string; title: string; hint: string; i: number }) {
+function DesktopIcon({ appId, glyph, title, hint, i, badge }: { appId: AppId; glyph: string; title: string; hint: string; i: number; badge?: boolean }) {
   return (
     <motion.button
       initial={{ opacity: 0, y: -8 }}
@@ -25,12 +29,15 @@ function DesktopIcon({ appId, glyph, title, hint, i }: { appId: AppId; glyph: st
         osStore.open(appId);
       }}
       onMouseEnter={() => audio.play("blip", 0.4)}
-      className="group flex w-[76px] flex-col items-center gap-1.5 rounded-md p-2 text-center transition-colors hover:bg-white/5 focus-visible:bg-white/5"
+      className="group relative flex w-[76px] flex-col items-center gap-1.5 rounded-md p-2 text-center transition-colors hover:bg-white/5 focus-visible:bg-white/5"
       title={hint}
     >
       <span className="grid h-11 w-11 place-items-center rounded-md border border-cyan/30 bg-charcoal/80 font-mono text-lg text-cyan text-glow transition-all group-hover:border-cyan/70 group-hover:shadow-[0_0_18px_rgb(var(--pb-cyan)/0.35)]">
         {glyph}
       </span>
+      {badge && (
+        <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-blink rounded-full bg-amber shadow-[0_0_8px_rgb(var(--pb-amber))]" />
+      )}
       <span className="font-mono text-[8px] leading-tight tracking-[0.18em] text-white/55 group-hover:text-white/85">
         {title}
       </span>
@@ -43,11 +50,20 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
   const [now, setNow] = useState(() => new Date());
   const [muted, setMuted] = useState(audio.muted);
   const [music, setMusic] = useState(audio.musicEnabled);
+  const [view, setView] = useState(showcaseStore.getSnapshot().viewMode);
 
   useEffect(() => {
     const iv = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(iv);
   }, []);
+
+  const cycleView = () => {
+    const order = ["default", "warfront", "skyline"] as const;
+    const next = order[(order.indexOf((view ?? "default") as "default") + 1) % order.length];
+    showcaseStore.setView(next);
+    setView(next);
+    audio.play("whoosh", 0.8);
+  };
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[60] flex items-center gap-2 border-t border-cyan/25 bg-void/90 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] backdrop-blur-md">
@@ -104,6 +120,13 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
         {music ? "[MUS ON]" : "[MUS OFF]"}
       </button>
       <button
+        onClick={cycleView}
+        className="hidden shrink-0 rounded-sm border border-cyan/30 px-2 py-1 text-cyan/80 transition-colors hover:bg-cyan/10 sm:inline"
+        title="Cycle backdrop view (warfront tanks & jet flyby / citadel skyline)"
+      >
+        ◈ VIEW: {(view ?? "default").toUpperCase()}
+      </button>
+      <button
         onClick={() => {
           audio.play("toggle");
           onScrollMode();
@@ -153,6 +176,13 @@ function HeroWidget() {
 export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
   const { wins } = useOS();
   const hotkeys = useOSWindowHotkeys();
+  const progress = useProgress();
+
+  // icon badges — amber dot = there is something to do in that app
+  const badges: Partial<Record<AppId, boolean>> = {
+    mission: !dailyStore.isDone(),
+    arcade: !!activeMission(progress.missions),
+  };
 
   useEffect(() => {
     window.addEventListener("keydown", hotkeys);
@@ -170,7 +200,7 @@ export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
       {/* desktop icons */}
       <div className="absolute left-3 top-3 z-[36] flex flex-col gap-1">
         {APPS.map((a, i) => (
-          <DesktopIcon key={a.id} appId={a.id} glyph={a.glyph} title={a.title} hint={a.hint} i={i} />
+          <DesktopIcon key={a.id} appId={a.id} glyph={a.glyph} title={a.title} hint={a.hint} i={i} badge={badges[a.id]} />
         ))}
       </div>
 

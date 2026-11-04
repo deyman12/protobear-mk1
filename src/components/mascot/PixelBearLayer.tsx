@@ -1,16 +1,18 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { audio } from "@/audio/miniAudio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { buildFrames, type BearFrames } from "./bearSprite";
+import { petStore, usePet, bondProgress, accessoriesFor } from "@/state/pet";
 
 /**
- * The living pixel MK1. He is always somewhere on screen: cruising the
- * margins, perched on cards, and — when the visitor goes idle for a few
- * seconds — hunting them. Attacks only happen while nobody is watching;
- * move the mouse and he pretends nothing happened.
+ * The living pixel MK1 — and your companion (brief §8.9). He cruises the
+ * margins, perches on cards, hunts them when you go idle, and reacts to
+ * YOU: click him to greet (bond, capped daily), feed him treats earned
+ * from gameplay, watch him gear up as the bond levels.
  *
- * Purely decorative: pointer-events-none, zero React state in the loop
- * (everything runs through refs + imperative DOM), ~1 tiny canvas.
+ * Decorative layers stay pointer-events-none; the bear canvas itself is the
+ * one interactive pixel. Zero React state in the loop — refs + imperative
+ * DOM; React state only for the companion card.
  */
 
 type Mode = "enter" | "cruise" | "seek" | "perch" | "windup" | "fire" | "recover";
@@ -44,6 +46,9 @@ interface BearState {
   timeouts: Set<number>;
 }
 
+const GREET_LINES = ["nnna! ~", "operative!", "mmrph?", "bear present!", "one treat. maybe."];
+const FEED_LINES = ["nyom nyom", "★ delicious", "morale +100", "grrr-ateful."];
+const LEVELUP_LINES = ["GEAR UP!", "new threads!", "bond rising!"];
 export function PixelBearLayer() {
   const reduced = useReducedMotion();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -51,6 +56,11 @@ export function PixelBearLayer() {
   const bubbleRef = useRef<HTMLDivElement>(null);
   const framesRef = useRef<BearFrames | null>(null);
   const scaleRef = useRef(4);
+  const [cardOpen, setCardOpen] = useState(false);
+  const pet = usePet();
+  // the render loop reads bond state through a ref (no effect re-runs)
+  const petRef = useRef(pet);
+  petRef.current = pet;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -112,6 +122,22 @@ export function PixelBearLayer() {
     };
     const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
     events.forEach((ev) => window.addEventListener(ev, markActive, { passive: true }));
+
+    // companion reactions (§8.9): feeding + bond level-ups reach him here
+    const onFeed = () => {
+      say(pick(FEED_LINES), 2);
+      audio.play("pickup", 0.9);
+      audio.play("land", 0.6);
+    };
+    const onLevelUp = (e: Event) => {
+      say(`${pick(LEVELUP_LINES)} LVL ${(e as CustomEvent<number>).detail}`, 2.6);
+      audio.play("chime");
+      audio.play("victory", 0.7);
+    };
+    window.addEventListener("pbmk1:pet-feed", onFeed);
+    window.addEventListener("pbmk1:pet-levelup", onLevelUp);
+    const onGreet = () => say(pick(GREET_LINES), 1.8);
+    window.addEventListener("pbmk1:pet-greet", onGreet);
 
     const scaleFor = () => (window.innerWidth < 768 ? 3 : 4);
     const ensureFrames = () => {
@@ -345,6 +371,32 @@ export function PixelBearLayer() {
       const tilt = Math.max(-0.22, Math.min(0.22, s.vx * 0.0011)) * (s.facing === -1 ? -1 : 1);
       ctx.rotate(tilt);
       ctx.drawImage(frame, -Math.round(frames.perch.width / 2), -frames.perch.height);
+      // companion gear — bond-level cosmetics drawn onto the sprite (§8.9)
+      const gear = accessoriesFor(petRef.current.bond);
+      const fw = frames.perch.width;
+      const fh = frames.perch.height;
+      const px2 = (u: number) => Math.max(2, Math.round(fh * u)); // pixel size helper
+      if (gear.some((g) => g.id === "bandana")) {
+        ctx.fillStyle = "#ffb347";
+        ctx.fillRect(-fw * 0.21, -fh * 0.5, fw * 0.42, px2(0.045));
+      }
+      if (gear.some((g) => g.id === "headset")) {
+        ctx.fillStyle = "#3ef0ff";
+        ctx.fillRect(-fw * 0.38, -fh * 0.74, px2(0.05), px2(0.05));
+        ctx.fillRect(fw * 0.33, -fh * 0.74, px2(0.05), px2(0.05));
+      }
+      if (gear.some((g) => g.id === "scarf")) {
+        ctx.fillStyle = "#ff8a3d";
+        ctx.fillRect(-fw * 0.23, -fh * 0.44, fw * 0.46, px2(0.04));
+      }
+      if (gear.some((g) => g.id === "tag")) {
+        ctx.fillStyle = "#ffd700";
+        ctx.fillRect(-fw * 0.06, -fh * 0.36, px2(0.05), px2(0.07));
+      }
+      if (gear.some((g) => g.id === "visor")) {
+        ctx.fillStyle = "#cfeefc";
+        ctx.fillRect(-fw * 0.26, -fh * 0.8, fw * 0.52, px2(0.045));
+      }
       ctx.restore();
 
       const px = s.x - cw / 2;
@@ -367,10 +419,23 @@ export function PixelBearLayer() {
     return () => {
       cancelAnimationFrame(raf);
       events.forEach((ev) => window.removeEventListener(ev, markActive));
+      window.removeEventListener("pbmk1:pet-feed", onFeed);
+      window.removeEventListener("pbmk1:pet-levelup", onLevelUp);
+      window.removeEventListener("pbmk1:pet-greet", onGreet);
       s.timeouts.forEach((id) => window.clearTimeout(id));
       s.timeouts.clear();
     };
   }, [reduced]);
+
+  // greeting the companion: bond (capped daily) + a spoken line + the card
+  const greet = () => {
+    audio.play("land", 0.8);
+    if (petStore.greet()) {
+      audio.play("chime", 0.5);
+      window.dispatchEvent(new CustomEvent("pbmk1:pet-greet"));
+    }
+    setCardOpen((v) => !v);
+  };
 
   return (
     <div ref={hostRef} aria-hidden className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
@@ -378,12 +443,88 @@ export function PixelBearLayer() {
         ref={canvasRef}
         width={80}
         height={64}
-        className="pb-bear absolute left-0 top-0 will-change-transform"
+        onPointerDown={greet}
+        title="MK1 — your companion"
+        className="pb-bear pointer-events-auto absolute left-0 top-0 cursor-pointer will-change-transform"
       />
       <div
         ref={bubbleRef}
         className="pb-bubble absolute left-0 top-0 whitespace-nowrap opacity-0 transition-opacity duration-200 will-change-transform"
       />
+      {cardOpen && <CompanionCard onClose={() => setCardOpen(false)} />}
+    </div>
+  );
+}
+
+/** The companion panel: bond level, treats, feeding, earned gear. */
+function CompanionCard({ onClose }: { onClose: () => void }) {
+  const pet = usePet();
+  const bp = bondProgress(pet.bond);
+  const gear = accessoriesFor(pet.bond);
+  const next = [2, 3, 4, 5, 6].find((l) => l > bp.level);
+  const pct = Math.min(100, Math.round(((pet.bond - bp.floor) / Math.max(1, bp.ceil - bp.floor)) * 100));
+
+  return (
+    <div
+      role="dialog"
+      aria-label="Companion bond"
+      className="pointer-events-auto absolute bottom-16 right-4 z-50 w-64 rounded-lg border border-cyan/40 bg-void/95 p-4 font-mono shadow-[0_20px_50px_-16px_rgb(0_0_0/0.9)] backdrop-blur-md"
+    >
+      <div className="flex items-center justify-between text-[10px] tracking-[0.3em]">
+        <span className="text-amber">🐻 MK1 — COMPANION</span>
+        <button
+          onClick={onClose}
+          aria-label="Close companion card"
+          className="text-white/40 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[10px] tracking-[0.2em] text-white/50">
+        <span>BOND LVL {bp.level}</span>
+        <span>{pet.bond} XP</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/5">
+        <div className="h-full rounded-full bg-amber shadow-[0_0_10px_rgb(var(--pb-amber))]" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-1 text-[9px] tracking-[0.15em] text-white/30">
+        {next ? `NEXT GEAR AT LVL ${next}` : "MAX BOND — HE'D DIE FOR YOU"}
+      </div>
+
+      <button
+        onClick={() => {
+          if (petStore.feed()) {
+            audio.play("pickup");
+          } else {
+            audio.play("deny", 0.7);
+          }
+        }}
+        className={`mt-3 w-full rounded-sm border px-3 py-2 text-[10px] tracking-[0.25em] transition-all ${
+          pet.treats > 0
+            ? "border-amber/50 text-amber hover:bg-amber/10"
+            : "border-white/10 text-white/25"
+        }`}
+      >
+        ◆ FEED TREAT ({pet.treats})
+      </button>
+      <p className="mt-2 text-[9px] leading-relaxed tracking-[0.1em] text-white/30">
+        treats drop from sims, missions, bosses &amp; medals. {petStore.greetsLeft()} greetings left today.
+      </p>
+
+      <div className="mt-3 border-t border-white/10 pt-2.5">
+        <div className="text-[9px] tracking-[0.3em] text-white/35">GEAR LOCKER</div>
+        <div className="mt-1.5 flex flex-wrap gap-1">
+          {gear.length ? (
+            gear.map((g) => (
+              <span key={g.id} className="rounded-sm border border-cyan/30 bg-cyan/10 px-1.5 py-0.5 text-[8px] tracking-[0.15em] text-cyan">
+                {g.name}
+              </span>
+            ))
+          ) : (
+            <span className="text-[8px] tracking-[0.15em] text-white/25">LVL 2 UNLOCKS THE BANDANA</span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

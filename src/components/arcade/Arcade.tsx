@@ -8,6 +8,8 @@ import { activeMission, MISSIONS } from "@/content/missions";
 import { progressStore, useProgress } from "@/state/progress";
 import { dailyChallenge, msUntilRollover, utcDateKey } from "@/lib/daily";
 import { dailyStore, useDaily } from "@/state/daily";
+import { petStore } from "@/state/pet";
+import { launchIntent } from "@/state/launchIntent";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { CabinetArt } from "./CabinetArt";
 import { GameOverlay } from "./GameOverlay";
@@ -121,6 +123,28 @@ export function Arcade() {
     return () => window.removeEventListener(HS_EVENT, refresh);
   }, []);
 
+  const launchSim = (id: GameId) => {
+    audio.init();
+    audio.play("click");
+    achievementStore.unlock("sim-operator");
+    petStore.addBond(5); // companion: showing up to train counts (§8.9)
+    petStore.grantTreats(1);
+    setActive(id);
+  };
+
+  // deep-launch: threat intel / command deck can request a sim even before
+  // this component mounts — consume any pending intent on mount
+  useEffect(() => {
+    const pending = launchIntent.consume();
+    if (pending && GAMES.some((g) => g.id === pending)) launchSim(pending as GameId);
+    const onLaunch = (e: Event) => {
+      const gid = (e as CustomEvent<GameId>).detail;
+      if (gid && GAMES.some((g) => g.id === gid)) launchSim(gid);
+    };
+    window.addEventListener("pbmk1:launch-sim", onLaunch);
+    return () => window.removeEventListener("pbmk1:launch-sim", onLaunch);
+  }, []);
+
   return (
     <section id="arcade" className="relative px-5 py-28" data-hs-tick={hsTick}>
       <div className="mx-auto max-w-7xl">
@@ -209,12 +233,7 @@ export function Arcade() {
               </div>
 
               <button
-              onClick={() => {
-                audio.init();
-                audio.play("click");
-                achievementStore.unlock("sim-operator");
-                setActive(g.id);
-              }}
+              onClick={() => launchSim(g.id)}
                 className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgb(var(--pb-cyan) /0.25)]"
               >
                 ▸ LAUNCH SIM
@@ -241,6 +260,8 @@ export function Arcade() {
                   if (granted) {
                     notes.push(`${def.code} COMPLETE — +${def.xp} XP`);
                     achievementStore.unlock("mission-clear");
+                    petStore.addBond(25);
+                    petStore.grantTreats(3);
                     audio.play("victory");
                   }
                 }
@@ -254,6 +275,8 @@ export function Arcade() {
                     progressStore.addXP(ch.xp);
                     notes.push(`DAILY DIRECTIVE CLEARED — +${ch.xp} XP`);
                     achievementStore.unlock("daily-op");
+                    petStore.addBond(40);
+                    petStore.grantTreats(5);
                     audio.play("victory");
                   }
                 }

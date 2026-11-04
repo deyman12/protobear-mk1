@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { audio } from "@/audio/miniAudio";
+import { petStore } from "@/state/pet";
 
 /**
  * Army bear swarm — the right-click menu's absurd payload. Spawns a horde of
@@ -194,6 +195,20 @@ export function useContextMenu(onChangeView: (v: ViewMode) => void) {
           className="block w-full px-3 py-2.5 text-left text-white/70 transition-colors hover:bg-cyan/10 hover:text-cyan"
         >
           🐻 SPAWN ARMY BEAR
+        </button>
+        <button
+          onClick={() => {
+            audio.play("click");
+            if (petStore.feed()) {
+              window.dispatchEvent(new CustomEvent("pbmk1:pet-feed"));
+            } else {
+              audio.play("deny", 0.8);
+            }
+            setOpen(false);
+          }}
+          className="block w-full px-3 py-2.5 text-left text-white/70 transition-colors hover:bg-amber/10 hover:text-amber"
+        >
+          ◆ GIVE MK1 A TREAT
         </button>
         <button
           onClick={() => setViewOpen((v) => !v)}

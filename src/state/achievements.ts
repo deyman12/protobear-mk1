@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { petStore } from "@/state/pet";
 
 /**
  * Achievement system — real triggers only, persisted per browser, announced
  * through the toast component (components/ui/AchievementToasts.tsx).
+ * Unlocks also pay the companion: +10 bond, +2 treats (brief §8.9).
  */
 
 export interface Achievement {
@@ -62,6 +64,8 @@ export const achievementStore = {
     } catch {
       /* private mode */
     }
+    petStore.addBond(10);
+    petStore.grantTreats(2);
     emit();
   },
 };
