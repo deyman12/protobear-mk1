@@ -22,9 +22,84 @@ export type Cue =
   | "land"        // mascot touchdown
   | "whoosh"      // fly-by
   | "growl"       // MK1 leitmotif
+  | "bossintro"   // boss signature hit
+  | "victory"     // mission complete fanfare
   | "gameover";   // run ended
 
 const STORE_KEY = "pbmk1:muted";
+
+/** One music stem per arcade sim — ids deliberately match the GameId union. */
+export type MusicStem =
+  | "packet-storm"
+  | "grid-runner"
+  | "purge-protocol"
+  | "void-sweeper"
+  | "firewall-routing";
+
+interface MusicStemDef {
+  bpm: number;
+  bass: (number | null)[]; // 16 steps, frequency or rest
+  bassType: OscillatorType;
+  bassLen?: number; // note length in 16ths (default 1.8)
+  bassFilter?: number; // lowpass for gritty bass voices
+  arp?: (number | null)[];
+  arpType: OscillatorType;
+  hat?: number; // hat every N steps (0/undefined = none)
+  pad?: number[]; // chord at each bar start
+}
+
+// NOTE_FREQS: D2 73.4 · F2 87.3 · G2 98 · A2 110 · C3 130.8 · D3 146.8 ·
+// E2 82.4 · B1 61.7 · C2 65.4 · Eb2 77.8
+const STEMS: Record<MusicStem, MusicStemDef> = {
+  // PACKET STORM — driving D-minor techno: steady four-floor bass, offbeat arp
+  "packet-storm": {
+    bpm: 132,
+    bass: [73.4, null, null, null, 73.4, null, 73.4, null, 87.3, null, null, null, 65.4, null, 98, null],
+    bassType: "square",
+    bassFilter: 420,
+    arp: [null, 587.3, null, 440, null, 349.2, null, 523.3, null, 587.3, null, 440, null, 349.2, 440, null],
+    arpType: "sine",
+    hat: 2,
+  },
+  // GRIDRUNNER — bright A-minor pentatonic sprint
+  "grid-runner": {
+    bpm: 144,
+    bass: [110, null, 110, null, 110, null, 146.8, null, 110, null, 110, null, 130.8, null, 98, null],
+    bassType: "triangle",
+    arp: [440, 523.3, 659.3, 523.3, 440, 523.3, 659.3, 523.3, 392, 493.9, 587.3, 493.9, 392, 493.9, 587.3, 493.9],
+    arpType: "square",
+    hat: 4,
+  },
+  // PURGE PROTOCOL — tense minimal: low E pulse, sparse high blips
+  "purge-protocol": {
+    bpm: 96,
+    bass: [82.4, null, null, null, null, null, null, null, 82.4, null, null, null, null, null, 61.7, null],
+    bassType: "sine",
+    bassLen: 3.2,
+    arp: [null, null, 659.3, null, null, null, null, 493.9, null, null, 659.3, null, null, null, null, null],
+    arpType: "triangle",
+  },
+  // VOID SWEEPER — dark C-minor ostinato with a bitter arp
+  "void-sweeper": {
+    bpm: 152,
+    bass: [65.4, 65.4, null, 65.4, null, 65.4, 77.8, 77.8, 65.4, 65.4, null, 65.4, 98, 98, 77.8, 77.8],
+    bassType: "sawtooth",
+    bassFilter: 380,
+    arp: [523.3, null, 622.3, 784, null, 622.3, 523.3, null, 466.2, null, 622.3, 784, null, 622.3, 466.2, null],
+    arpType: "square",
+    hat: 2,
+  },
+  // FIREWALL ROUTING — calm puzzle bed: soft Fmaj pad, gentle plucks
+  "firewall-routing": {
+    bpm: 88,
+    bass: [87.3, null, null, null, null, null, 110, null, 73.4, null, null, null, null, null, 98, null],
+    bassType: "sine",
+    bassLen: 2.4,
+    arp: [null, null, 698.5, null, 880, null, null, null, null, null, 587.3, null, null, 659.3, null, null],
+    arpType: "sine",
+    pad: [174.6, 220, 261.6],
+  },
+};
 
 interface ToneOpts {
   vol?: number;
@@ -73,7 +148,18 @@ class MiniAudio {
 
   setMuted(m: boolean) {
     this.muted = m;
-    if (m) this.stopAmbience();
+    if (m) {
+      this.stopAmbience();
+      this.stopMusic();
+    } else {
+      // restore the beds/stem the page had before the mute
+      const amb = this.ambienceMode;
+      this.ambienceMode = "";
+      if (amb) this.startAmbience(amb);
+      const stem = this.musicStem;
+      this.musicStem = "";
+      if (stem) this.startMusic(stem);
+    }
     try {
       localStorage.setItem(STORE_KEY, m ? "1" : "0");
     } catch {
@@ -166,7 +252,7 @@ class MiniAudio {
 
   // ---- environment ambience: layered synth beds per sector theme ----
   private ambienceNodes: { stop: () => void } | null = null;
-  private ambienceMode = "";
+  private ambienceMode: "grid" | "frost" | "shadow" | "forge" | "" = "";
 
   /** Cross-fades to the ambience bed for the given theme. No-op when muted
    *  or before unlock. Nodes stop cleanly on theme switch/unlock loss. */
@@ -266,6 +352,150 @@ class MiniAudio {
     this.ambienceMode = "";
   }
 
+  // ---- arcade music: a 16-step sequencer with a procedural stem per sim ----
+  // Each stem is a data pattern (bass/arp/hat/pad) scheduled ahead of the
+  // audio clock — no samples, still fully offline. Games get distinct keys,
+  // tempos and feels instead of sharing one generic loop.
+
+  private musicBus: GainNode | null = null;
+  private musicTimer: number | null = null;
+  private musicStep = 0;
+  private nextStepTime = 0;
+  private musicStem: MusicStem | "" = "";
+
+  startMusic(stem: MusicStem) {
+    if (this.musicStem === stem) return;
+    this.stopMusic();
+    this.musicStem = stem;
+    this.musicStep = 0;
+    const r = this.ready();
+    if (!r) return; // recorded — starts after unlock/unmute
+    const { ctx } = r;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+    bus.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 1.4);
+    bus.connect(this.out!);
+    this.musicBus = bus;
+    this.nextStepTime = ctx.currentTime + 0.08;
+    this.musicTimer = window.setInterval(this.scheduleMusic, 60);
+  }
+
+  stopMusic() {
+    if (this.musicTimer !== null) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    const bus = this.musicBus;
+    this.musicBus = null;
+    if (bus && this.ctx) {
+      try {
+        bus.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.5);
+        window.setTimeout(() => bus.disconnect(), 700);
+      } catch {
+        /* already disconnected */
+      }
+    }
+  }
+
+  private scheduleMusic = () => {
+    const ctx = this.ctx;
+    const stem: MusicStemDef | undefined = this.musicStem ? STEMS[this.musicStem] : undefined;
+    if (!ctx || !this.musicBus || !stem) return;
+    // hidden tabs throttle timers to ~1s — extend the lookahead so the loop
+    // stays gapless (steps pile up slightly ahead, inaudible either way)
+    const ahead = document.hidden ? 1.4 : 0.18;
+    const spb = 60 / stem.bpm / 4; // 16th-note duration
+    while (this.nextStepTime < ctx.currentTime + ahead) {
+      const step = this.musicStep % 16;
+      const t = this.nextStepTime;
+      const bass = stem.bass[step];
+      if (bass) {
+        this.musicNote(stem.bassType, bass, t, spb * (stem.bassLen ?? 1.8), 0.09, stem.bassFilter);
+      }
+      const arp = stem.arp?.[step];
+      if (arp) this.musicNote(stem.arpType, arp, t, spb * 0.85, 0.05);
+      if (stem.hat && step % stem.hat === 0) this.musicHat(t, 0.028);
+      if (stem.pad && step === 0) {
+        stem.pad.forEach((f: number, i: number) => this.musicNote("triangle", f, t, spb * 15, 0.022 + i * 0.001));
+      }
+      this.nextStepTime += spb;
+      this.musicStep++;
+    }
+  };
+
+  private musicNote(
+    type: OscillatorType,
+    freq: number,
+    t: number,
+    dur: number,
+    vol: number,
+    lp?: number,
+  ) {
+    const ctx = this.ctx;
+    const bus = this.musicBus;
+    if (!ctx || !bus) return;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node: AudioNode = osc;
+    if (lp) {
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = lp;
+      osc.connect(f);
+      node = f;
+    }
+    node.connect(g);
+    g.connect(bus);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+
+  private musicHat(t: number, vol: number) {
+    const ctx = this.ctx;
+    const bus = this.musicBus;
+    if (!ctx || !bus || !this.noiseBuf) return;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = "highpass";
+    f.frequency.value = 6500;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    src.connect(f);
+    f.connect(g);
+    g.connect(bus);
+    src.start(t, Math.random() * 0.5, 0.06);
+  }
+
+  // ---- music preference (persists; master mute still silences everything) ----
+  private musicOff = typeof localStorage !== "undefined" && localStorage.getItem("pbmk1:music") === "0";
+
+  get musicEnabled(): boolean {
+    return !this.musicOff;
+  }
+
+  setMusicEnabled(v: boolean) {
+    this.musicOff = !v;
+    try {
+      localStorage.setItem("pbmk1:music", v ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+    if (!v) {
+      this.stopMusic();
+    } else {
+      const stem = this.musicStem;
+      this.musicStem = "";
+      if (stem) this.startMusic(stem);
+    }
+  }
+
   play(cue: Cue, vol = 1) {
     switch (cue) {
       case "blip":
@@ -326,6 +556,19 @@ class MiniAudio {
       case "growl":
         this.tone("sawtooth", 84, 46, 0.4, 0.2 * vol, { filter: { type: "lowpass", freq: 240 } });
         this.burst(0.32, 0.09 * vol, { lp: 400 });
+        break;
+      case "bossintro":
+        // dissonant industrial hit: detuned low pair + metal noise
+        this.tone("sawtooth", 92, 88, 0.5, 0.22 * vol, { filter: { type: "lowpass", freq: 500 } });
+        this.tone("sawtooth", 123, 116, 0.5, 0.16 * vol, { filter: { type: "lowpass", freq: 500 } });
+        this.burst(0.45, 0.12 * vol, { lp: 2600, hp: 300 });
+        break;
+      case "victory":
+        // mission-complete fanfare: rising perfect fifth stack
+        [523.3, 659.3, 784, 1046.5].forEach((f, i) =>
+          this.tone("triangle", f, f, 0.3, 0.11 * vol, { delay: i * 0.09 }),
+        );
+        this.tone("sine", 261.6, 261.6, 0.7, 0.08 * vol, { delay: 0.27 });
         break;
       case "gameover":
         [392, 311, 233].forEach((f, i) =>

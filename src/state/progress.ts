@@ -29,6 +29,9 @@ export interface MissionDef {
 
 const listeners = new Set<() => void>();
 
+/** Best score per sim this session — score XP only counts improvements. */
+const sessionBest = new Map<string, number>();
+
 function read(): ProgressState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -83,6 +86,21 @@ export const progressStore = {
     persist();
     emit();
     return true;
+  },
+  /**
+   * Score-derived XP — brief §9.2: only a sim's best run per session counts,
+   * 10 score → 1 XP, capped per improvement so long runs can't be farmed by
+   * replaying the same score. Returns the XP actually granted.
+   */
+  scoreXP(simId: string, score: number): number {
+    const s = Math.round(score);
+    if (s <= 0) return 0;
+    const prev = sessionBest.get(simId) ?? 0;
+    if (s <= prev) return 0;
+    const gained = Math.min(Math.ceil((s - prev) / 10), 300);
+    sessionBest.set(simId, s);
+    this.addXP(gained);
+    return gained;
   },
 };
 

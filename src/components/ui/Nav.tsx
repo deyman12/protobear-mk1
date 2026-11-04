@@ -15,6 +15,7 @@ export function Nav() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(audio.muted);
+  const [music, setMusic] = useState(audio.musicEnabled);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 40);
@@ -66,6 +67,21 @@ export function Nav() {
           >
             {muted ? "[SND OFF]" : "[SND ON]"}
           </button>
+          <button
+            aria-label={music ? "Disable game music" : "Enable game music"}
+            aria-pressed={music}
+            onClick={() => {
+              audio.init();
+              const v = !audio.musicEnabled;
+              audio.setMusicEnabled(v);
+              setMusic(v);
+              audio.play("toggle");
+            }}
+            onMouseEnter={() => audio.play("blip", 0.5)}
+            className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+          >
+            {music ? "[MUS ON]" : "[MUS OFF]"}
+          </button>
           <a
             href="#enter"
             className="rounded-sm border border-amber/50 px-4 py-2 font-mono text-xs tracking-[0.2em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_20px_rgb(var(--pb-amber) /0.35)]"
@@ -112,6 +128,18 @@ export function Nav() {
             className="block py-3 font-mono text-sm tracking-[0.2em] text-white/50"
           >
             SOUND: {muted ? "OFF" : "ON"}
+          </button>
+          <button
+            onClick={() => {
+              audio.init();
+              const v = !audio.musicEnabled;
+              audio.setMusicEnabled(v);
+              setMusic(v);
+              audio.play("toggle");
+            }}
+            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/50"
+          >
+            GAME MUSIC: {music ? "ON" : "OFF"}
           </button>
         </div>
       )}

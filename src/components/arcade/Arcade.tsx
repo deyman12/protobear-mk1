@@ -167,18 +167,28 @@ export function Arcade() {
       {active && (
         <GameOverlay
           gameId={active}
-          onClose={(metrics) => {
-            const def = MISSIONS.find((m) => m.sim === active);
-            if (def && metrics && mission && mission.id === def.id) {
-              const value = metrics[def.metric] ?? 0;
-              if (value >= def.target) {
-                const granted = progressStore.completeMission(def.id, def.xp);
-                if (granted) {
-                  setMissionResult(`${def.code} COMPLETE — +${def.xp} XP`);
-                  audio.play("chime");
-                  window.setTimeout(() => setMissionResult(null), 5200);
+          onClose={(result) => {
+            const notes: string[] = [];
+            if (result) {
+              // §9.2 — score XP counts only each sim's best run per session
+              const gained = progressStore.scoreXP(active, result.score);
+              if (gained > 0) notes.push(`+${gained} XP`);
+              const def = MISSIONS.find((m) => m.sim === active);
+              if (def && mission && mission.id === def.id) {
+                const value = result.metrics[def.metric] ?? 0;
+                if (value >= def.target) {
+                  const granted = progressStore.completeMission(def.id, def.xp);
+                  if (granted) {
+                    notes.push(`${def.code} COMPLETE — +${def.xp} XP`);
+                    achievementStore.unlock("mission-clear");
+                    audio.play("victory");
+                  }
                 }
               }
+            }
+            if (notes.length) {
+              setMissionResult(notes.join(" · "));
+              window.setTimeout(() => setMissionResult(null), 5200);
             }
             setActive(null);
           }}

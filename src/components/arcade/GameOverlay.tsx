@@ -28,8 +28,8 @@ export function GameOverlay({
   onClose,
 }: {
   gameId: GameId;
-  /** called with the run's final metrics when the overlay closes (null if none) */
-  onClose: (metrics: Record<string, number> | null) => void;
+  /** called with the run's final score + metrics when the overlay closes (null if aborted pre-start) */
+  onClose: (result: { score: number; metrics: Record<string, number> } | null) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -53,13 +53,25 @@ export function GameOverlay({
   const hudMetricsRef = useRef<Record<string, number>>({});
 
   const handleClose = useCallback(() => {
-    onClose(Object.keys(hudMetricsRef.current).length ? hudMetricsRef.current : null);
+    const hadRun = hudRef.current.score > 0 || Object.keys(hudMetricsRef.current).length > 0;
+    if (hadRun) {
+      // new record gets its own fanfare instead of the generic exit blip
+      if (hudRef.current.record && !hudRef.current.over) audio.play("victory", 0.9);
+      onClose({
+        score: hudRef.current.score,
+        metrics: { ...hudMetricsRef.current },
+      });
+    } else {
+      onClose(null);
+    }
   }, [onClose]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const stop = startCanvasGame(canvas, FACTORIES[gameId], handleHud);
+    // per-sim music stem — the arcade isn't a silent row of cabinets
+    audio.startMusic(gameId);
     document.body.dataset.arcadeOpen = "1";
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
@@ -69,6 +81,7 @@ export function GameOverlay({
     window.addEventListener("keydown", onKey);
     return () => {
       stop();
+      audio.stopMusic();
       delete document.body.dataset.arcadeOpen;
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);

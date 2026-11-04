@@ -185,7 +185,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
     bannerText = `⚠ ${def.name} ⚠`;
     banner = 2.4;
     f.sfx.play("alert");
-    f.sfx.play("growl", 1);
+    f.sfx.play("bossintro", 1);
   };
 
   const killEnemy = (e: Enemy, f: Frame) => {

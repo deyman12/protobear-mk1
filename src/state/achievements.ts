@@ -14,6 +14,9 @@ export interface Achievement {
 export const ACHIEVEMENTS: Achievement[] = [
   { id: "operative-online", name: "OPERATIVE ONLINE", hint: "Complete a cold boot" },
   { id: "sim-operator", name: "SIM OPERATOR", hint: "Launch a training sim" },
+  { id: "mission-clear", name: "MISSION CLEAR", hint: "Complete an active mission" },
+  { id: "daily-op", name: "DAILY OPERATIVE", hint: "Clear the daily directive" },
+  { id: "xenologist", name: "XENOLOGIST", hint: "Catalog 6 hostile signatures" },
   { id: "sentinel-scholar", name: "SENTINEL SCHOLAR", hint: "Inspect a guardian variant" },
   { id: "world-walker", name: "WORLD WALKER", hint: "Change the sector theme" },
   { id: "regular", name: "REGULAR", hint: "Return to the Grid" },
