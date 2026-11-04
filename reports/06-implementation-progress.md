@@ -46,3 +46,13 @@ Limitation hit: the IAB now freezes rAF between tool calls harder than in the
 previous round — synthetic real-time gameplay could not be driven to a kill,
 so kill→discover and score→XP were verified at unit level (tests) + code path;
 the discovery→UI path was verified with seeded state + reload.
+
+## Identity round (2026-11-05, later batches)
+
+| Batch | Contents | Commit |
+|-------|----------|--------|
+| Environment bays | shared HangarBase for all themes + GridBay/FrostBay/ShadowBay/ForgeBay architectural identities | `95ebd0b` |
+| Character audio | deploy/inspect cues + per-sentinel stingers | `5080957` |
+| Cabinet previews | 5 live previews from the sims' real assets | `1e48011` |
+| Coverage matrix | reports/10 — per-section task.md verdicts | `1126f17` |
+| **PROTOBEAR OS** | the brief §4 structural evolution: desktop shell, window manager, 7 section-apps, taskbar/dock, icons, hero widget, scroll-mode escape hatch | `3ba8b93` |

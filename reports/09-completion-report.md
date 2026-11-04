@@ -85,10 +85,8 @@ hostile index) · `e3e653d` (daily directive) · `4645efc` (service card) · `86
 
 ## 18. Remaining limitations
 - Character geometry: stylized-primitive ceiling (authored pipeline blocked — 02).
-- FROST/SHADOW/TITAN environments share the hangar layout beyond their signature decor.
-- Audio: no audible QA in this environment; music stems per game not built.
-- The OS-desktop navigation mode (brief §4): needs a prototype; the scroll structure
-  remains, upgraded with a mission purpose loop.
+- Mascot pet loop (feed/level/gifts): designed, not started.
+- Audio: no audible QA in this environment; music is synth-only (no licensed stems).
 
 ## 19. Genuine external blockers
 - Blender installation (owner machine decision) for the authored character pipeline.
@@ -100,5 +98,5 @@ hostile index) · `e3e653d` (daily directive) · `4645efc` (service card) · `86
    biggest quality step; integration slot ready).
 2. Play-balance the sweeper bestiary with real play sessions (requires a real
    browser session — see the rAF-freeze limitation in 06).
-3. OS desktop prototype (brief §4 — after a paper/prototype usability pass).
-4. Mascot pet loop (feed/level/gifts) — the last §8.9 item still on the list.
+3. Mascot pet loop (feed/level/gifts) — the last §8.9 item still on the list.
+4. OS app depth: window snap layouts, OS-native settings app, per-app state badges.

@@ -22,6 +22,10 @@ Full public documentation lives in [`docs/`](docs/README.md):
 | [FAQ](docs/faq.md) | offline behavior, scores, browsers, audio |
 
 ## Features
+- **PROTOBEAR OS** — the site is a desktop: cold boot drops you onto a windowed OS over
+  the living 3D world. Seven apps (Command Deck, Threat Intel, MK1 Profile, Training
+  Sims, Sentinel Archive, Terminal, Uplink) open as draggable/minimizable windows with a
+  taskbar, dock icons and a UTC clock; the classic scroll page remains as an escape hatch.
 - Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
   micro-movement, head tracking, idle weapon sway, weight shift).
 - **Sentinel Archive** — four switchable guardian variants (WARBEAR MK1, FROST SENTINEL,

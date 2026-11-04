@@ -20,7 +20,7 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 | Remove corporate-dashboard feel (real state, lore labeled as lore) | ✅ | Command Deck `ff5590d`; GRID VITALS relabeled |
 | Distinct display typography | 🟡 | Space Grotesk display + JetBrains Mono technical; no third "designation" face |
 | Color/material hierarchy | 🟡 | theme-sync palette + per-mesh material discipline done; fur-vs-armor separation limited by primitive geometry |
-| OS-desktop mode | ❌ | brief §4 itself requires a working prototype first; scroll structure retained and upgraded instead — documented decision in 05 |
+| OS-desktop mode | ✅ | **shipped 2026-11-05** (`3ba8b93`): PROTOBEAR OS is the primary shell — boot drops onto a desktop over the 3D world; 7 sections became draggable/minimizable/maximizable app windows with a taskbar (window chips, SND/MUS, UTC clock), desktop icons, hero widget; scroll page demoted to a persisted escape hatch (`[ OS ]` in nav round-trips; verified live incl. sim launch from a window and drag) |
 
 ## §5 Character system
 | Item | Verdict | Evidence |
@@ -93,11 +93,10 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 
 ## Honest bottom line
 
-**Not fully met (3 structural items):**
+**Not fully met (2 structural items):**
 1. **§5 character anatomy** — procedural-primitive ceiling; needs the authored GLB
    pipeline (owner decision: install Blender or license a model).
-2. **§4 OS-desktop mode** — deferred by the brief's own prototype-first requirement.
-3. **§8.9 pet loop** — designed, not started.
+2. **§8.9 pet loop** — designed, not started.
 
 **Environment-blocked (not code):** audible audio QA, real-device/mobile QA,
 Lighthouse/OG preview (deployment not authorized), frame-rate measurement.

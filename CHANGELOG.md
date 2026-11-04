@@ -7,6 +7,12 @@ versioning follows [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **PROTOBEAR OS desktop** — the structural §4 evolution: after the cold boot the site
+  is now a windowed OS over the same 3D world. The seven sections became desktop apps
+  (draggable, focusable, minimizable, maximizable windows with z-order), plus desktop
+  icons, a hero identity widget, and a taskbar (window chips, SND/MUS toggles, UTC
+  clock). The classic scroll page is a persisted escape hatch (`⇄ SCROLL` in the
+  taskbar, `[ OS ]` in the nav to return). Under 820px, windows open maximized.
 - **Per-sim music stems** — a 16-step lookahead sequencer in `miniAudio` plays a distinct
   procedural pattern per arcade sim (key, tempo, bass/arp/hat/pad); persisted music
   preference with a `[MUS ON/OFF]` nav toggle; master mute now restores ambience beds and

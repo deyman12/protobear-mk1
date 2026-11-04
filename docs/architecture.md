@@ -64,6 +64,26 @@ resources) and `webglcontextrestored`; if the context is not restored within 3 s
 Canvas remounts with a fresh context (key bump), and the error boundary provides a second
 remount path with `window.__pbGLFailures` / `__pbGLLastError` diagnostics.
 
+## 2b. PROTOBEAR OS desktop shell
+
+The site's primary shell (brief §4): after the cold boot the visitor lands on a
+**desktop** over the same fixed 3D backdrop — no scroll page by default.
+
+- `os/osStore.ts` — dependency-free window manager (`useSyncExternalStore`): open,
+  focus, minimize, maximize, drag positions, z-order, staggered cascade; session-scoped.
+- `os/apps.tsx` — the registry: the seven page sections (Command Deck, Threat Intel,
+  MK1 Profile, Training Sims, Sentinel Archive, Terminal, Uplink) are rendered as app
+  windows — the *same* section components the scroll page uses, rescaled by the
+  `.os-app` CSS overrides in `index.css`.
+- `os/OSWindow.tsx` — window chrome: manual pointer-drag title bar (positions live in
+  the store), focus-on-touch, min/max/close, Escape closes the focused window (suppressed
+  while a fullscreen sim owns Escape).
+- `os/OSDesktop.tsx` — desktop icons, the hero identity widget, and the taskbar
+  (open-window chips, sound/music toggles, UTC clock, SCROLL toggle). The desktop lands
+  with COMMAND DECK open. Under 820px wide, windows open maximized (single-app feel).
+- Shell modes: `pbmk1:mode` persists `os` (default) or `scroll`; the scroll page is the
+  classic escape hatch, and `[ OS ]` in the nav returns. Windows survive the round-trip.
+
 ## 3. State management
 
 Deliberately dependency-free:
