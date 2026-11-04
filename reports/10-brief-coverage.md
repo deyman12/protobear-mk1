@@ -38,7 +38,7 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 | FROST ZONE distinct | ✅ | cryo-vault ribs, spire field, relay pylons, ice sheet — screenshot-verified |
 | SHADOW DOMAIN distinct | ✅ | monolith rows w/ edge glow, stealth beacon, sigil, black skirt — screenshot-verified |
 | TITAN FORGE distinct | ✅ | machinery blocks, stroking pistons, crucible glow, smokestacks — screenshot-verified |
-| Hidden content discoverable (§6.5) | 🟡 | warfront/citadel dressing now visible and persisted via CHANGE VIEW — but entry is still the right-click menu, not the normal journey |
+| Hidden content discoverable (§6.5) | ✅ | warfront/citadel dressing now cycles from the OS taskbar ([VIEW] button) as well as GRID COMMAND; persisted |
 | Intentional VFX | ✅ | per-theme particle modes (snow/embers/signals/flicker) `d8bd9f6` |
 | Section-specific camera choreography | 🟡 | scroll-synced waypoints + hero framing + mobile narrowBoost; no per-section reframing beyond this |
 
@@ -58,12 +58,12 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 | 8.1 Boot with skip/a11y | ✅ | ESC/Enter skip, aria-modal, reduced-motion variant |
 | 8.2 Hero CTA | ✅ | CTA targets #arcade `ff5590d` |
 | 8.3 Mission Control real state | ✅ | **corrected 2026-11-05:** the earlier claim was overstated — the synthetic live counters survived the first rewrite. The Command Deck now genuinely leads with real state (sentinel, clearance/XP, active mission + DEPLOY, daily, records); world stats are a static, labeled "NOT TELEMETRY" lore strip (`cd72daf`) |
-| 8.4 Threat intel → missions | 🟡 | threats connect to missions via mission defs; the INTEL cards themselves remain a grid |
+| 8.4 Threat intel → missions | ✅ | each linked threat shows its OP + DEPLOY COUNTERMEASURE deep-launching the sim; cleared ops flip the threat to NEUTRALIZED BY YOU (`adfa123`) |
 | 8.5 Profile equipment inspection | 🟡 | inspect audio + schematic hover; per-piece 3D feedback absent |
 | 8.6 Arcade discovery | ✅ | live cabinet previews from real game assets (`1e48011`), controls/objective/records on each card |
 | 8.7 Archive as collection | ✅ | showcase + bestiary + medals + commendations + service card |
 | 8.8 Terminal real commands | ✅ | help/status/missions/sentinel/deploy/clear backed by stores |
-| 8.9 Mascot companion | 🟡 | fly/perch/attack/chat behaviors verified; **pet loop (feed/level/gifts) not started** |
+| 8.9 Mascot companion | ✅ | **shipped 2026-11-05** (`adfa123`): bond from real actions only (never decays, never time-gated — §9.7), treats earned from gameplay, bond levels unlock gear the sprite wears, greet/feed interactions, companion card, GRID COMMAND treat; no Windows-global claims |
 
 ## §9 Gameplay & progression
 | Item | Verdict | Evidence |
@@ -93,10 +93,9 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 
 ## Honest bottom line
 
-**Not fully met (2 structural items):**
+**Not fully met (1 structural item):**
 1. **§5 character anatomy** — procedural-primitive ceiling; needs the authored GLB
    pipeline (owner decision: install Blender or license a model).
-2. **§8.9 pet loop** — designed, not started.
 
 **Environment-blocked (not code):** audible audio QA, real-device/mobile QA,
 Lighthouse/OG preview (deployment not authorized), frame-rate measurement.

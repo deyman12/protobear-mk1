@@ -7,6 +7,18 @@ versioning follows [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Companion bond system** — the pixel mascot is now a companion: click to greet
+  (bond, capped 3/day), feed treats earned from gameplay (sims, missions, bosses,
+  medals — never time-gated, nothing decays), and watch the bond level unlock real
+  cosmetic gear the sprite wears (amber bandana → grid headset → ember scarf → gold
+  service tag → MK2 proto-visor). Companion card shows the bond bar, treats, gear
+  locker; GRID COMMAND gains GIVE MK1 A TREAT.
+- **Threat-intel counter-play** — every threat linked to a mission shows its OP
+  (sim, recommended sentinel, reward) with a DEPLOY COUNTERMEASURE button that
+  deep-launches the sim (race-free launch intent), and flips to NEUTRALIZED BY YOU
+  once cleared.
+- **OS affordances** — desktop icon badges (daily pending / active mission), taskbar
+  VIEW cycle exposing the warfront/citadel dressing outside the right-click menu.
 - **PROTOBEAR OS desktop** — the structural §4 evolution: after the cold boot the site
   is now a windowed OS over the same 3D world. The seven sections became desktop apps
   (draggable, focusable, minimizable, maximizable windows with z-order), plus desktop
