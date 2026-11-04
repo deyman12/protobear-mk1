@@ -7,6 +7,7 @@
  */
 
 export type DecorId = "ice-shards" | "shadow-arcs" | "forge-pillars" | null;
+export type VfxMode = 0 | 1 | 2 | 3; // grid hover · frost fall · shadow flicker · forge rise
 
 export interface LightSpec {
   color: string;
@@ -21,6 +22,8 @@ export interface EnvironmentDefinition {
   id: string;
   name: string;
   tagline: string;
+  /** particle motion identity (grid hover / frost fall / shadow flicker / forge rise) */
+  vfxMode: VfxMode;
   background: string;
   fog: { color: string; near: number; far: number };
   ambient: LightSpec;
@@ -52,6 +55,7 @@ export const ENVIRONMENTS: EnvironmentDefinition[] = [
     ],
     rect: { color: "#0d5f74", intensity: 1.4 },
     atmosphere: { cyan: "#3ef0ff", amber: "#ffb347", horizon: "#0b1620", intensity: 0.55 },
+  vfxMode: 0 as VfxMode,
     particles: { primary: "#3ef0ff", secondary: "#ffb347" },
     debris: { color: "#2b3a4a", emissive: "#0e2a33" },
     holo: { primary: "#3ef0ff", secondary: "#ffb347" },
@@ -73,6 +77,7 @@ export const ENVIRONMENTS: EnvironmentDefinition[] = [
     ],
     rect: { color: "#1c4a66", intensity: 1.5 },
     atmosphere: { cyan: "#bfeaff", amber: "#7fd8ff", horizon: "#0a1a28", intensity: 0.6 },
+  vfxMode: 1 as VfxMode,
     particles: { primary: "#bfeaff", secondary: "#7fd8ff" },
     debris: { color: "#7fa8c0", emissive: "#1c4a66" },
     holo: { primary: "#bfeaff", secondary: "#7fd8ff" },
@@ -94,6 +99,7 @@ export const ENVIRONMENTS: EnvironmentDefinition[] = [
     ],
     rect: { color: "#3a1f5e", intensity: 1.0 },
     atmosphere: { cyan: "#b366ff", amber: "#6a4a9a", horizon: "#0a0612", intensity: 0.5 },
+  vfxMode: 2 as VfxMode,
     particles: { primary: "#b366ff", secondary: "#6a4a9a" },
     debris: { color: "#3a2f4a", emissive: "#2a1a44" },
     holo: { primary: "#b366ff", secondary: "#8a5cf6" },
@@ -115,6 +121,7 @@ export const ENVIRONMENTS: EnvironmentDefinition[] = [
     ],
     rect: { color: "#6a4410", intensity: 1.6 },
     atmosphere: { cyan: "#ffd58a", amber: "#ffb347", horizon: "#140c04", intensity: 0.6 },
+  vfxMode: 3 as VfxMode,
     particles: { primary: "#ffd58a", secondary: "#ffb347" },
     debris: { color: "#4a3a22", emissive: "#6a4410" },
     holo: { primary: "#ffd58a", secondary: "#ffb347" },

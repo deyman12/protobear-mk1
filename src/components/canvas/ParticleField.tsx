@@ -45,16 +45,18 @@ export function ParticleField({ quality, reduced }: { quality: Quality; reduced:
         uTime: { value: 0 },
         uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
         uSize: { value: 42 },
+        uMode: { value: env.vfxMode },
         uColorCyan: { value: new THREE.Color("#3ef0ff") },
         uColorAmber: { value: new THREE.Color("#ffb347") },
       },
     };
-  }, [quality]);
+  }, [quality, env]);
 
   useFrame((_, dt) => {
     if (reduced || !material.current) return;
     const u = material.current.uniforms;
     u.uTime.value += dt;
+    u.uMode.value = env.vfxMode;
     const k = Math.min(1, dt * 2.2);
     (u.uColorCyan.value as THREE.Color).lerp(targets.primary, k);
     (u.uColorAmber.value as THREE.Color).lerp(targets.secondary, k);
