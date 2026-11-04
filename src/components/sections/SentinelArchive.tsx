@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
 import { achievementStore } from "@/state/achievements";
@@ -8,6 +8,15 @@ import { showcaseStore, useShowcaseSelection } from "@/state/showcase";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { ShowcaseCanvas } from "@/components/canvas/ShowcaseCanvas";
 import { useScreenStress, CrackLayer } from "@/components/ui/CrackOverlay";
+import { GAMES } from "@/content/games";
+import { getHighScore, HS_EVENT } from "@/games/engine";
+import { MEDAL_STYLE, medalFor, nextThreshold } from "@/state/commendations";
+import { useProgress, clearanceProgress } from "@/state/progress";
+import { useUnlockedAchievements, ACHIEVEMENTS } from "@/state/achievements";
+import { useDiscovered } from "@/state/bestiary";
+import { BESTIARY, BOSSES } from "@/games/void-sweeper/bestiary";
+import { ENEMY_SPRITES, BOSS_SPRITES } from "@/games/void-sweeper/sprites";
+import { PixelSprite } from "@/components/ui/PixelSprite";
 
 /**
  * // 05 — SENTINEL ARCHIVE
@@ -23,6 +32,157 @@ const WEAPON_LABEL: Record<string, string> = {
   "dual-blades": "DUAL ENERGY BLADES",
   "titan-hammer": "TITAN HAMMER",
 };
+
+const BOSS_SPRITE_GRIDS = BOSS_SPRITES as Record<string, readonly string[]>;
+
+/** // 05a — SERVICE RECORD: medals, commendations, clearance at a glance. */
+function ServiceRecord() {
+  const [hsTick, setHsTick] = useState(0);
+  const progress = useProgress();
+  const unlocked = useUnlockedAchievements();
+  const clearance = clearanceProgress(progress.xp);
+
+  useEffect(() => {
+    const refresh = () => setHsTick((v) => v + 1);
+    window.addEventListener(HS_EVENT, refresh);
+    return () => window.removeEventListener(HS_EVENT, refresh);
+  }, []);
+
+  const pct = Math.min(100, Math.round(((progress.xp - clearance.floor) / Math.max(1, clearance.ceil - clearance.floor)) * 100));
+
+  return (
+    <div className="mt-12 rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm" data-hs-tick={hsTick}>
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
+        <span className="text-amber">SERVICE RECORD — THIS TERMINAL</span>
+        <span className="text-white/35">
+          CLEARANCE {clearance.level} · {progress.xp.toLocaleString("en-US")} XP · {unlocked.length}/{ACHIEVEMENTS.length} COMMENDATIONS
+        </span>
+      </div>
+
+      {/* clearance bar — real persisted state */}
+      <div className="mt-4">
+        <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.25em] text-white/35">
+          <span>CLEARANCE LVL {clearance.level}</span>
+          <span>NEXT AT {clearance.ceil.toLocaleString("en-US")} XP</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/5">
+          <div
+            className="h-full rounded-full bg-cyan shadow-[0_0_10px_rgb(var(--pb-cyan))]"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
+      {/* medal table — earned tiers computed from persisted high scores */}
+      <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        {GAMES.map((g) => {
+          const best = getHighScore(g.id);
+          const medal = medalFor(g.id, best);
+          const next = nextThreshold(g.id, best);
+          return (
+            <div key={g.id} className="rounded border border-white/10 bg-void/40 px-3 py-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[9px] tracking-[0.2em] text-white/45">{g.title}</span>
+                {medal ? (
+                  <span className="font-mono text-[9px] tracking-[0.15em]" style={{ color: MEDAL_STYLE[medal].color }}>
+                    {MEDAL_STYLE[medal].glyph} {MEDAL_STYLE[medal].label}
+                  </span>
+                ) : (
+                  <span className="font-mono text-[9px] tracking-[0.15em] text-white/20">— NO MEDAL</span>
+                )}
+              </div>
+              <div className="mt-1.5 font-mono text-[10px] text-white/60">
+                BEST {best.toLocaleString("en-US")}
+              </div>
+              <div className="font-mono text-[9px] tracking-[0.15em] text-white/25">
+                {next ? `${next.tier.toUpperCase()} AT ${next.at.toLocaleString("en-US")}` : "ALL TIERS EARNED"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* commendation roster — earned and unearned are both inspectable (§9.3) */}
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        {ACHIEVEMENTS.map((a) => {
+          const earned = unlocked.includes(a.id);
+          return (
+            <span
+              key={a.id}
+              title={a.hint}
+              className={`rounded-sm border px-2 py-1 font-mono text-[9px] tracking-[0.15em] ${
+                earned ? "border-amber/50 bg-amber/10 text-amber" : "border-white/10 text-white/25"
+              }`}
+            >
+              {earned ? `◆ ${a.name}` : `◇ ${a.name}`}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** // 05b — HOSTILE INDEX: bestiary intel unlocked by confirmed kills (§9.5). */
+function HostileIndex() {
+  const discovered = useDiscovered();
+  const entries = [
+    ...BESTIARY.map((t) => ({
+      id: t.id,
+      name: t.name,
+      pattern: t.pattern,
+      color: t.color,
+      grid: ENEMY_SPRITES[t.sprite],
+      note: `HP ${t.hp} · SCORE ${t.score}`,
+    })),
+    ...BOSSES.map((b) => ({
+      id: b.id,
+      name: b.name,
+      pattern: "boss",
+      color: b.color,
+      grid: BOSS_SPRITE_GRIDS[b.sprite],
+      note: "BOSS-CLASS SIGNATURE",
+    })),
+  ];
+
+  return (
+    <div className="mt-6 rounded-lg border border-white/10 bg-charcoal/40 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
+        <span className="text-cyan">HOSTILE INDEX — CONFIRMED KILLS UNLOCK INTEL</span>
+        <span className="text-white/35">
+          {discovered.length}/{entries.length} CATALOGED
+        </span>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {entries.map((e) => {
+          const known = discovered.includes(e.id);
+          return (
+            <div
+              key={e.id}
+              className={`rounded border px-3 py-2.5 ${
+                known ? "border-cyan/25 bg-void/40" : "border-white/5 bg-void/20"
+              }`}
+            >
+              <div className="grid h-12 place-items-center">
+                {known ? (
+                  <PixelSprite grid={e.grid} color={e.color} scale={3} />
+                ) : (
+                  <span className="font-mono text-[9px] tracking-[0.25em] text-white/20">▒▒▒▒▒</span>
+                )}
+              </div>
+              <div className={`mt-2 truncate font-mono text-[9px] tracking-[0.15em] ${known ? "text-white/70" : "text-white/25"}`}>
+                {known ? e.name : "SIGNAL LOST"}
+              </div>
+              <div className={`font-mono text-[8px] tracking-[0.15em] ${known ? "text-white/35" : "text-white/15"}`}>
+                {known ? `${e.pattern.toUpperCase()} · ${e.note}` : "ENGAGE IN VOID SWEEPER"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function SentinelArchive() {
   const root = useRef<HTMLDivElement>(null);
@@ -178,6 +338,9 @@ export function SentinelArchive() {
             </motion.div>
           </div>
         </div>
+
+        <ServiceRecord />
+        <HostileIndex />
       </div>
     </section>
   );

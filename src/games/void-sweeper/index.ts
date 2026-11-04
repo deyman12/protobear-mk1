@@ -7,6 +7,7 @@ import {
 } from "./sprites";
 import { BOSSES, pickEnemyType, spriteOf, type EnemyType } from "./bestiary";
 import { ITEMS, ITEM_BY_EFFECT, type ItemEffect } from "./items";
+import { bestiaryStore } from "@/state/bestiary";
 import {
   monoText,
   rnd,
@@ -192,6 +193,9 @@ export const createVoidSweeper: GameFactory = (onHud) => {
     const i = enemies.indexOf(e);
     if (i >= 0) enemies.splice(i, 1);
     score += e.boss ? e.type.score : e.type.score * (1 + Math.floor(wave / 3));
+    // confirmed kill → bestiary intel unlocks in the Archive's hostile index
+    if (e.boss && e.bossId) bestiaryStore.discover(e.bossId);
+    else bestiaryStore.discover(e.type.id);
     boom(e.x, e.y, e.type.color, e.boss ? 40 : 14);
     if (e.boss) {
       boss = null;
