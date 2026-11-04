@@ -59,7 +59,7 @@ export function OSWindow({
       } ${active ? "border-cyan/40 shadow-[0_0_0_1px_rgb(var(--pb-cyan)/0.25),0_30px_80px_-20px_rgb(0_0_0/0.9)]" : ""} ${
         win.min ? "hidden" : ""
       }`}
-      style={win.max ? undefined : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z, maxWidth: "94vw", maxHeight: "82vh" }}
+      style={win.max ? { zIndex: win.z } : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z, maxWidth: "94vw", maxHeight: "82vh" }}
     >
       {/* title bar */}
       <div
@@ -115,17 +115,18 @@ export function OSWindow({
   );
 }
 
-/** Escape closes the focused window — bound once by the desktop shell. */
+/** Escape minimizes the focused window (recoverable from the taskbar) —
+ *  closing outright on a stray Escape is too punishing. */
 export function useOSWindowHotkeys() {
   const { focused } = useOS();
   return useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape" && focused) {
-        const el = document.activeElement;
         // don't hijack Escape from the fullscreen game overlay (it manages itself)
         if (document.body.dataset.arcadeOpen) return;
+        const el = document.activeElement;
         if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
-        osStore.close(focused);
+        osStore.toggleMin(focused);
       }
     },
     [focused],

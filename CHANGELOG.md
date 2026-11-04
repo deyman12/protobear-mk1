@@ -53,6 +53,14 @@ versioning follows [SemVer](https://semver.org/).
   anti-farm rules, daily determinism/UTC boundaries, the sweeper spawn pool and medal
   tiers (`npm test`).
 
+- **VOID SWEEPER drop readability** — pickups render as plated capsules (dark rounded
+  plate, colored border + glyph) with a gentle pulse; collecting one flashes its name
+  in the banner and emits a colored pickup ring, so you always know what you grabbed.
+- **OS QA pass** — Escape now MINIMIZES the focused window (recoverable from the
+  taskbar) instead of closing it outright; maximized windows carry their z-index
+  (desktop icons no longer bleed through on phones); the hero identity widget is
+  desktop-only (it collided with the centered bear under 820px).
+### Fixed
 ### Changed
 - MISSION CLEAR/DAILY OPERATIVE commendations wired to their real grant events; the
   mission-complete toast now lists score XP and mission/daily rewards together.

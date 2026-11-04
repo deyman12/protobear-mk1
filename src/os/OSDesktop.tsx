@@ -143,14 +143,16 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
   );
 }
 
-/** Desktop widget — the hero's identity, compacted for OS mode. */
+/** Desktop widget — the hero's identity, compacted for OS mode.
+ *  Desktop-pointers only: on phones the launcher IS the identity, and the
+ *  widget would collide with the centered bear. */
 function HeroWidget() {
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35, duration: 0.6 }}
-      className="pointer-events-none fixed left-1/2 top-[13vh] z-[35] -translate-x-1/2 text-center"
+      className="pointer-events-none fixed left-1/2 top-[13vh] z-[35] hidden -translate-x-1/2 text-center md:block"
     >
       <p className="font-mono text-[10px] tracking-[0.35em] text-cyan/80">[ OPERATIVE // @protobearmk1 ]</p>
       <h1 className="mt-2 font-display text-4xl font-bold leading-none sm:text-5xl">
@@ -198,7 +200,9 @@ export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
   return (
     <div className="fixed inset-0 z-10 overflow-hidden">
       {/* desktop icons */}
-      <div className="absolute left-3 top-3 z-[36] flex flex-col gap-1">
+      {/* desktop icons — below the window layer (windows start at z 11):
+          on phones a maximized app must cover the launcher */}
+      <div className="absolute left-3 top-3 z-[5] flex flex-col gap-1">
         {APPS.map((a, i) => (
           <DesktopIcon key={a.id} appId={a.id} glyph={a.glyph} title={a.title} hint={a.hint} i={i} badge={badges[a.id]} />
         ))}

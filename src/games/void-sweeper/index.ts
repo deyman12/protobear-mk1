@@ -234,6 +234,10 @@ export const createVoidSweeper: GameFactory = (onHud) => {
 
   const applyEffect = (effect: ItemEffect, f: Frame) => {
     const def = ITEM_BY_EFFECT[effect];
+    // pickup feedback: named ring + flash so you know what you grabbed
+    booms.push({ x: player.x, y: player.y, r: 8, vr: 220, life: 0.35, max: 0.35, color: def.color });
+    bannerText = `▲ ${def.name}`;
+    banner = Math.max(banner, 1.1);
     switch (effect) {
       case "heal":
         hull = Math.min(maxHull + 1, hull + 1);
@@ -619,18 +623,27 @@ export const createVoidSweeper: GameFactory = (onHud) => {
         ctx.fillRect(sx, s.y % h, s.z > 0.7 ? 2 : 1, s.z > 0.7 ? 2 : 1);
       }
 
-      // cells (distinct item glyphs)
+      // cells (distinct item glyphs on readable plates)
       for (const c of cells) {
         const def = ITEM_BY_EFFECT[c.effect];
         ctx.save();
         ctx.translate(c.x, c.y + Math.sin(c.ph) * 4);
         ctx.rotate(Math.sin(c.ph * 0.5) * 0.2);
+        const pulse = 1 + Math.sin(c.ph * 1.7) * 0.06;
+        ctx.scale(pulse, pulse);
+        // plate: dark rounded capsule + colored border so the glyph reads at speed
+        ctx.beginPath();
+        ctx.roundRect(-13, -13, 26, 26, 6);
+        ctx.fillStyle = "rgba(8,9,12,0.82)";
+        ctx.fill();
         ctx.shadowColor = def.color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 10;
         ctx.strokeStyle = def.color;
-        ctx.fillStyle = def.color;
-        ctx.lineWidth = 2;
-        def.draw(ctx, 9);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // glyph
+        ctx.lineWidth = 1.8;
+        def.draw(ctx, 7);
         ctx.restore();
       }
 
