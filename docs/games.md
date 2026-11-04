@@ -194,11 +194,58 @@ for last — they solve three-way junctions.
 ## What is planned but not implemented
 
 - Online leaderboards (the project is offline-first; scores are local to your browser).
-- Additional sims and a daily-seeded challenge mode.
 - Gamepad support.
 
 Feature requests are welcome — see [Development](development.md) for how to build a game
 into the existing engine.
+
+---
+
+## Arcade sound & music
+
+Every sim ships its **own procedural music stem** — a 16-step sequencer pattern with a
+distinct key, tempo and feel per game (techno pulse for PACKET STORM, pentatonic sprint
+for GRIDRUNNER, tense minimal for PURGE PROTOCOL, dark ostinato for VOID SWEEPER, calm
+puzzle pad for FIREWALL ROUTING). Music starts with the sim and stops on exit. It can be
+toggled independently of SFX with the **[MUS ON/OFF]** control in the nav (preference
+persists); the master **[SND ON/OFF]** still silences everything. Boss waves announce
+with a dedicated industrial hit; new records and completed missions play a victory
+fanfare.
+
+---
+
+## Missions, XP & clearance
+
+The **MISSION BRIEFING** panel in the arcade connects the world to the sims: an active
+mission names a sim, an objective (a metric threshold, e.g. `PURGED ≥ 60`) and an XP
+reward. Finishing a run evaluates the objective from the sim's structured metrics —
+cleared missions pay XP **once per mission id**.
+
+Score itself earns XP too: each sim's **best run per session** converts at 10 score →
+1 XP (capped at 300 per improvement), so replaying the same score pays nothing.
+
+XP builds **clearance levels** (persisted). The Archive's **SERVICE RECORD** panel shows
+your clearance bar, per-sim medals, commendation roster, and a **SERVICE CARD** button
+that renders your operative card locally (downloadable PNG).
+
+## Daily directive
+
+Every UTC day the arcade posts one deterministic **DAILY DIRECTIVE** — a seeded pick of
+sim + objective tier (RECON / ASSAULT / NIGHTMARE) worth 60/90/130 XP. Every browser
+sees the same directive for the same date (the challenge is a pure function of the UTC
+date; no backend, no rankings — your completion is local). Clearing it pays XP **once
+per UTC day**; the strip shows the time to the 00:00 UTC reset.
+
+## Medals & the hostile index
+
+- **Commendations** — real-action achievements (boot, launch, mission clear, daily
+  clear, 6 bestiary signatures, sentinel inspect, theme change, return visit). Earned
+  and unearned are both inspectable in the SERVICE RECORD roster.
+- **Medals** — each sim awards BRONZE / SILVER / GOLD from your persisted best score;
+  thresholds and next-tier hints are shown in the SERVICE RECORD.
+- **HOSTILE INDEX** — VOID SWEEPER kills feed the bestiary: the first confirmed kill of
+  each of the 12 signatures (10 archetypes + 2 bosses) unlocks its intel card (sprite,
+  pattern, HP/score) in the Archive. Undiscovered entries read SIGNAL LOST.
 
 ---
 
@@ -211,9 +258,11 @@ The Grid keeps score beyond the sims. Completing real actions unlocks
 |--------------|----------------|
 | OPERATIVE ONLINE | Complete a cold boot |
 | SIM OPERATOR | Launch any training sim |
+| MISSION CLEAR | Complete the active mission |
+| DAILY OPERATIVE | Clear the daily directive |
+| XENOLOGIST | Catalog 6 hostile signatures |
 | SENTINEL SCHOLAR | Inspect a guardian variant in the Archive |
 | WORLD WALKER | Change the sector theme |
 | REGULAR | Return to the Grid in a later session |
 
-Earned commendations persist per browser (like high scores). More are planned —
-per-game medals and streaks are natural next steps.
+Earned commendations persist per browser (like high scores).

@@ -33,16 +33,23 @@ Full public documentation lives in [`docs/`](docs/README.md):
 - Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
   hover-reactive equipment inspection, animated counters, live telemetry + threat ticker.
 - **PROTOBEAR OS cold boot** — a session-once opening sequence that brings sound online.
-- **Achievements** — five secure-channel commendations for real actions, with toast
-  announcements and persistent tracking.
+- **Progression** — missions with XP rewards, clearance levels, and a per-sim **daily
+  directive** (deterministic, UTC-seeded, one reward per day).
+- **Achievements** — eight secure-channel commendations for real actions, with toast
+  announcements and persistent tracking; inspectable roster in the Archive.
+- **Service record** — medal tiers per sim from your best scores, plus a locally
+  rendered **operative service card** (downloadable PNG).
+- **Hostile index** — bestiary intel in the Archive that unlocks from confirmed
+  VOID SWEEPER kills (12 signatures).
 - **Custom operative cursor** — reticle ring that expands over interactive elements.
 - **GRID COMMAND right-click menu** — SPAWN ARMY BEAR (a swarm of tinted mini-bears),
   CHANGE VIEW (WARFRONT tanks + jet flyby / CITADEL SKYLINE palace dressing).
 - **Draggable UI sheets** — mission cards and the archive dossier can be picked up and
   spring back; the Archive viewport cracks under repeated clicks (and self-repairs).
 - **Arcade**: five fully offline canvas training sims — PACKET STORM, GRIDRUNNER,
-  PURGE PROTOCOL (selectable threat levels), VOID SWEEPER and FIREWALL ROUTING — with
-  synthesized SFX, high scores persisted per terminal, and mobile support.
+  PURGE PROTOCOL (selectable threat levels), VOID SWEEPER and FIREWALL ROUTING — each
+  with its own procedural **music stem**, synthesized SFX, high scores persisted per
+  terminal, score→XP conversion, and mobile support.
 - **Living mascot**: a pixel-art MK1 that flies around the page, perches (and rides)
   cards, chats, and hunts cards while the visitor is idle (6s+). He stops the moment
   you move and pretends nothing happened.

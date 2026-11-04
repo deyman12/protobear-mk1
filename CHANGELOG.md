@@ -4,6 +4,35 @@ All notable changes to PROTOBEAR MK1 are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Per-sim music stems** — a 16-step lookahead sequencer in `miniAudio` plays a distinct
+  procedural pattern per arcade sim (key, tempo, bass/arp/hat/pad); persisted music
+  preference with a `[MUS ON/OFF]` nav toggle; master mute now restores ambience beds and
+  the music stem on unmute; victory fanfare and boss-intro cues added.
+- **Score → XP** — each sim's best run per session converts at 10 score → 1 XP (capped
+  300 per improvement); closes the gap where the progression store had no score source.
+- **Service record** — the Archive section now carries a SERVICE RECORD panel (clearance
+  bar from real XP, per-sim medal table, commendation roster) and a HOSTILE INDEX panel.
+- **Commendation medals** — BRONZE/SILVER/GOLD per sim computed from persisted high
+  scores, with next-threshold hints.
+- **Hostile index (bestiary discovery)** — confirmed VOID SWEEPER kills unlock signature
+  intel (pixel sprite, pattern, HP/score) in the Archive; XENOLOGIST commendation at 6
+  cataloged signatures.
+- **Daily directive** — deterministic per UTC date (FNV-1a + mulberry32), sim + tier +
+  target + 60/90/130 XP; one grant per UTC day; strip shows the UTC reset countdown;
+  DAILY OPERATIVE commendation.
+- **Operative service card** — locally rendered 1000×620 canvas share card (pixel-bear
+  portrait, clearance, missions, medals, records) with PNG download.
+- **Core-system tests** — vitest 2.x with 29 tests over clearance thresholds, XP
+  anti-farm rules, daily determinism/UTC boundaries, the sweeper spawn pool and medal
+  tiers (`npm test`).
+
+### Changed
+- MISSION CLEAR/DAILY OPERATIVE commendations wired to their real grant events; the
+  mission-complete toast now lists score XP and mission/daily rewards together.
+
 ## [1.1.0] — 2026-11-04
 
 ### Added

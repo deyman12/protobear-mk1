@@ -76,9 +76,23 @@ Deliberately dependency-free:
   theme along. Selections persist to `localStorage` and are validated against the catalogs.
 - **Achievements store** — `state/achievements.ts` persists the unlocked set and
   announces new unlocks; `components/ui/AchievementToasts.tsx` renders the queue.
+- **Progression stores** — `state/progress.ts` (XP, clearance, mission completion,
+  best-run-per-session score XP), `state/daily.ts` (daily directive completion, one
+  grant per UTC date) and `state/bestiary.ts` (signatures cataloged from confirmed
+  sweeper kills). All `useSyncExternalStore` module stores persisting to `localStorage`.
+- **Commendations** — `state/commendations.ts` computes medal tiers from persisted high
+  scores (no extra persistence).
 - **Custom events** — arcade high scores broadcast `pbmk1:hs` (see `games/engine.ts`);
   the arcade cabinets listen and re-read `localStorage`.
 - **Context** — `useMouse` provides a normalized pointer to 3D components.
+
+### Tests
+
+`npm test` runs vitest (node environment) over the pure core systems: clearance
+thresholds and XP anti-farm rules (`state/progress.test.ts`), daily-directive
+determinism and UTC boundaries (`lib/daily.test.ts`), the sweeper spawn pool
+(`games/void-sweeper/bestiary.test.ts`) and medal tiers
+(`state/commendations.test.ts`).
 
 ## 4. Arcade engine
 
@@ -121,9 +135,16 @@ sequenceDiagram
 
 - Lazily creates the `AudioContext` on the first pointer/key gesture (autoplay policy),
   routes through buses into a master gain with a compressor limiter.
-- ~18 cues (UI blips, weapon, impacts, radar, mascot growl…) defined as oscillator/noise
-  recipes in one `play(cue, vol)` switch.
-- Mute state persists to `localStorage` (`pbmk1:muted`); the Nav toggle controls it.
+- ~20 cues (UI blips, weapon, impacts, radar, mascot growl, boss-intro hit, victory
+  fanfare…) defined as oscillator/noise recipes in one `play(cue, vol)` switch.
+- **Environment ambience beds** — layered oscillator/noise voices cross-fading per sector
+  theme (grid hum / frost wind / stealth pulse / forge rumble).
+- **Per-sim music stems** — a 16-step lookahead sequencer schedules a data-defined
+  pattern (bass/arp/hat/pad) per arcade sim; distinct key and tempo per game. Runs
+  gapless in hidden tabs (extended lookahead under `document.hidden`).
+- Mute state persists to `localStorage` (`pbmk1:muted`); music has its own persisted
+  preference (`pbmk1:music`) with a Nav toggle; unmuting restores both the ambience bed
+  and the music stem.
 - All systems call `audio.play(...)`; nothing is sound-only — visual twins exist for cues.
 
 ## 5b. Boot sequence, cursor and command menu

@@ -30,9 +30,16 @@ swaps; no ambience; no mission purpose; scripted terminal; synthetic telemetry.
 ## 8. Progression & missions
 - `state/progress.ts`: XP + clearance levels (persisted, anti-farm: mission rewards
   once per id, score XP capped to best-run per session).
+- **Correction (2026-11-05 loop):** the score-XP half of the anti-farm model was
+  initially *designed but not wired* — `addXP` had zero call sites. Now real:
+  `GameOverlay` reports the run score and `progressStore.scoreXP` pays 1 XP per 10
+  score over the session best, capped 300 per improvement (covered by tests).
 - `content/missions.ts`: 5 missions with objectives, metrics, thresholds, XP.
 - Arcade: MISSION BRIEFING panel; DEPLOY launches the sim; completion evaluated from
   structured HUD metrics on exit; MISSION COMPLETE banner + XP.
+- Follow-up loop additions: daily directive (UTC-seeded, one grant/day), medal tiers
+  per sim, bestiary discovery feeding the Archive, service card share artifact,
+  per-sim music stems, 29-test core suite.
 
 ## 9. Sections
 - Mission Control → Command Deck (real state + GRID VITALS as labeled lore).
@@ -63,6 +70,8 @@ in this environment.
 
 ## 16. Build/type/lint
 All green at HEAD `62445ff`+ (tsc, eslint flat config, vite build, Pages build).
+Follow-up loop: `npm test` added (vitest 2.x, 29 tests — all passing); full
+tsc + lint + build re-run green at `8626e11`.
 
 ## 17. Git commits
 `ff5590d` (command deck/missions/terminal/decode/CTA) · `1b1a2cd`+`3214da0` (theming
@@ -70,6 +79,9 @@ sync + drag) · `22d0a03` (boot backdrop + purge pools) · `754cf3d` (folders) �
 `63eb1d5`+`14258b6` (sweeper expansion) · `620f587` (cursor/menu/views) · `e345386`
 (crack egg) · `942ae50`+`7f6b58a`+`a4ceedd` (context watchdog) · `cb2fc5c` (jet fix) ·
 `d31e063` (boot typewriter) · `8b9edeb`/`62445ff` (docs) — on top of v1.1.0.
+Follow-up loop: `6527953` (music stems + score-XP) · `40f137b` (service record +
+hostile index) · `e3e653d` (daily directive) · `4645efc` (service card) · `8626e11`
+(core tests).
 
 ## 18. Remaining limitations
 - Character geometry: stylized-primitive ceiling (authored pipeline blocked — 02).
@@ -86,6 +98,7 @@ sync + drag) · `22d0a03` (boot backdrop + purge pools) · `754cf3d` (folders) �
 ## 20. Next highest-value opportunities
 1. Source/install a Blender pipeline and author the first GLB sentinel (the single
    biggest quality step; integration slot ready).
-2. Play-balance the sweeper bestiary with real play sessions.
-3. Music stems per arcade sim (the ambience architecture extends directly).
-4. OS desktop prototype (brief §4 — after a paper/prototype usability pass).
+2. Play-balance the sweeper bestiary with real play sessions (requires a real
+   browser session — see the rAF-freeze limitation in 06).
+3. OS desktop prototype (brief §4 — after a paper/prototype usability pass).
+4. Mascot pet loop (feed/level/gifts) — the last §8.9 item still on the list.

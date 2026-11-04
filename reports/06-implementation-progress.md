@@ -26,6 +26,23 @@
 ## Not started (documented direction)
 
 - OS desktop mode (structural evolution — needs a prototype first per brief §4).
-- Operative report card (canvas-rendered share card).
-- Daily seeded challenge.
 - Mascot pet loop (feed/level/gifts).
+
+## Follow-up batch (2026-11-05, continuous loop §12)
+
+| Batch | Contents | Commit |
+|-------|----------|--------|
+| Per-sim music stems | 16-step lookahead sequencer, 5 data-defined stems, music toggle, victory/boss cues | `6527953` |
+| Score→XP wiring | gap found: `addXP` had zero call sites (09 §8 overstated) — best-run-per-session conversion now real | `6527953` |
+| Service record | clearance bar, medal tiers per sim, inspectable commendation roster | `40f137b` |
+| Hostile index | bestiary discovery store; sweeper kills unlock Archive intel cards | `40f137b` |
+| Daily directive | UTC-seeded deterministic challenge, one grant per day, countdown strip | `e3e653d` |
+| Service card | locally rendered 1000×620 share card + PNG download | `4645efc` |
+| Core tests | vitest 2.x, 29 tests over progression/daily/bestiary/medals | `8626e11` |
+
+Browser verification: panels + daily strip + service card inspected live
+(`reports/evidence/service-card-preview.png` extracted from the real canvas).
+Limitation hit: the IAB now freezes rAF between tool calls harder than in the
+previous round — synthetic real-time gameplay could not be driven to a kill,
+so kill→discover and score→XP were verified at unit level (tests) + code path;
+the discovery→UI path was verified with seeded state + reload.
