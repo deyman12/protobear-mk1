@@ -76,9 +76,14 @@ export const BOSSES: BossType[] = [
   },
 ];
 
+/** Enemy types unlocked for a given wave (spawn pool). */
+export function poolFor(wave: number): EnemyType[] {
+  return BESTIARY.filter((t) => t.minWave <= wave);
+}
+
 /** Weighted pick among types unlocked for this wave. */
 export function pickEnemyType(wave: number): EnemyType {
-  const pool = BESTIARY.filter((t) => t.minWave <= wave);
+  const pool = poolFor(wave);
   const total = pool.reduce((s, t) => s + t.weight, 0);
   let roll = Math.random() * total;
   for (const t of pool) {
