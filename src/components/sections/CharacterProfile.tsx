@@ -113,7 +113,7 @@ export function CharacterProfile() {
                   data-bear-card
                   onMouseEnter={() => {
                     setSel(k.id);
-                    audio.play("blip", 0.4);
+                    audio.play("inspect", 0.7); // weapon-handling clack (§7.2)
                   }}
                   onFocus={() => setSel(k.id)}
                   onClick={() => setSel(k.id)}

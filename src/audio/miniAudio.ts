@@ -24,6 +24,8 @@ export type Cue =
   | "growl"       // MK1 leitmotif
   | "bossintro"   // boss signature hit
   | "victory"     // mission complete fanfare
+  | "deploy"      // sentinel activation power-up
+  | "inspect"     // weapon handling click-clack
   | "gameover";   // run ended
 
 const STORE_KEY = "pbmk1:muted";
@@ -496,6 +498,30 @@ class MiniAudio {
     }
   }
 
+  /** Character-specific activation stinger (brief §7.2) — texture per sentinel. */
+  playSentinel(id: string) {
+    this.play("deploy", 0.9);
+    switch (id) {
+      case "warbear":
+        this.play("growl", 0.8); // heavy tactical leitmotif
+        break;
+      case "frost":
+        // crystalline shimmer
+        [1568, 1975.5, 2349.3].forEach((f, i) => this.tone("sine", f, f, 0.3, 0.06, { delay: 0.32 + i * 0.07 }));
+        break;
+      case "shadow":
+        // low stealth whisper sweep
+        this.tone("sine", 300, 90, 0.4, 0.09, { delay: 0.3 });
+        this.burst(0.3, 0.04, { hp: 2400, lp: 6000, delay: 0.34 });
+        break;
+      case "titan":
+        // industrial clank + sub hit
+        this.tone("square", 180, 60, 0.22, 0.12, { delay: 0.32, filter: { type: "lowpass", freq: 700 } });
+        this.tone("sine", 52, 40, 0.5, 0.16, { delay: 0.36 });
+        break;
+    }
+  }
+
   play(cue: Cue, vol = 1) {
     switch (cue) {
       case "blip":
@@ -562,6 +588,19 @@ class MiniAudio {
         this.tone("sawtooth", 92, 88, 0.5, 0.22 * vol, { filter: { type: "lowpass", freq: 500 } });
         this.tone("sawtooth", 123, 116, 0.5, 0.16 * vol, { filter: { type: "lowpass", freq: 500 } });
         this.burst(0.45, 0.12 * vol, { lp: 2600, hp: 300 });
+        break;
+      case "deploy":
+        // sentinel activation: power-up sweep into a confident snap
+        this.tone("sine", 120, 480, 0.28, 0.14 * vol);
+        this.tone("sawtooth", 84, 300, 0.24, 0.07 * vol, { filter: { type: "lowpass", freq: 900 } });
+        this.burst(0.1, 0.09 * vol, { hp: 1200, delay: 0.26 });
+        this.tone("square", 660, 660, 0.08, 0.06 * vol, { delay: 0.3 });
+        break;
+      case "inspect":
+        // weapon handling: two mechanical clicks + slide rack
+        this.tone("square", 2100, 1400, 0.025, 0.06 * vol);
+        this.tone("square", 1500, 1100, 0.03, 0.05 * vol, { delay: 0.07 });
+        this.burst(0.08, 0.05 * vol, { hp: 900, lp: 3200, delay: 0.13 });
         break;
       case "victory":
         // mission-complete fanfare: rising perfect fifth stack

@@ -257,7 +257,7 @@ export function SentinelArchive() {
                     key={c.id}
                     data-bear-card
                     onClick={() => {
-                      audio.play("click");
+                      audio.playSentinel(c.id);
                       achievementStore.unlock("sentinel-scholar");
                       showcaseStore.setCharacter(c.id);
                     }}
