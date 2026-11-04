@@ -117,7 +117,9 @@ export default function App() {
           </CanvasErrorBoundary>
         </div>
 
-        <HudOverlay />
+        {/* the scroll-page HUD chrome belongs to the scroll shell only —
+            the OS taskbar carries status in desktop mode */}
+        {mode === "scroll" && <HudOverlay />}
         {mode === "scroll" && <Nav onEnterOS={() => setMode("os")} />}
         {booted && <PixelBearLayer />}
 

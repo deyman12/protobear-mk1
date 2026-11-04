@@ -1,113 +1,189 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { RadarChart } from "./RadarChart";
 import { STATS } from "@/lib/constants";
-import { formatNumber } from "@/lib/utils";
 import { DecodeText } from "@/components/ui/DecodeText";
+import { audio } from "@/audio/miniAudio";
+import { useProgress, clearanceProgress } from "@/state/progress";
+import { activeMission } from "@/content/missions";
+import { dailyChallenge, utcDateKey } from "@/lib/daily";
+import { dailyStore } from "@/state/daily";
+import { useUnlockedAchievements, ACHIEVEMENTS } from "@/state/achievements";
+import { useDiscovered } from "@/state/bestiary";
+import { medalSummary } from "@/state/commendations";
+import { getHighScore } from "@/games/engine";
+import { GAMES } from "@/content/games";
+import { useShowcaseSelection } from "@/state/showcase";
+import { CHARACTERS } from "@/content/characters";
+import { ENVIRONMENTS } from "@/content/environments";
+import { ServiceCardButton } from "@/components/ui/ServiceCard";
+import { useShell } from "@/os/shell";
 
-/** Count up once on reveal, then hand off to a live drifting value. */
-function Counter({
-  value,
-  live,
-  suffix = "",
-  digits = 0,
-}: {
-  value: number;
-  live?: number;
-  suffix?: string;
-  digits?: number;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const [n, setN] = useState(0);
-  const doneRef = useRef(false);
+/**
+ * // 01 — COMMAND DECK
+ *
+ * Real operative state first (brief §8.3): who you are, your clearance, the
+ * active mission, the daily directive, your records. World statistics appear
+ * only as clearly-labeled lore — never as fake live telemetry.
+ */
 
-  useEffect(() => {
-    if (!inView) return;
-    let raf = 0;
-    const start = performance.now();
-    const dur = 1400;
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / dur, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setN(value * eased);
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else doneRef.current = true;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value]);
-
-  // phase 2: damp toward the live feed value once the intro count-up is done
-  useEffect(() => {
-    if (live === undefined) return;
-    const id = window.setInterval(() => {
-      setN((prev) => (doneRef.current ? prev + (live - prev) * 0.22 : prev));
-    }, 140);
-    return () => window.clearInterval(id);
-  }, [live]);
-
+/** Compact real-state cell. */
+function StatCell({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <span ref={ref}>
-      {formatNumber(n, digits)}
-      {suffix}
-    </span>
+    <div className="rounded border border-white/10 bg-void/40 px-3 py-2.5">
+      <div className="font-mono text-[9px] tracking-[0.25em] text-white/35">{label}</div>
+      <div className={`mt-1 font-display text-xl font-bold ${accent ? "text-amber" : "text-white/90"}`}>{value}</div>
+    </div>
   );
 }
 
-/** Slow drift around a base value — the Grid is never frozen. */
-function useLiveDrift(base: number, spread: number, intervalMs = 2600) {
-  const [v, setV] = useState(base);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setV(base + (Math.random() - 0.5) * 2 * spread);
-    }, intervalMs);
-    return () => window.clearInterval(id);
-  }, [base, spread, intervalMs]);
-  return v;
+function CommandDeckBody() {
+  const progress = useProgress();
+  const clearance = clearanceProgress(progress.xp);
+  const mission = activeMission(progress.missions);
+  const unlocked = useUnlockedAchievements();
+  const discovered = useDiscovered();
+  const { characterId, environmentId } = useShowcaseSelection();
+  const character = CHARACTERS.find((c) => c.id === characterId) ?? CHARACTERS[0];
+  const environment = ENVIRONMENTS.find((e) => e.id === environmentId) ?? ENVIRONMENTS[0];
+  const { embedded } = useShell();
+
+  const ch = dailyChallenge(utcDateKey());
+  const dailyDone = dailyStore.isDone();
+  const medals = medalSummary(Object.fromEntries(GAMES.map((g) => [g.id, getHighScore(g.id)])));
+  const pct = Math.min(100, Math.round(((progress.xp - clearance.floor) / Math.max(1, clearance.ceil - clearance.floor)) * 100));
+
+  const deploy = () => {
+    audio.play("deploy", 0.9);
+    if (embedded) {
+      // OS mode: bring the arcade app up on top
+      void import("@/os/osStore").then(({ osStore }) => osStore.open("arcade"));
+    } else {
+      document.getElementById("arcade")?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* operative line — who you are right now */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-cyan/25 bg-charcoal/70 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <span
+            className="h-3 w-3 rounded-full"
+            style={{ background: character.emissive, boxShadow: `0 0 12px ${character.emissive}` }}
+          />
+          <div>
+            <div className="font-display text-base font-bold text-white/95">{character.name}</div>
+            <div className="font-mono text-[9px] tracking-[0.25em] text-white/40">
+              {character.designation} · SECTOR: {environment.name}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <ServiceCardButton />
+        </div>
+      </div>
+
+      {/* clearance */}
+      <div className="rounded-lg border border-white/10 bg-charcoal/50 px-5 py-4">
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em]">
+          <span className="text-cyan">CLEARANCE LVL {clearance.level}</span>
+          <span className="text-white/35">
+            {progress.xp.toLocaleString("en-US")} XP · NEXT AT {clearance.ceil.toLocaleString("en-US")}
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/5">
+          <div className="h-full rounded-full bg-cyan shadow-[0_0_10px_rgb(var(--pb-cyan))]" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+
+      {/* active mission — the one real next action */}
+      {mission ? (
+        <div className="relative overflow-hidden rounded-lg border border-amber/40 bg-charcoal/70 p-5">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 animate-sweep bg-gradient-to-b from-amber/10 to-transparent" />
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.3em]">
+            <span className="text-amber">ACTIVE MISSION — {mission.code}</span>
+            <span className="text-white/35">THREAT: {mission.threat}</span>
+          </div>
+          <h3 className="mt-2 font-display text-lg font-bold text-white/95">{mission.name}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-white/55">{mission.objective}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[9px] tracking-[0.2em] text-white/40">
+            <span>SIM: <span className="text-cyan">{mission.simName}</span></span>
+            <span>OBJECTIVE: <span className="text-amber">{mission.metricLabel} ≥ {mission.target}</span></span>
+            <span>REWARD: <span className="text-amber">+{mission.xp} XP</span></span>
+          </div>
+          <button
+            onClick={deploy}
+            onMouseEnter={() => audio.play("blip", 0.5)}
+            className="mt-4 rounded-sm border border-amber/50 px-5 py-2 font-mono text-[10px] tracking-[0.3em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_22px_rgb(var(--pb-amber)/0.35)]"
+          >
+            ▸ DEPLOY TO SIM
+          </button>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-cyan/30 bg-charcoal/50 p-5 font-mono text-[11px] tracking-[0.2em] text-cyan/80">
+          ◆ ALL MISSIONS CLEAR — THE GRID IS QUIET. FOR NOW.
+        </div>
+      )}
+
+      {/* daily directive — today's seeded challenge */}
+      <div className={`rounded-lg border p-4 ${dailyDone ? "border-cyan/25 bg-charcoal/40" : "border-cyan/40 bg-charcoal/60"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.3em]">
+          <span className="text-cyan">DAILY DIRECTIVE — {ch.simName}</span>
+          <span className={dailyDone ? "text-cyan" : "text-white/35"}>{dailyDone ? "◆ CLEARED TODAY" : "PENDING"}</span>
+        </div>
+        <div className="mt-1.5 font-mono text-[11px] tracking-[0.15em] text-white/60">
+          {ch.objective} · <span className="text-amber">+{ch.xp} XP</span>
+        </div>
+      </div>
+
+      {/* real records */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatCell label="MISSIONS CLEARED" value={String(progress.missions.length)} />
+        <StatCell label="COMMENDATIONS" value={`${unlocked.length}/${ACHIEVEMENTS.length}`} />
+        <StatCell label="HOSTILES CATALOGED" value={String(discovered.length)} accent />
+        <StatCell label="MEDALS" value={`${medals.gold}◆ ${medals.silver}◈ ${medals.bronze}◇`} />
+      </div>
+
+      {/* world lore — clearly labeled, static, no fake-live pretense */}
+      <div className="rounded-lg border border-white/10 bg-charcoal/40 px-5 py-4">
+        <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.3em] text-white/30">
+          <span>GRID VITALS — RECORDED LORE · CYCLE 7741</span>
+          <span className="text-white/20">NOT TELEMETRY</span>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label}>
+              <div className="font-mono text-[9px] tracking-[0.2em] text-white/35">{s.label.toUpperCase()}</div>
+              <div className="font-display text-base font-bold text-white/60">
+                {s.value.toLocaleString("en-US")}
+                {s.suffix}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ambient radar */}
+      <div className="grid place-items-center pb-2">
+        <RadarChart />
+      </div>
+    </div>
+  );
 }
 
-/** Monotonic counter — threats only go up while you watch. */
-function useLiveCounter(base: number, maxStep: number, intervalMs = 2200) {
-  const [v, setV] = useState(base);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setV((prev) => prev + 1 + Math.floor(Math.random() * maxStep));
-    }, intervalMs);
-    return () => window.clearInterval(id);
-  }, [maxStep, intervalMs]);
-  return v;
-}
-
-const STATUS_ROWS = [
-  { k: "FIREWALL", base: 100, spread: 0, color: "rgb(var(--pb-cyan))" },
-  { k: "ENCRYPTION", base: 98, spread: 1.2, color: "rgb(var(--pb-cyan))" },
-  { k: "HONEYPOTS ACTIVE", base: 74, spread: 4.5, color: "rgb(var(--pb-amber))" },
-  { k: "ANOMALY SCAN", base: 88, spread: 3.5, color: "rgb(var(--pb-cyan))" },
-];
-
+/** Page section (scroll shell) vs app body (OS shell). */
 export function MissionControl() {
-  const threats = useLiveCounter(STATS[0].value, 3);
-  const systems = useLiveDrift(STATS[1].value, 2);
-  const response = useLiveDrift(STATS[2].value, 9);
-  const uptime = useLiveDrift(STATS[3].value, 0.004);
-  const [sysVals, setSysVals] = useState(STATUS_ROWS.map((r) => r.base));
+  const { embedded } = useShell();
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setSysVals((prev) =>
-        prev.map((v, i) => {
-          const { base, spread } = STATUS_ROWS[i];
-          if (spread === 0) return 100;
-          const next = v + (base - v) * 0.3 + (Math.random() - 0.5) * spread;
-          return Math.max(55, Math.min(100, Math.round(next)));
-        }),
-      );
-    }, 2100);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const liveValues = [threats, systems, response, uptime];
+  if (embedded) {
+    return (
+      <section id="mission" className="relative px-5 py-6">
+        <div className="mx-auto max-w-3xl">
+          <CommandDeckBody />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="mission" className="relative px-5 py-28">
@@ -123,68 +199,8 @@ export function MissionControl() {
             <DecodeText text="Threat grid online." delay={0.15} />
           </h2>
         </motion.div>
-
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {STATS.map((s, i) => (
-              <motion.div
-                key={s.label}
-                data-bear-card
-                drag
-                dragSnapToOrigin
-                dragElastic={0.24}
-                whileDrag={{ rotate: i % 2 === 0 ? -2.2 : 2.2, scale: 1.04, zIndex: 30 }}
-                whileHover={{ scale: 1.015 }}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="cursor-grab rounded-lg border border-cyan/15 bg-charcoal/60 p-6 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.8)] backdrop-blur-sm active:cursor-grabbing"
-              >
-                <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/40">
-                  <span>{s.label.toUpperCase()}</span>
-                  <span className="flex items-center gap-1.5 text-cyan/50">
-                    <span className="h-1.5 w-1.5 animate-blink rounded-full bg-cyan" />
-                    LIVE
-                  </span>
-                </div>
-                <div className="mt-3 font-display text-4xl font-bold text-cyan text-glow">
-                  <Counter value={s.value} live={liveValues[i]} suffix={s.suffix} digits={s.value % 1 !== 0 ? 2 : 0} />
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-white/45">{s.detail}</p>
-              </motion.div>
-            ))}
-
-            <div data-bear-card className="rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm sm:col-span-2">
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/40">
-                <span>SYSTEM STATUS</span>
-                <span className="flex items-center gap-1.5 text-cyan/50">
-                  <span className="h-1.5 w-1.5 animate-blink rounded-full bg-cyan" />
-                  LIVE
-                </span>
-              </div>
-              <div className="mt-4 space-y-3">
-                {STATUS_ROWS.map((row, i) => (
-                  <div key={row.k} className="flex items-center gap-4">
-                    <span className="w-40 font-mono text-[11px] text-white/50">{row.k}</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/5">
-                      <div
-                        className="h-full rounded-full transition-[width] duration-1000 ease-out"
-                        style={{
-                          width: `${sysVals[i]}%`,
-                          background: row.color,
-                          boxShadow: `0 0 12px ${row.color}`,
-                        }}
-                      />
-                    </div>
-                    <span className="w-10 text-right font-mono text-[11px] text-white/60">{sysVals[i]}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <RadarChart />
+        <div className="mt-14">
+          <CommandDeckBody />
         </div>
       </div>
     </section>

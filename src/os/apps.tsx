@@ -65,7 +65,7 @@ export const APPS: AppDef[] = [
     glyph: ">_",
     hint: "grid commands",
     render: () => (
-      <div className="p-4">
+      <div className="flex h-full flex-col p-4 [&>div]:flex-1">
         <Terminal />
       </div>
     ),

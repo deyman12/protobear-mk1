@@ -5,6 +5,7 @@ import { achievementStore } from "@/state/achievements";
 import { useOS, osStore, type AppId } from "./osStore";
 import { APPS, appById } from "./apps";
 import { OSWindow, useOSWindowHotkeys } from "./OSWindow";
+import { ShellProvider } from "./shell";
 
 /**
  * PROTOBEAR OS — the desktop shell (brief §4). The scroll page's sections
@@ -173,14 +174,16 @@ export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
         ))}
       </div>
 
-      <HeroWidget />
+      {/* identity widget only on the clean desktop — it must never collide
+          with open windows */}
+      {wins.length === 0 && <HeroWidget />}
 
       {/* windows layer */}
       {wins.map((w) => {
         const app = appById(w.id);
         return (
           <OSWindow key={w.id} win={w} title={app.title} glyph={app.glyph}>
-            {app.render()}
+            <ShellProvider value={{ embedded: true }}>{app.render()}</ShellProvider>
           </OSWindow>
         );
       })}

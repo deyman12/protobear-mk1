@@ -167,3 +167,16 @@ body,
 .os-app > section { padding: 1.75rem 1rem 2.25rem; }
 .os-app > section > div > h2 { font-size: 1.4rem; }
 .os-app section .animate-sweep { display: none; }
+/* OS windows: page-scale headers are redundant (the title bar names the app) */
+.os-app #intel > div > p:first-child,
+.os-app #intel > div > h2,
+.os-app #profile > div > p:first-child,
+.os-app #profile > div > h2,
+.os-app #arcade > div > div:first-child,
+.os-app #archive > div > div:first-child { display: none; }
+.os-app #intel > div > div.mt-14,
+.os-app #profile > div > div.mt-14,
+.os-app #arcade > div > div.mt-10,
+.os-app #archive > div > div.mt-14 { margin-top: 0; }
+/* uplink: the finale is the content, but drop the fullscreen height */
+.os-app #enter { min-height: 0; padding: 2rem 1rem; }
