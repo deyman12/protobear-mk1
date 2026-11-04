@@ -73,6 +73,7 @@ interface Word {
   speed: number; locked: boolean; flash: number;
 }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; ch: string }
+interface Ring { x: number; y: number; r: number; vr: number; life: number; max: number; color: string }
 
 export const createPurgeProtocol: GameFactory = (onHud) => {
   let started = false;
@@ -91,6 +92,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
 
   const words: Word[] = [];
   const parts: Part[] = [];
+  const rings: Ring[] = [];
   const shieldX = () => 90;
 
   let purged = 0;
@@ -101,7 +103,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
     started = false; over = false; record = false;
     score = 0; integrity = 3; combo = 1; spawnT = 1; flash = 0;
     keystrokes = 0; hits = 0;
-    words.length = 0; parts.length = 0;
+    words.length = 0; parts.length = 0; rings.length = 0;
     push();
   };
 
@@ -114,6 +116,11 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
     hits += wd.text.length;
     for (const ch of wd.text) {
       parts.push({ x: wd.x + rnd(-20, 60), y: wd.y, vx: rnd(-60, 160), vy: rnd(-140, -40), life: rnd(0.4, 0.8), ch });
+    }
+    // purge shockwave — the payload detonates off the wire
+    rings.push({ x: wd.x + 10, y: wd.y, r: 4, vr: 240, life: 0.35, max: 0.35, color: CYAN });
+    if (combo >= 4) {
+      rings.push({ x: wd.x + 10, y: wd.y, r: 2, vr: 150, life: 0.5, max: 0.5, color: AMBER });
     }
     f.sfx.play("purge");
   };
@@ -245,6 +252,12 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
         p.vy += 260 * dt;
         if (p.life <= 0) parts.splice(i, 1);
       }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.life -= dt;
+        rg.r += rg.vr * dt;
+        if (rg.life <= 0) rings.splice(i, 1);
+      }
       if (flash > 0) flash -= dt;
 
       // ================= render =================
@@ -309,6 +322,17 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
         ctx.fillStyle = CYAN;
         ctx.font = `600 14px "JetBrains Mono", monospace`;
         ctx.fillText(p.ch, p.x, p.y);
+      }
+      // purge shockwaves
+      ctx.globalCompositeOperation = "lighter";
+      for (const rg of rings) {
+        const a = rg.life / rg.max;
+        ctx.globalAlpha = a * 0.7;
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 2 + a * 2;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.restore();
 

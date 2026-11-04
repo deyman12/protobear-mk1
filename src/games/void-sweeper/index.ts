@@ -46,6 +46,7 @@ interface Bolt { x: number; y: number; vx: number; vy: number; hostile: boolean 
 interface Cell { x: number; y: number; effect: ItemEffect; ph: number }
 interface Part { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string }
 interface Orb { ang: number }
+interface Shock { x: number; y: number; r: number; vr: number; life: number; max: number; color: string }
 
 const ENEMY_SPRITE_PAL: Record<string, SpritePalette> = {};
 const palFor = (color: string): SpritePalette => {
@@ -89,6 +90,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
   const enemies: Enemy[] = [];
   const cells: Cell[] = [];
   const parts: Part[] = [];
+  const booms: Shock[] = [];
   const stars = Array.from({ length: 60 }, (_, i) => ({
     x: (i * 197.3) % 1600, y: (i * 83.7) % 900, z: 0.2 + ((i * 37) % 10) / 10,
   }));
@@ -121,6 +123,8 @@ export const createVoidSweeper: GameFactory = (onHud) => {
       const s = rnd(40, 200);
       parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(0.25, 0.55), max: 0.55, color });
     }
+    // shockwave — big hits announce themselves
+    booms.push({ x, y, r: n > 20 ? 10 : 4, vr: n > 20 ? 300 : 180, life: 0.4, max: 0.4, color });
   };
 
   const hurt = (f: Frame) => {
@@ -570,6 +574,12 @@ export const createVoidSweeper: GameFactory = (onHud) => {
         p.vy *= 0.96;
         if (p.life <= 0) parts.splice(i, 1);
       }
+      for (let i = booms.length - 1; i >= 0; i--) {
+        const b = booms[i];
+        b.life -= dt;
+        b.r += b.vr * dt;
+        if (b.life <= 0) booms.splice(i, 1);
+      }
       if (flash > 0) flash -= dt;
 
       // ---- laser weapon: continuous piercing beam ----
@@ -675,6 +685,16 @@ export const createVoidSweeper: GameFactory = (onHud) => {
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
+        ctx.stroke();
+      }
+      // detonation shockwaves
+      for (const b of booms) {
+        const a = b.life / b.max;
+        ctx.globalAlpha = a * 0.7;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 2 + a * 2.5;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();

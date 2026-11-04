@@ -22,10 +22,13 @@ interface Packet {
   r: number; hp: number; dmg: number; score: number;
   color: string; wob: number; wobAmp: number; speed: number;
   rot: number; rotV: number;
+  kind: "std" | "fast" | "tank";
 }
 interface Beam { x1: number; y1: number; x2: number; y2: number; life: number }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string }
 interface FloatText { x: number; y: number; text: string; life: number; color: string }
+/** Expanding shockwave ring on kills / core hits. */
+interface Ring { x: number; y: number; r: number; vr: number; life: number; max: number; color: string }
 
 export const createPacketStorm: GameFactory = (onHud) => {
   let score = 0;
@@ -47,6 +50,7 @@ export const createPacketStorm: GameFactory = (onHud) => {
   const beams: Beam[] = [];
   const parts: Particle[] = [];
   const floats: FloatText[] = [];
+  const rings: Ring[] = [];
 
   const push = () =>
     onHud({
@@ -87,6 +91,7 @@ export const createPacketStorm: GameFactory = (onHud) => {
       speed: base,
       rot: rnd(0, Math.PI),
       rotV: rnd(-2.4, 2.4),
+      kind: type,
     });
   };
 
@@ -97,6 +102,7 @@ export const createPacketStorm: GameFactory = (onHud) => {
     const gained = p.score * combo;
     score += gained;
     floats.push({ x: p.x, y: p.y, text: `+${gained}${combo > 2 ? ` x${combo}` : ""}`, life: 0.8, color: combo > 4 ? AMBER : CYAN });
+    rings.push({ x: p.x, y: p.y, r: p.r * 0.6, vr: 150, life: 0.32, max: 0.32, color: p.color });
     for (let k = 0; k < 14; k++) {
       const a = rnd(0, Math.PI * 2);
       const s = rnd(40, 190);
@@ -167,6 +173,7 @@ export const createPacketStorm: GameFactory = (onHud) => {
             f.shake(7);
             f.sfx.play("boom", 0.9);
             combo = 1;
+            rings.push({ x: p.x, y: p.y, r: p.r, vr: 260, life: 0.4, max: 0.4, color: "#ff5b5b" });
             for (let k = 0; k < 10; k++) {
               const a = rnd(0, Math.PI * 2);
               parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * rnd(30, 120), vy: Math.sin(a) * rnd(30, 120), life: 0.4, max: 0.4, color: "#ff5b5b" });
@@ -211,12 +218,21 @@ export const createPacketStorm: GameFactory = (onHud) => {
           if (hitI >= 0) {
             const p = packets[hitI];
             p.hp -= 1;
+            // impact sparks at the hit point
+            const hx = cx + Math.cos(ang) * hitD;
+            const hy = turretY + Math.sin(ang) * hitD;
+            for (let k = 0; k < 4; k++) {
+              const sa = ang + Math.PI + rnd(-0.9, 0.9);
+              parts.push({ x: hx, y: hy, vx: Math.cos(sa) * rnd(60, 160), vy: Math.sin(sa) * rnd(60, 160), life: 0.22, max: 0.22, color: CYAN });
+            }
             if (p.hp <= 0) killPacket(p, f, hitI);
             else {
               p.color = "#ffd0d0";
               f.sfx.play("tick");
             }
           }
+          // muzzle flash at the turret tip
+          parts.push({ x: cx + Math.cos(ang) * 18, y: turretY + Math.sin(ang) * 18, vx: 0, vy: 0, life: 0.06, max: 0.06, color: CYAN });
           f.sfx.play("zap", 0.5);
         }
       } else if (f.pointer.pressed) {
@@ -237,6 +253,13 @@ export const createPacketStorm: GameFactory = (onHud) => {
         p.vx *= 0.96;
         p.vy *= 0.96;
         if (p.life <= 0) parts.splice(i, 1);
+      }
+      // ---- shockwave rings ----
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.life -= dt;
+        rg.r += rg.vr * dt;
+        if (rg.life <= 0) rings.splice(i, 1);
       }
       for (let i = floats.length - 1; i >= 0; i--) {
         floats[i].life -= dt;
@@ -327,22 +350,96 @@ export const createPacketStorm: GameFactory = (onHud) => {
       glowRect(ctx, 0, -2.5, 16, 5, CYAN, 10);
       ctx.restore();
 
-      // ---- packets ----
+      // ---- packets: distinct silhouettes per type (no anonymous squares) ----
       for (const p of packets) {
         ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
         const j = Math.random() < 0.08 ? 1.5 : 0; // glitch jitter
+        ctx.translate(p.x + j, p.y);
         ctx.shadowColor = p.color;
         ctx.shadowBlur = 12;
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-p.r + j, -p.r, p.r * 2, p.r * 2);
         ctx.fillStyle = p.color;
-        ctx.globalAlpha = 0.35;
-        ctx.fillRect(-p.r + j, -p.r, p.r * 2, p.r * 2);
+        ctx.lineWidth = 2;
+        if (p.kind === "fast") {
+          // dart — nose pointed along its velocity
+          ctx.rotate(Math.atan2(p.vy, p.vx));
+          const r = p.r + 2;
+          ctx.beginPath();
+          ctx.moveTo(r * 1.5, 0);
+          ctx.lineTo(-r, -r * 0.85);
+          ctx.lineTo(-r * 0.45, 0);
+          ctx.lineTo(-r, r * 0.85);
+          ctx.closePath();
+          ctx.globalAlpha = 0.3;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          // thruster flicker
+          ctx.globalAlpha = 0.55 + Math.sin(f.t * 30 + p.wob) * 0.3;
+          glowRect(ctx, -r * 1.35, -1.2, 5, 2.4, p.color, 6);
+          ctx.globalAlpha = 1;
+        } else if (p.kind === "tank") {
+          // armored hexagon with plating ring + hp pips
+          ctx.rotate(p.rot * 0.4);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i;
+            const px = Math.cos(a) * p.r;
+            const py = Math.sin(a) * p.r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.globalAlpha = 0.3;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          // inner plating
+          ctx.globalAlpha = 0.7;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-p.r * 0.45, -p.r * 0.45, p.r * 0.9, p.r * 0.9);
+          ctx.globalAlpha = 1;
+          // hp pips
+          for (let k = 0; k < p.hp; k++) {
+            ctx.fillRect(-3 + k * 7, -p.r - 6, 5, 2.5);
+          }
+        } else {
+          // standard: glitch rhombus with a data core
+          ctx.rotate(p.rot);
+          const r = p.r + 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r, 0);
+          ctx.closePath();
+          ctx.globalAlpha = 0.32;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.stroke();
+          // scanning core dot
+          ctx.globalAlpha = 0.55 + Math.sin(f.t * 9 + p.wob) * 0.35;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
         ctx.restore();
       }
+
+      // ---- shockwave rings (additive) ----
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const rg of rings) {
+        const a = rg.life / rg.max;
+        ctx.strokeStyle = rg.color;
+        ctx.globalAlpha = a * 0.7;
+        ctx.lineWidth = 2 + a * 2;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       // ---- beams (additive) ----
       ctx.save();

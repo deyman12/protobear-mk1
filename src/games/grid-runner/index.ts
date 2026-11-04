@@ -55,6 +55,7 @@ interface Gate { x: number; gapY: number; gapH: number; passed: boolean }
 interface Shard { x: number; y: number; taken: boolean; ph: number }
 interface Mine { x: number; y: number; ph: number }
 interface Ghost { x: number; y: number; life: number }
+interface Ring { x: number; y: number; r: number; vr: number; life: number; max: number; color: string }
 
 export const createGridRunner: GameFactory = (onHud) => {
   let started = false; // waits for first press
@@ -71,6 +72,9 @@ export const createGridRunner: GameFactory = (onHud) => {
   const gates: Gate[] = [];
   const shardList: Shard[] = [];
   const mines: Mine[] = [];
+  const debris: { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; s: number }[] = [];
+  const rings: Ring[] = [];
+  let jetX = 0; // drawn jet x — captured each frame for the death burst
   let nextGateX = 320;
   let jet: HTMLCanvasElement | null = null;
   let holdBoost = 0;
@@ -83,6 +87,7 @@ export const createGridRunner: GameFactory = (onHud) => {
     score = 0; dist = 0; shards = 0; speed = 195;
     player.y = 0; player.vy = 0; player.tilt = 0;
     ghosts.length = 0; gates.length = 0; shardList.length = 0; mines.length = 0;
+    debris.length = 0; rings.length = 0;
     nextGateX = 320;
     push();
   };
@@ -94,6 +99,23 @@ export const createGridRunner: GameFactory = (onHud) => {
     f.sfx.play("boom");
     f.sfx.play("gameover");
     if (record) f.sfx.play("chime");
+    // the jet comes apart — debris burst + shockwave rings at the impact point
+    const ix = jetX || 300;
+    const iy = player.y;
+    for (let k = 0; k < 26; k++) {
+      const a = rnd(0, Math.PI * 2);
+      const s = rnd(50, 260);
+      debris.push({
+        x: ix, y: iy,
+        vx: Math.cos(a) * s - 60, // blasts backwards with the scroll
+        vy: Math.sin(a) * s,
+        life: rnd(0.4, 0.9), max: 0.9,
+        color: k % 3 === 0 ? AMBER : k % 3 === 1 ? CYAN : "#ffffff",
+        s: rnd(2, 5),
+      });
+    }
+    rings.push({ x: ix, y: iy, r: 6, vr: 320, life: 0.45, max: 0.45, color: CYAN });
+    rings.push({ x: ix, y: iy, r: 2, vr: 190, life: 0.6, max: 0.6, color: "#ff5b5b" });
   };
 
   const hitRect = (x: number, y: number, w: number, h: number, px: number, py: number, r: number) =>
@@ -204,6 +226,25 @@ export const createGridRunner: GameFactory = (onHud) => {
         reset();
       }
 
+      // death debris + shockwaves keep flying while the run is over
+      if (started) {
+        for (let i = debris.length - 1; i >= 0; i--) {
+          const d = debris[i];
+          d.life -= dt;
+          d.x += (d.vx - speed * 0.6) * dt;
+          d.y += d.vy * dt;
+          d.vy += 260 * dt; // gravity — pieces tumble off the lane
+          if (d.life <= 0) debris.splice(i, 1);
+        }
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.life -= dt;
+          rg.r += rg.vr * dt;
+          rg.x -= speed * dt * 0.6;
+          if (rg.life <= 0) rings.splice(i, 1);
+        }
+      }
+
       // ================= render =================
       ctx.fillStyle = "#08090c";
       ctx.fillRect(0, 0, w, h);
@@ -253,6 +294,23 @@ export const createGridRunner: GameFactory = (onHud) => {
         ctx.lineWidth = 2;
         ctx.strokeRect(gt.x, -4, 22, topH + 4);
         ctx.strokeRect(gt.x, botY, 22, h - botY + 4);
+        ctx.restore();
+        // hazard chevrons on the wall faces — reads as "wall", not "bar"
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,179,71,0.5)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let cy2 = 14; cy2 < topH - 8; cy2 += 22) {
+          ctx.moveTo(gt.x + 4, cy2 + 8);
+          ctx.lineTo(gt.x + 11, cy2);
+          ctx.lineTo(gt.x + 18, cy2 + 8);
+        }
+        for (let cy2 = botY + 14; cy2 < h - 8; cy2 += 22) {
+          ctx.moveTo(gt.x + 4, cy2 + 8);
+          ctx.lineTo(gt.x + 11, cy2);
+          ctx.lineTo(gt.x + 18, cy2 + 8);
+        }
+        ctx.stroke();
         ctx.restore();
         ctx.save();
         ctx.strokeStyle = "rgba(62,240,255,0.5)";
@@ -315,10 +373,31 @@ export const createGridRunner: GameFactory = (onHud) => {
         ctx.arc(gho.x, gho.y, 6, 0, Math.PI * 2);
         ctx.fill();
       }
+      // death shockwave rings
+      for (const rg of rings) {
+        const a = rg.life / rg.max;
+        ctx.globalAlpha = a * 0.7;
+        ctx.strokeStyle = rg.color;
+        ctx.lineWidth = 2 + a * 2.5;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // debris shards — spinning fragments, additive glow
+      for (const d of debris) {
+        ctx.globalAlpha = Math.min(1, d.life / 0.3);
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.life * 9 * (d.s > 3 ? 1 : -1));
+        ctx.fillStyle = d.color;
+        ctx.fillRect(-d.s / 2, -d.s / 2, d.s, d.s);
+        ctx.restore();
+      }
       ctx.restore();
 
-      // jet
-      if ((started || over) && jet) {
+      // jet — hidden once destroyed; the debris cloud replaces it
+      if (!over && jet) {
+        jetX = px;
         ctx.save();
         ctx.translate(px - jet.width / 2 + 6, player.y);
         ctx.rotate(Math.max(-0.5, Math.min(0.5, player.tilt * 0.7)));
