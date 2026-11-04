@@ -11,7 +11,7 @@ const LINKS = [
   { href: "#archive", label: "ARCHIVE" },
 ];
 
-export function Nav() {
+export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [muted, setMuted] = useState(audio.muted);
@@ -82,6 +82,19 @@ export function Nav() {
           >
             {music ? "[MUS ON]" : "[MUS OFF]"}
           </button>
+          {onEnterOS && (
+            <button
+              onClick={() => {
+                audio.play("deploy", 0.8);
+                onEnterOS();
+              }}
+              onMouseEnter={() => audio.play("blip", 0.5)}
+              className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+              title="PROTOBEAR OS desktop"
+            >
+              [ OS ]
+            </button>
+          )}
           <a
             href="#enter"
             className="rounded-sm border border-amber/50 px-4 py-2 font-mono text-xs tracking-[0.2em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_20px_rgb(var(--pb-amber) /0.35)]"
@@ -115,6 +128,17 @@ export function Nav() {
               {l.label}
             </a>
           ))}
+          {onEnterOS && (
+            <button
+              onClick={() => {
+                audio.play("deploy", 0.8);
+                onEnterOS();
+              }}
+              className="block py-3 font-mono text-sm tracking-[0.2em] text-cyan"
+            >
+              ▸ ENTER PROTOBEAR OS
+            </button>
+          )}
           <a href="#enter" onClick={() => setOpen(false)} className="block py-3 font-mono text-sm tracking-[0.2em] text-amber">
             DEPLOY
           </a>

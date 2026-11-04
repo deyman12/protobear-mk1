@@ -20,11 +20,24 @@ import { Arcade } from "@/components/arcade/Arcade";
 import { SentinelArchive } from "@/components/sections/SentinelArchive";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
+import { OSDesktop } from "@/os/OSDesktop";
+
+type ShellMode = "os" | "scroll";
+
+function initialMode(): ShellMode {
+  try {
+    return localStorage.getItem("pbmk1:mode") === "scroll" ? "scroll" : "os";
+  } catch {
+    return "os";
+  }
+}
 
 export default function App() {
   const [ready, setReady] = useState(false);
   // first visit of the session gets the cold boot; afterwards straight in
   const [canvasKey, setCanvasKey] = useState(0);
+  // PROTOBEAR OS desktop is the primary shell; the scroll page is the escape hatch
+  const [mode, setMode] = useState<ShellMode>(initialMode);
   const [booted, setBooted] = useState(() => {
     try {
       return sessionStorage.getItem("pbmk1:booted") === "1";
@@ -38,6 +51,23 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = environment.id;
   }, [environment.id]);
+
+  // OS mode owns the viewport (windows scroll internally); scroll mode restores the page flow
+  useEffect(() => {
+    try {
+      localStorage.setItem("pbmk1:mode", mode);
+    } catch {
+      /* private mode */
+    }
+    const root = document.getElementById("root");
+    if (root) root.style.overflowY = mode === "os" ? "hidden" : "";
+    document.body.style.overflow = mode === "os" ? "hidden" : "";
+    if (mode === "os") window.scrollTo(0, 0);
+    return () => {
+      if (root) root.style.overflowY = "";
+      document.body.style.overflow = "";
+    };
+  }, [mode]);
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
@@ -88,7 +118,7 @@ export default function App() {
         </div>
 
         <HudOverlay />
-        <Nav />
+        {mode === "scroll" && <Nav onEnterOS={() => setMode("os")} />}
         {booted && <PixelBearLayer />}
 
         {/* first impression: PROTOBEAR OS cold boot (session-once, audio gate) */}
@@ -97,17 +127,24 @@ export default function App() {
         <CustomCursor />
         {menu}
 
-        {/* Foreground scrollable content */}
-        <main className="relative z-10">
-          <Hero />
-          <MissionControl />
-          <ThreatIntelligence />
-          <CharacterProfile />
-          <Arcade />
-          <SentinelArchive />
-          <FinalSection />
-          <Footer />
-        </main>
+        {booted && mode === "os" ? (
+          // PROTOBEAR OS: sections become draggable apps over the same world
+          // (mounted only after boot so the boot-skip Escape can't hit the
+          // desktop's close-focused-window hotkey)
+          <OSDesktop onScrollMode={() => setMode("scroll")} />
+        ) : booted ? (
+          /* Foreground scrollable content — the classic page */
+          <main className="relative z-10">
+            <Hero />
+            <MissionControl />
+            <ThreatIntelligence />
+            <CharacterProfile />
+            <Arcade />
+            <SentinelArchive />
+            <FinalSection />
+            <Footer />
+          </main>
+        ) : null}
       </div>
     </MouseProvider>
   );

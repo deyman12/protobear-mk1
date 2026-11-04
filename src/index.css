@@ -160,3 +160,10 @@ body,
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- PROTOBEAR OS desktop ---------- */
+/* sections embedded as app windows: trade the page-scale padding for
+   window-scale padding, and let section headers sit tighter */
+.os-app > section { padding: 1.75rem 1rem 2.25rem; }
+.os-app > section > div > h2 { font-size: 1.4rem; }
+.os-app section .animate-sweep { display: none; }
