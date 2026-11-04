@@ -9,8 +9,10 @@ dist-ssr
 # local-only planning docs
 planning/
 
-# local-only completion/work reports
-reports/
+# development reports: markdown is tracked (owner-requested workflow),
+# evidence artifacts and subdirectories stay local
+reports/*
+!reports/*.md
 task.md
 # internal audit artifacts
 audits/
