@@ -6,6 +6,8 @@ import { GAMES, type GameId } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
 import { activeMission, MISSIONS } from "@/content/missions";
 import { progressStore, useProgress } from "@/state/progress";
+import { dailyChallenge, msUntilRollover, utcDateKey } from "@/lib/daily";
+import { dailyStore, useDaily } from "@/state/daily";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { GameOverlay } from "./GameOverlay";
 
@@ -55,6 +57,56 @@ function Emblem({ id }: { id: GameId }) {
   );
 }
 
+/** DAILY DIRECTIVE strip — deterministic per UTC date, one reward per day. */
+function DailyDirective() {
+  useDaily(); // re-render when the directive clears
+  const dateKey = utcDateKey();
+  const ch = dailyChallenge(dateKey);
+  const [, forceTick] = useState(0);
+
+  // rollover countdown — refresh every 30s
+  useEffect(() => {
+    const iv = window.setInterval(() => forceTick((v) => v + 1), 30_000);
+    return () => window.clearInterval(iv);
+  }, []);
+
+  const h = Math.floor(msUntilRollover() / 3_600_000);
+  const m = Math.floor((msUntilRollover() % 3_600_000) / 60_000);
+  const done = dailyStore.isDone(dateKey);
+
+  return (
+    <motion.div
+      data-bear-card
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5 }}
+      className={`relative mt-10 overflow-hidden rounded-lg border p-6 ${
+        done ? "border-cyan/25 bg-charcoal/40" : "border-cyan/40 bg-charcoal/70"
+      }`}
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 animate-sweep bg-gradient-to-b from-cyan/10 to-transparent" />
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
+        <span className="text-cyan">DAILY DIRECTIVE — {dateKey} (UTC)</span>
+        <span className="text-white/35">RESETS IN {String(h).padStart(2, "0")}H {String(m).padStart(2, "0")}M</span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-display text-xl font-bold text-white/95">{ch.simName}</h3>
+          <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-white/50">
+            OBJECTIVE: <span className="text-amber">{ch.objective}</span>
+          </p>
+        </div>
+        <div className={`rounded-sm border px-4 py-2 font-mono text-[10px] tracking-[0.25em] ${
+          done ? "border-cyan/40 bg-cyan/10 text-cyan" : "border-white/15 text-white/40"
+        }`}>
+          {done ? `◆ CLEARED — +${ch.xp} XP` : `REWARD +${ch.xp} XP`}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 export function Arcade() {
   const [active, setActive] = useState<GameId | null>(null);
   const [hsTick, setHsTick] = useState(0);
@@ -86,6 +138,8 @@ export function Arcade() {
             the simulator runs on your machine, not ours. High scores persist on this terminal.
           </p>
         </motion.div>
+
+        <DailyDirective />
 
         {mission && (
           <motion.div
@@ -181,6 +235,19 @@ export function Arcade() {
                   if (granted) {
                     notes.push(`${def.code} COMPLETE — +${def.xp} XP`);
                     achievementStore.unlock("mission-clear");
+                    audio.play("victory");
+                  }
+                }
+              }
+              // daily directive — deterministic per UTC date, one grant per day
+              const dateKey = utcDateKey();
+              const ch = dailyChallenge(dateKey);
+              if (ch.sim === active && !dailyStore.isDone(dateKey)) {
+                if ((result.metrics[ch.metric] ?? 0) >= ch.target) {
+                  if (dailyStore.complete(dateKey)) {
+                    progressStore.addXP(ch.xp);
+                    notes.push(`DAILY DIRECTIVE CLEARED — +${ch.xp} XP`);
+                    achievementStore.unlock("daily-op");
                     audio.play("victory");
                   }
                 }
