@@ -38,6 +38,12 @@ versioning follows [SemVer](https://semver.org/).
 ### Changed
 - MISSION CLEAR/DAILY OPERATIVE commendations wired to their real grant events; the
   mission-complete toast now lists score XP and mission/daily rewards together.
+- **Command Deck rebuilt for real** — the OS windows exposed that synthetic "LIVE"
+  counters had survived the earlier rewrite; the deck now leads with genuine state
+  (sentinel, clearance/XP, active mission with DEPLOY into the arcade app, daily
+  directive, real records) and demotes world stats to a labeled lore strip.
+- OS windows no longer carry scroll-page furniture (page headers, decode headlines);
+  the HUD ticker/counter layer is scroll-shell only; the hero widget yields to windows.
 
 ## [1.1.0] — 2026-11-04
 

@@ -57,7 +57,7 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 |------|---------|----------|
 | 8.1 Boot with skip/a11y | ✅ | ESC/Enter skip, aria-modal, reduced-motion variant |
 | 8.2 Hero CTA | ✅ | CTA targets #arcade `ff5590d` |
-| 8.3 Mission Control real state | ✅ | Command Deck |
+| 8.3 Mission Control real state | ✅ | **corrected 2026-11-05:** the earlier claim was overstated — the synthetic live counters survived the first rewrite. The Command Deck now genuinely leads with real state (sentinel, clearance/XP, active mission + DEPLOY, daily, records); world stats are a static, labeled "NOT TELEMETRY" lore strip (`cd72daf`) |
 | 8.4 Threat intel → missions | 🟡 | threats connect to missions via mission defs; the INTEL cards themselves remain a grid |
 | 8.5 Profile equipment inspection | 🟡 | inspect audio + schematic hover; per-piece 3D feedback absent |
 | 8.6 Arcade discovery | ✅ | live cabinet previews from real game assets (`1e48011`), controls/objective/records on each card |
