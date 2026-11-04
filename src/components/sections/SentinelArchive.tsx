@@ -17,6 +17,7 @@ import { useDiscovered } from "@/state/bestiary";
 import { BESTIARY, BOSSES } from "@/games/void-sweeper/bestiary";
 import { ENEMY_SPRITES, BOSS_SPRITES } from "@/games/void-sweeper/sprites";
 import { PixelSprite } from "@/components/ui/PixelSprite";
+import { ServiceCardButton } from "@/components/ui/ServiceCard";
 
 /**
  * // 05 — SENTINEL ARCHIVE
@@ -54,9 +55,12 @@ function ServiceRecord() {
     <div className="mt-12 rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm" data-hs-tick={hsTick}>
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
         <span className="text-amber">SERVICE RECORD — THIS TERMINAL</span>
-        <span className="text-white/35">
-          CLEARANCE {clearance.level} · {progress.xp.toLocaleString("en-US")} XP · {unlocked.length}/{ACHIEVEMENTS.length} COMMENDATIONS
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="text-white/35">
+            CLEARANCE {clearance.level} · {progress.xp.toLocaleString("en-US")} XP · {unlocked.length}/{ACHIEVEMENTS.length} COMMENDATIONS
+          </span>
+          <ServiceCardButton />
+        </div>
       </div>
 
       {/* clearance bar — real persisted state */}
