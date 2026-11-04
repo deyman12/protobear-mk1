@@ -2,6 +2,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { getCharacter } from "@/content/characters";
+import { audio } from "@/audio/miniAudio";
+import { useEnvironmentSelection } from "@/state/showcase";
 import { useAdaptiveQuality } from "@/hooks/useAdaptiveQuality";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
@@ -28,6 +30,24 @@ export function Experience() {
   // fullscreen arcade games set body[data-arcade-open] — freeze the backdrop
   // while one is open (audit 06: wasted GPU behind an opaque overlay)
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  // environment ambience — starts once audio is unlocked, cross-fades per theme
+  const environment = useEnvironmentSelection();
+  useEffect(() => {
+    const mode = environment.id === "frost-zone"
+      ? "frost"
+      : environment.id === "shadow-domain"
+        ? "shadow"
+        : environment.id === "titan-forge"
+          ? "forge"
+          : "grid";
+    if (audio.muted) {
+      audio.stopAmbience();
+      return;
+    }
+    audio.startAmbience(mode);
+    return () => audio.stopAmbience();
+  }, [environment.id]);
+
   // WebGL context-loss watchdog state (see effect below)
   const [glLost, setGlLost] = useState(false);
   const [canvasKey, setCanvasKey] = useState(0);

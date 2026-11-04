@@ -73,6 +73,7 @@ class MiniAudio {
 
   setMuted(m: boolean) {
     this.muted = m;
+    if (m) this.stopAmbience();
     try {
       localStorage.setItem(STORE_KEY, m ? "1" : "0");
     } catch {
@@ -161,6 +162,108 @@ class MiniAudio {
     g.connect(out);
     src.start(t0);
     src.stop(t0 + dur + 0.05);
+  }
+
+  // ---- environment ambience: layered synth beds per sector theme ----
+  private ambienceNodes: { stop: () => void } | null = null;
+  private ambienceMode = "";
+
+  /** Cross-fades to the ambience bed for the given theme. No-op when muted
+   *  or before unlock. Nodes stop cleanly on theme switch/unlock loss. */
+  startAmbience(mode: "grid" | "frost" | "shadow" | "forge") {
+    if (this.ambienceMode === mode) return;
+    this.stopAmbience();
+    this.ambienceMode = mode;
+    const r = this.ready();
+    if (!r || !this.noiseBuf) return;
+    const { ctx, out } = r;
+    const stoppables: { stop: (t: number) => void }[] = [];
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 2.4); // slow fade-in
+    gain.connect(out);
+
+    const osc = (type: OscillatorType, freq: number, vol: number) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g);
+      g.connect(gain);
+      o.start();
+      stoppables.push(o);
+      return o;
+    };
+    const noise = (lp: number, vol: number, lfoRate?: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf!;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = lp;
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      src.connect(f);
+      f.connect(g);
+      g.connect(gain);
+      src.start();
+      stoppables.push(src);
+      if (lfoRate) {
+        const lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        lfo.frequency.value = lfoRate;
+        lg.gain.value = lp * 0.4;
+        lfo.connect(lg);
+        lg.connect(f.frequency);
+        lfo.start();
+        stoppables.push(lfo);
+      }
+    };
+
+    if (mode === "grid") {
+      osc("sine", 55, 0.06); // electrical hum
+      osc("sine", 110.3, 0.025);
+      noise(900, 0.012); // server air
+    } else if (mode === "frost") {
+      noise(520, 0.05, 0.11); // cold wind (LFO on the filter)
+      osc("sine", 220.5, 0.012);
+    } else if (mode === "shadow") {
+      osc("sine", 41, 0.09); // low stealth pulse
+      osc("triangle", 82.4, 0.018);
+    } else {
+      // forge: machinery rumble + periodic knock
+      noise(240, 0.075);
+      osc("sawtooth", 36, 0.03);
+      const knock = ctx.createOscillator();
+      const kg = ctx.createGain();
+      knock.type = "square";
+      knock.frequency.value = 0.45;
+      const kg2 = ctx.createGain();
+      kg2.gain.value = 0.012;
+      knock.connect(kg);
+      kg.connect(kg2.gain);
+      kg2.connect(gain);
+      knock.start();
+      stoppables.push(knock);
+    }
+
+    this.ambienceNodes = {
+      stop: () => {
+        try {
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+          stoppables.forEach((n) => n.stop(ctx.currentTime + 1.3));
+        } catch {
+          /* already stopped */
+        }
+      },
+    };
+  }
+
+  stopAmbience() {
+    this.ambienceNodes?.stop();
+    this.ambienceNodes = null;
+    this.ambienceMode = "";
   }
 
   play(cue: Cue, vol = 1) {
