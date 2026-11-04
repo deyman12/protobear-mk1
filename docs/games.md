@@ -18,6 +18,12 @@ All games share conventions:
 - **Genre:** arcade defense / target interception
 - **Premise:** hostile packets converge on your datacore. You are the perimeter.
 
+**Know your target** — three silhouettes, readable at a glance: **standard** packets are
+glitchy rhombuses with a pulsing data core, **fast** packets are darts that fly nose-first
+with a flickering thruster, and **tanks** are armored hexagons with plating and HP pips.
+Kills detonate with a shockwave ring; the turret flashes on every shot and sparks where
+the beam connects.
+
 **Objective** — destroy packets before they touch the core. The core has 100 HP; the run
 ends when it reaches zero.
 
@@ -50,6 +56,9 @@ tag them early.
 - **Premise:** pilot the MK1 recon jet down the neon grid at full burn.
 
 **Objective** — survive as long as possible. Distance is the score.
+
+**Know your target** — firewall gates carry hazard chevrons on both faces; when the jet
+goes down it breaks into a glowing debris burst with shockwaves before the re-run prompt.
 
 **Controls** — **tap / click / Space / ↑ / W** to bank upward (each press is a thrust
 impulse). **Holding** input re-fires the impulse for sustained thrust, so both tap-rhythm

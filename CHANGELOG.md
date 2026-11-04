@@ -6,7 +6,13 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
+- **Game asset & attack-effect pass** — PACKET STORM's packets are no longer anonymous
+  squares: standard = glitch rhombus with a data core, fast = velocity-oriented dart with
+  a thruster, tank = armored hexagon with HP pips; kills/core hits detonate with additive
+  shockwave rings, the turret flashes per shot and sparks at the beam impact. GRIDRUNNER
+  deaths burst into glowing debris + shockwaves and gates carry hazard chevrons. PURGE
+  PROTOCOL purges detonate (bonus amber ring on combo x4+). VOID SWEEPER explosions emit
+  shockwaves, bigger for bosses.
 - **Companion bond system** — the pixel mascot is now a companion: click to greet
   (bond, capped 3/day), feed treats earned from gameplay (sims, missions, bosses,
   medals — never time-gated, nothing decays), and watch the bond level unlock real
