@@ -9,6 +9,7 @@ import { progressStore, useProgress } from "@/state/progress";
 import { dailyChallenge, msUntilRollover, utcDateKey } from "@/lib/daily";
 import { dailyStore, useDaily } from "@/state/daily";
 import { DecodeText } from "@/components/ui/DecodeText";
+import { CabinetArt } from "./CabinetArt";
 import { GameOverlay } from "./GameOverlay";
 
 /** Little inline SVG emblems per cabinet. */
@@ -189,7 +190,12 @@ export function Arcade() {
                 </span>
               </div>
 
-              <h3 className="mt-5 font-display text-lg font-bold tracking-wide text-white/90">{g.title}</h3>
+              {/* live preview built from the sim's own assets (§8.6) */}
+              <div className="mt-4">
+                <CabinetArt id={g.id} />
+              </div>
+
+              <h3 className="mt-4 font-display text-lg font-bold tracking-wide text-white/90">{g.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>
 
               <div className="mt-5 flex-1 space-y-1.5 font-mono text-[11px]">
