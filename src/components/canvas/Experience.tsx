@@ -14,6 +14,7 @@ import { ViewDecor } from "./ViewDecor";
 import { useViewMode } from "@/state/showcase";
 import { Lights } from "./Lights";
 import { Protobear } from "./Protobear";
+import { ProtobearGLB } from "./ProtobearGLB";
 import { ParticleField } from "./ParticleField";
 import { DebrisField } from "./DebrisField";
 import { Atmosphere } from "./Atmosphere";
@@ -139,8 +140,11 @@ export function Experience() {
         {/* grounding blob — soft contact shadow under the operative */}
         <ContactShadow />
         {/* the backdrop always shows the operative, WARBEAR MK1 — variants live
-            in the Sentinel Archive */}
-        <Protobear character={getCharacter("warbear")} reduced={reduced} />
+            in the Sentinel Archive. The authored GLB (Blender pipeline) renders
+            once streamed; the procedural build covers the load window */}
+        <Suspense fallback={<Protobear character={getCharacter("warbear")} reduced={reduced} />}>
+          <ProtobearGLB character={getCharacter("warbear")} reduced={reduced} />
+        </Suspense>
         <HoloPanels quality={quality} />
         <CyberSymbols />
         <ParticleField quality={quality} reduced={reduced} />

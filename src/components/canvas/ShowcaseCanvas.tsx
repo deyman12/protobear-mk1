@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { useCharacterSelection, useEnvironmentSelection } from "@/state/showcase";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Protobear } from "./Protobear";
+import { ProtobearGLB } from "./ProtobearGLB";
 
 /**
  * Sentinel Archive viewport — a second, small renderer dedicated to character
@@ -96,7 +97,9 @@ function CharacterRig({ reduced }: { reduced: boolean }) {
 
   return (
     <group ref={group}>
-      <Protobear character={character} reduced={reduced} />
+      <Suspense fallback={<Protobear character={character} reduced={reduced} />}>
+        <ProtobearGLB character={character} reduced={reduced} />
+      </Suspense>
     </group>
   );
 }

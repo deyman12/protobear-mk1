@@ -8,6 +8,8 @@ const base = process.env.GITHUB_PAGES ? "/protobearmk1/" : "/";
 export default defineConfig({
   base,
   plugins: [react()],
+  // authored character models are binary assets — Vite must not parse them
+  assetsInclude: ["**/*.glb"],
   resolve: {
     // mirrors tsconfig.json paths; no node:url needed, so vite.config.ts typechecks
     alias: { "@": "/src" },
