@@ -1,0 +1,106 @@
+# 10 — task.md Coverage Matrix (evidence-based)
+
+**Date:** 2026-11-05 · purpose: answer "is everything in the brief actually done?"
+with a per-section verdict, not a claim. Evidence = committed code, live browser
+verification, or an explicit honest gap.
+
+Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not done (why).
+
+## §2 Baseline & §3 Reports
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| Full baseline audit before changes | ✅ | reports/00, 01 |
+| reports/ 00–09 committed | ✅ | git: `92b0d24`, gitignore reconciled |
+| Reports kept synchronized | ✅ | 06/09 updated every batch since |
+
+## §4 Product experience
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| Flow: boot → meet sentinel → mission → deploy → play → rewards → next | ✅ | boot (`0b75bd6`), missions (`ff5590d`), daily/XP (`e3e653d`) |
+| Remove corporate-dashboard feel (real state, lore labeled as lore) | ✅ | Command Deck `ff5590d`; GRID VITALS relabeled |
+| Distinct display typography | 🟡 | Space Grotesk display + JetBrains Mono technical; no third "designation" face |
+| Color/material hierarchy | 🟡 | theme-sync palette + per-mesh material discipline done; fur-vs-armor separation limited by primitive geometry |
+| OS-desktop mode | ❌ | brief §4 itself requires a working prototype first; scroll structure retained and upgraded instead — documented decision in 05 |
+
+## §5 Character system
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| Four distinct identities (silhouette + weapon + theme) | 🟡 | variants have distinct weapons/armor kits/idle profiles/stingers; **anatomy is still stylized primitives** — the brief's "not a collection of primitive shapes" is NOT fully met |
+| Authored pipeline (Blender/GLB) | ❌ blocked | no Blender on the machine; 6+ asset sources probed and rejected with evidence (02) — needs an owner decision (install Blender / buy an asset) |
+| Meaningful animation | 🟡 | breath/sway/weight-shift/head-tracking/ready poses per variant; no walk cycles or weapon-inspection animation (no skeletal rig on procedural geometry) |
+| 3D showcase with inspection | ✅ | Archive: 360° drag, zoom framing, themes, dossier — verified live |
+| Selecting equipment → visible 3D feedback | 🟡 | variant/weapon switching updates the 3D bear; per-equipment-piece toggles do not exist |
+
+## §6 Environments
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| CYBER GRID as a place | ✅ | hangar base + conduits with packet pulses (`95ebd0b`) |
+| FROST ZONE distinct | ✅ | cryo-vault ribs, spire field, relay pylons, ice sheet — screenshot-verified |
+| SHADOW DOMAIN distinct | ✅ | monolith rows w/ edge glow, stealth beacon, sigil, black skirt — screenshot-verified |
+| TITAN FORGE distinct | ✅ | machinery blocks, stroking pistons, crucible glow, smokestacks — screenshot-verified |
+| Hidden content discoverable (§6.5) | 🟡 | warfront/citadel dressing now visible and persisted via CHANGE VIEW — but entry is still the right-click menu, not the normal journey |
+| Intentional VFX | ✅ | per-theme particle modes (snow/embers/signals/flicker) `d8bd9f6` |
+| Section-specific camera choreography | 🟡 | scroll-synced waypoints + hero framing + mobile narrowBoost; no per-section reframing beyond this |
+
+## §7 Audio
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| Boot audio timed to events | ✅ | milestone-synced cues `22d0a03` |
+| Character audio | ✅ | deploy/inspect/stingers per sentinel (`5080957`); no footsteps — the character doesn't walk |
+| Environment ambience | ✅ | 4 cross-fading beds |
+| Game-specific audio | ✅ | per-sim music stems + shared cue kit (`6527953`); synth-only — no licensed audio assets |
+| Volume architecture | 🟡 | master mute + independent persisted music preference; no separate sfx/ambient slider UI |
+| **Audio QA** | ❌ env-blocked | no audio output in this environment — synthesis paths typechecked/code-reviewed only (07/08) |
+
+## §8 Sections
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| 8.1 Boot with skip/a11y | ✅ | ESC/Enter skip, aria-modal, reduced-motion variant |
+| 8.2 Hero CTA | ✅ | CTA targets #arcade `ff5590d` |
+| 8.3 Mission Control real state | ✅ | Command Deck |
+| 8.4 Threat intel → missions | 🟡 | threats connect to missions via mission defs; the INTEL cards themselves remain a grid |
+| 8.5 Profile equipment inspection | 🟡 | inspect audio + schematic hover; per-piece 3D feedback absent |
+| 8.6 Arcade discovery | ✅ | live cabinet previews from real game assets (`1e48011`), controls/objective/records on each card |
+| 8.7 Archive as collection | ✅ | showcase + bestiary + medals + commendations + service card |
+| 8.8 Terminal real commands | ✅ | help/status/missions/sentinel/deploy/clear backed by stores |
+| 8.9 Mascot companion | 🟡 | fly/perch/attack/chat behaviors verified; **pet loop (feed/level/gifts) not started** |
+
+## §9 Gameplay & progression
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| 9.1 Mission system | ✅ | 5 defs, briefing, metrics-based completion |
+| 9.2 XP & clearance, anti-farm | ✅ | score XP was initially NOT wired — gap closed and corrected in 09 §8 (`6527953`) |
+| 9.3 Achievements & medals | ✅ | 8 commendations, medal tiers, inspectable roster |
+| 9.4 Daily challenge | ✅ | UTC-seeded deterministic, once/day, tested |
+| 9.5 Bestiary discovery | ✅ | kill-driven unlocks, tested store |
+| 9.6 Operative report card | ✅ | local canvas card + PNG download (`4645efc`) |
+| 9.7 No manipulative retention | ✅ | anti-farm caps, no grind walls |
+
+## §10 Engineering
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| Meaningful tests | ✅ | vitest, 29 tests over pure core systems (`8626e11`) |
+| Lifecycle/dispose/lazy/quality | ✅ | per-canvas lazy mounts, frameloop pause during games, quality tiers |
+| Offline-first | ✅ | zero runtime network requests |
+| Build/type/lint/test green | ✅ | re-run at every batch; latest at `1e48011`+ |
+
+## §11 Public docs & branding
+| Item | Verdict | Evidence |
+|------|---------|----------|
+| docs/ accurate after changes | ✅ | games/architecture/README synced `78765c3` |
+| MIT + licensing | ✅ | LICENSE, OFL font notes |
+| OG/SEO/favicon/canonical | ✅ | round 5, verified in dist |
+
+## Honest bottom line
+
+**Not fully met (3 structural items):**
+1. **§5 character anatomy** — procedural-primitive ceiling; needs the authored GLB
+   pipeline (owner decision: install Blender or license a model).
+2. **§4 OS-desktop mode** — deferred by the brief's own prototype-first requirement.
+3. **§8.9 pet loop** — designed, not started.
+
+**Environment-blocked (not code):** audible audio QA, real-device/mobile QA,
+Lighthouse/OG preview (deployment not authorized), frame-rate measurement.
+
+Everything else is implemented, committed, and verified to the depth this
+environment allows — with the verification method named per item above.
