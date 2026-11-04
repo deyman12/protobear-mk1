@@ -8,6 +8,8 @@ export interface GameHud {
   hp?: number;         // 0..1 — optional bar in the overlay
   over: boolean;
   record: boolean;     // new high score this run
+  /** structured run metrics — the mission system evaluates these on exit */
+  metrics?: Record<string, number>;
 }
 
 /** Per-frame context handed to games. Coordinates are CSS pixels. */

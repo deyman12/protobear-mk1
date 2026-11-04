@@ -161,7 +161,7 @@ export const createFirewallRouting: GameFactory = (onHud) => {
   newLevel(state, 1);
 
   const status = () => `LV ${state.level} // SERVERS ${state.energized.filter(Boolean).length}/3`;
-  const push = () => onHud({ score, best, status: status(), hp: state.time / state.timeMax, over, record });
+  const push = () => onHud({ score, best, status: status(), hp: state.time / state.timeMax, over, record, metrics: { level: state.level } });
 
   const geometry = (f: Frame) => {
     const cell = Math.min((f.w - 280) / COLS, (f.h - 190) / ROWS, 96);

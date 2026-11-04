@@ -32,6 +32,9 @@ export function DecodeText({
     let raf = 0;
     const start = performance.now() + delay * 1000;
     const dur = Math.min(1400, 320 + text.length * 28);
+    // safety: if rAF stalls (occluded pane, slow device) the text still resolves
+    const bail = window.setTimeout(() => setOut(text), dur + 800 + delay * 1000);
+
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / dur);
       if (p <= 0) {
@@ -48,7 +51,10 @@ export function DecodeText({
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      window.clearTimeout(bail);
+      cancelAnimationFrame(raf);
+    };
   }, [inView, text, reduced, delay]);
 
   return (

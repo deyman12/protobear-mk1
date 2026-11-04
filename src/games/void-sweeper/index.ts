@@ -103,7 +103,7 @@ export const createVoidSweeper: GameFactory = (onHud) => {
     return parts.length ? ` // ${parts.join("+")}` : "";
   };
   const status = () => `WAVE ${wave} // HULL ${hull}/${maxHull}${effectLabel()}`;
-  const push = () => onHud({ score, best, status: status(), hp: hull / maxHull, over, record });
+  const push = () => onHud({ score, best, status: status(), hp: hull / maxHull, over, record, metrics: { wave, kills } });
 
   const reset = () => {
     started = false; over = false; record = false;

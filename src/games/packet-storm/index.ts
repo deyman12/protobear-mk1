@@ -425,6 +425,7 @@ export const createPacketStorm: GameFactory = (onHud) => {
         if (score > best) best = score;
       }
 
+      onHud({ metrics: { score } });
       push();
     },
   };

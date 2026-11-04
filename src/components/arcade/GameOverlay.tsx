@@ -23,7 +23,14 @@ const FACTORIES: Record<GameId, GameFactory> = {
 
 const INITIAL_HUD: GameHud = { score: 0, best: 0, status: "", over: false, record: false };
 
-export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () => void }) {
+export function GameOverlay({
+  gameId,
+  onClose,
+}: {
+  gameId: GameId;
+  /** called with the run's final metrics when the overlay closes (null if none) */
+  onClose: (metrics: Record<string, number> | null) => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const hudRef = useRef<GameHud>(INITIAL_HUD);
@@ -34,6 +41,7 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
   const handleHud = useCallback((h: Partial<GameHud>) => {
     const next = { ...hudRef.current, ...h };
     const p = hudRef.current;
+    if (h.metrics) hudMetricsRef.current = { ...hudMetricsRef.current, ...h.metrics };
     if (
       p.score !== next.score || p.best !== next.best || p.status !== next.status ||
       p.over !== next.over || p.record !== next.record || p.hp !== next.hp
@@ -42,6 +50,11 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
       setHud(next);
     }
   }, []);
+  const hudMetricsRef = useRef<Record<string, number>>({});
+
+  const handleClose = useCallback(() => {
+    onClose(Object.keys(hudMetricsRef.current).length ? hudMetricsRef.current : null);
+  }, [onClose]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,7 +64,7 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -60,7 +73,7 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [gameId, handleHud, onClose]);
+  }, [gameId, handleHud, handleClose]);
 
   // portal to <body>: <main> creates a stacking context (z-10) that would let
   // the nav/hud (z-30/50) paint above a fullscreen game otherwise
@@ -88,7 +101,7 @@ export function GameOverlay({ gameId, onClose }: { gameId: GameId; onClose: () =
             ref={closeRef}
             onClick={() => {
               audio.play("toggle");
-              onClose();
+              handleClose();
             }}
             className="rounded-sm border border-white/20 px-3 py-1.5 tracking-[0.2em] text-white/60 transition-colors hover:border-cyan/60 hover:text-cyan"
           >

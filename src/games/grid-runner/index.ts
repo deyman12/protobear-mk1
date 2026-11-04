@@ -76,7 +76,7 @@ export const createGridRunner: GameFactory = (onHud) => {
   let holdBoost = 0;
 
   const status = () => `DIST ${String(Math.floor(dist)).padStart(4, "0")}M // SHARDS ${shards}`;
-  const push = () => onHud({ score, best, status: status(), over, record });
+  const push = () => onHud({ score, best, status: status(), over, record, metrics: { shards, score } });
 
   const reset = () => {
     started = false; over = false; record = false;

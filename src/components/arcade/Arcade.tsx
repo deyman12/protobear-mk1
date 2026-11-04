@@ -4,6 +4,8 @@ import { audio } from "@/audio/miniAudio";
 import { achievementStore } from "@/state/achievements";
 import { GAMES, type GameId } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
+import { activeMission, MISSIONS } from "@/content/missions";
+import { progressStore, useProgress } from "@/state/progress";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { GameOverlay } from "./GameOverlay";
 
@@ -56,6 +58,9 @@ function Emblem({ id }: { id: GameId }) {
 export function Arcade() {
   const [active, setActive] = useState<GameId | null>(null);
   const [hsTick, setHsTick] = useState(0);
+  const progress = useProgress();
+  const mission = activeMission(progress.missions);
+  const [missionResult, setMissionResult] = useState<string | null>(null);
 
   useEffect(() => {
     const refresh = () => setHsTick((v) => v + 1);
@@ -82,7 +87,37 @@ export function Arcade() {
           </p>
         </motion.div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {mission && (
+          <motion.div
+            data-bear-card
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5 }}
+            className="relative mt-10 overflow-hidden rounded-lg border border-amber/40 bg-charcoal/70 p-6"
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-16 animate-sweep bg-gradient-to-b from-amber/10 to-transparent" />
+            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
+              <span className="text-amber">MISSION BRIEFING — {mission.code}</span>
+              <span className="text-white/35">THREAT: {mission.threat}</span>
+            </div>
+            <h3 className="mt-3 font-display text-2xl font-bold text-white/95">{mission.name}</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">{mission.objective}</p>
+            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1 font-mono text-[10px] tracking-[0.2em] text-white/40">
+              <span>SIM: <span className="text-cyan">{mission.simName}</span></span>
+              <span>RECOMMENDED: <span className="text-cyan">{mission.recommended}</span></span>
+              <span>OBJECTIVE: <span className="text-amber">{mission.metricLabel} ≥ {mission.target}</span></span>
+              <span>REWARD: <span className="text-amber">+{mission.xp} XP</span></span>
+            </div>
+            {missionResult && (
+              <div className="mt-4 rounded border border-cyan/40 bg-cyan/10 px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-cyan">
+                ◆ {missionResult}
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {GAMES.map((g, i) => (
             <motion.article
               key={g.id}
@@ -129,7 +164,26 @@ export function Arcade() {
         </div>
       </div>
 
-      {active && <GameOverlay gameId={active} onClose={() => setActive(null)} />}
+      {active && (
+        <GameOverlay
+          gameId={active}
+          onClose={(metrics) => {
+            const def = MISSIONS.find((m) => m.sim === active);
+            if (def && metrics && mission && mission.id === def.id) {
+              const value = metrics[def.metric] ?? 0;
+              if (value >= def.target) {
+                const granted = progressStore.completeMission(def.id, def.xp);
+                if (granted) {
+                  setMissionResult(`${def.code} COMPLETE — +${def.xp} XP`);
+                  audio.play("chime");
+                  window.setTimeout(() => setMissionResult(null), 5200);
+                }
+              }
+            }
+            setActive(null);
+          }}
+        />
+      )}
     </section>
   );
 }

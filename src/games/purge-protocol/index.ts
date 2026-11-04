@@ -93,8 +93,9 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
   const parts: Part[] = [];
   const shieldX = () => 90;
 
+  let purged = 0;
   const status = () => `LV ${SPEED_NAMES[speedIdx]} // INTEGRITY ${integrity}/3 // COMBO x${combo}`;
-  const push = () => onHud({ score, best, status: status(), over, record });
+  const push = () => onHud({ score, best, status: status(), over, record, metrics: { purged } });
 
   const reset = () => {
     started = false; over = false; record = false;
@@ -106,6 +107,7 @@ export const createPurgeProtocol: GameFactory = (onHud) => {
 
   const purge = (wd: Word, f: Frame, i: number) => {
     words.splice(i, 1);
+    purged += 1;
     combo = Math.min(9, combo + 1);
     const gained = wd.text.length * 10 * combo;
     score += gained;
