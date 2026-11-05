@@ -26,6 +26,9 @@ import titanUrl from "@/assets/models/titan.glb";
  * drops tracking/inspect.
  */
 
+const qTmp = new THREE.Quaternion();
+const eTmp = new THREE.Euler();
+
 const URLS: Record<string, string> = {
   warbear: warbearUrl,
   frost: frostUrl,
@@ -57,7 +60,18 @@ function GLBInstance({ url, reduced, emissive }: { url: string; reduced: boolean
         if (/^eye/.test(m.name)) eyeBase[m.name] = m.scale.y; // authored node scale
       }
     });
-    return { bones, meshes, eyeBase };
+    // bones the baked action drives (tracks named "<bone>.<property>")
+    const driven = new Set<string>(
+      (cloned.animations[0]?.tracks ?? []).map((t) => t.name.split(".")[0]),
+    );
+    // rest quats for the bones the life layer offsets (captured BEFORE the
+    // mixer's first update — the render-time skeleton sits at rest here)
+    const rest: Record<string, THREE.Quaternion> = {};
+    for (const name of ["head", "upArmR", "foreArmR"]) {
+      const b = bones[name];
+      if (b) rest[name] = b.quaternion.clone();
+    }
+    return { bones, meshes, eyeBase, driven, rest };
   }, [cloned]);
 
   const life = useMemo(() => new LifeController(), []);
@@ -118,28 +132,47 @@ function GLBInstance({ url, reduced, emissive }: { url: string; reduced: boolean
     });
     out.current = o; // persistent object from the controller
 
-    // head bone — additive on top of the baked idle
+    // quaternion composition (skill: game bones use QUATERNION, never euler
+    // accumulation — euler += on undriven bones winds up forever)
+    let yaw = o.headYaw;
+    let pitch = o.headPitch;
+    let armZ = 0;
+    let armX = 0;
+    let foreX = 0;
+    if (o.inspectWeight > 0.001) {
+      yaw += o.inspectWeight * -0.25;
+      pitch += o.inspectWeight * 0.12;
+      armZ -= o.inspectWeight * 0.85;
+      armX -= o.inspectWeight * 0.35;
+      foreX += o.inspectWeight * 1.5;
+    }
+    if (o.deployWeight > 0.001) {
+      armX -= o.deployWeight * 0.25;
+      armZ += o.deployWeight * 0.15;
+    }
     const head = rig.bones["head"];
     if (head) {
-      head.rotation.y += o.headYaw;
-      head.rotation.x += o.headPitch;
+      eTmp.set(pitch, yaw, 0, "YXZ");
+      qTmp.setFromEuler(eTmp);
+      if (rig.driven.has("head")) {
+        head.quaternion.multiply(qTmp); // mixer rewrites the base every frame
+      } else {
+        head.quaternion.copy(rig.rest.head).multiply(qTmp); // idempotent
+      }
     }
-    // inspect/deploy: right arm raises the weapon, left arm counter-leans
     const ua = rig.bones["upArmR"];
-    const fa = rig.bones["foreArmR"];
-    const w = o.inspectWeight;
     if (ua) {
-      ua.rotation.z -= w * 0.85;
-      ua.rotation.x -= w * 0.35;
+      eTmp.set(armX, 0, armZ, "XYZ");
+      qTmp.setFromEuler(eTmp);
+      if (rig.driven.has("upArmR")) ua.quaternion.multiply(qTmp);
+      else ua.quaternion.copy(rig.rest.upArmR).multiply(qTmp);
     }
+    const fa = rig.bones["foreArmR"];
     if (fa) {
-      fa.rotation.x += w * 1.5;
-      fa.rotation.y += w * 0.2;
-    }
-    const deploy = o.deployWeight;
-    if (ua && deploy > 0.01) {
-      ua.rotation.x -= deploy * 0.25;
-      ua.rotation.z += deploy * 0.15;
+      eTmp.set(foreX, 0, 0, "XYZ");
+      qTmp.setFromEuler(eTmp);
+      if (rig.driven.has("foreArmR")) fa.quaternion.multiply(qTmp);
+      else fa.quaternion.copy(rig.rest.foreArmR).multiply(qTmp);
     }
     // blink + ear twitch on the separate face meshes (scale multiplies the
     // authored node scale — never replaces it)
