@@ -187,9 +187,6 @@ anatomy.append(sphere("cranium", 0, hy, hz, 0.30, 0.28, 0.27))
 anatomy.append(sphere("muzzle", 0, hy + 0.20, hz - 0.02, 0.17, 0.16, 0.13))
 anatomy.append(sphere("jaw", 0, hy + 0.14, hz - 0.09, 0.13, 0.14, 0.06))
 anatomy.append(sphere("nose", 0, hy + 0.335, hz - 0.01, 0.045, 0.035, 0.035))
-# ears: big, round, planted ON TOP — the silhouette's signature
-anatomy.append(sphere("earL", -0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095))
-anatomy.append(sphere("earR", 0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095))
 # eyes: glowing emissive orbs — the mascot's soul ("expressive glowing eyes")
 # arms: A-pose with elbow + paw clearly outside the torso silhouette
 armZ1, armZ2 = 1.32, 1.04
@@ -213,11 +210,17 @@ body.data.materials.append(M_FUR)
 # nose: separate dark tip
 nose = sphere("noseTip", 0, hy + 0.38, hz + 0.02, 0.04, 0.03, 0.03)
 nose.data.materials.append(M_DARK)
-# eyes: separate emissive orbs (kept out of the remesh so they stay crisp)
+# life-pass rigs: ears + eyes as SEPARATE meshes parented to the head bone,
+# so the runtime can blink, twitch and track without touching the shell
+earL = sphere("earL", -0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095)
+earR = sphere("earR", 0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095)
+earL.data.materials.append(M_FUR)
+earR.data.materials.append(M_FUR)
 eyeL = sphere("eyeL", -0.105, 0.43, 1.67, 0.05, 0.05, 0.04)
 eyeR = sphere("eyeR", 0.105, 0.43, 1.67, 0.05, 0.05, 0.04)
 eyeL.data.materials.append(M_EMIT)
 eyeR.data.materials.append(M_EMIT)
+face_rig = [earL, earR, eyeL, eyeR, nose]
 
 # ---------------------------------------------------------------- armor kit
 def link(o, mat):
@@ -263,7 +266,7 @@ for sx, nm in ((-1, "L"), (1, "R")):
     e.data.materials.append(M_ARMOR)
     armor.append(e)
 
-armor_group = armor + [nose]
+armor_group = armor
 
 # ---------------------------------------------------------------- weapon
 def build_ak():
@@ -380,6 +383,8 @@ ATTACH = {
 }
 for o in armor_group:
     parent_bone(o, ATTACH.get(o.name, "chest"))
+for o in face_rig:
+    parent_bone(o, "head")
 parent_bone(weapon, "foreArmR")
 
 # ---------------------------------------------------------------- idle animation
@@ -399,6 +404,8 @@ def key(pose_bone, frame, loc=None, rot=None, scale=None):
         pose_bone.keyframe_insert("scale", frame=frame)
 
 bpy.ops.object.mode_set(mode='POSE')
+arm.animation_data_create()
+arm.animation_data.action = bpy.data.actions.new("MK1_Idle")
 pb = arm.pose.bones
 R = math.radians
 # keys at 1 / 45 / 90 / 135 / 180 — 6s loop

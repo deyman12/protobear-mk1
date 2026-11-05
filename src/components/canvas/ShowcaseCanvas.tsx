@@ -114,7 +114,9 @@ export function ShowcaseCanvas() {
   }, [env]);
 
   return (
-    <Canvas
+    <Canvas onCreated={({ gl }) => {
+          (window as unknown as Record<string, unknown>).__pbRendererShowcase = gl;
+        }}
       dpr={[1, 1.5]}
       camera={{ position: [0, 1.6, 5.4], fov: 38 }}
       gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}

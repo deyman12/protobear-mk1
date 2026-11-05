@@ -131,6 +131,7 @@ export function Arcade() {
     achievementStore.unlock("sim-operator");
     petStore.addBond(5); // companion: showing up to train counts (§8.9)
     petStore.grantTreats(1);
+    window.dispatchEvent(new CustomEvent("pbmk1:deploy-pose")); // the bear snaps to ready
     setActive(id);
   };
 

@@ -110,7 +110,9 @@ export function Experience() {
           RENDERER REBUILDING…
         </div>
       )}
-      <Canvas
+      <Canvas onCreated={({ gl }) => {
+          (window as unknown as Record<string, unknown>).__pbRendererBG = gl;
+        }}
         key={canvasKey}
         className="!fixed inset-0"
         dpr={dpr}

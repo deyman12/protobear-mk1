@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { audio, type VolBus } from "@/audio/miniAudio";
+import { lifePrefs, useTrackingPref } from "@/state/lifePrefs";
 
 /**
  * OS Settings — brief §7.5's volume architecture as a real app: independent
@@ -23,6 +24,7 @@ export function SettingsApp() {
   }));
   const [muted, setMuted] = useState(audio.muted);
   const [music, setMusic] = useState(audio.musicEnabled);
+  const tracking = useTrackingPref();
 
   const set = (bus: VolBus, v: number) => {
     audio.init(); // a slider drag is a gesture — safe to unlock
@@ -88,9 +90,21 @@ export function SettingsApp() {
             {music ? "STEMS ON" : "STEMS OFF"}
           </button>
         </div>
+        <button
+          onClick={() => {
+            audio.play("toggle");
+            lifePrefs.set(!lifePrefs.get());
+          }}
+          aria-pressed={tracking}
+          className={`mt-2 w-full rounded-sm border px-3 py-2 text-[10px] tracking-[0.25em] transition-colors ${
+            tracking ? "border-cyan/50 text-cyan" : "border-white/15 text-white/40"
+          }`}
+        >
+          {tracking ? "HEAD TRACKING ON" : "HEAD TRACKING OFF"}
+        </button>
         <p className="mt-3 text-[9px] leading-relaxed tracking-[0.1em] text-white/25">
           reduced-motion preference is honored system-wide (boot, cursor easing,
-          mascot, idle animation pauses).
+          mascot, idle animation, tracking pauses).
         </p>
       </div>
     </div>
