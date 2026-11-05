@@ -8,6 +8,7 @@ import { SentinelArchive } from "@/components/sections/SentinelArchive";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
 import { Terminal } from "@/components/ui/Terminal";
+import { SettingsApp } from "@/components/ui/SettingsApp";
 
 /**
  * PROTOBEAR OS app registry — the existing page sections become desktop
@@ -81,6 +82,13 @@ export const APPS: AppDef[] = [
         <Footer />
       </>
     ),
+  },
+  {
+    id: "settings",
+    title: "SETTINGS",
+    glyph: "⚙",
+    hint: "audio buses & preferences",
+    render: () => <SettingsApp />,
   },
 ];
 

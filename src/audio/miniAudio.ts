@@ -29,6 +29,9 @@ export type Cue =
   | "gameover";   // run ended
 
 const STORE_KEY = "pbmk1:muted";
+const VOL_KEY = "pbmk1:vol";
+
+export type VolBus = "master" | "sfx" | "music" | "ambient";
 
 /** One music stem per arcade sim — ids deliberately match the GameId union. */
 export type MusicStem =
@@ -113,11 +116,28 @@ class MiniAudio {
   muted = false;
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
+  private sfxGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private ambGain: GainNode | null = null;
   private noiseBuf: AudioBuffer | null = null;
+  // independent bus volumes (§7.5) — persisted
+  private vols: Record<VolBus, number> = { master: 0.8, sfx: 0.9, music: 0.7, ambient: 0.8 };
 
   constructor() {
     if (typeof localStorage !== "undefined") {
       this.muted = localStorage.getItem(STORE_KEY) === "1";
+      try {
+        const raw = localStorage.getItem(VOL_KEY);
+        if (raw) {
+          const p = JSON.parse(raw) as Partial<Record<VolBus, unknown>>;
+          (Object.keys(this.vols) as VolBus[]).forEach((k) => {
+            const v = p[k];
+            if (typeof v === "number" && v >= 0 && v <= 1) this.vols[k] = v;
+          });
+        }
+      } catch {
+        /* private mode */
+      }
     }
   }
 
@@ -132,13 +152,23 @@ class MiniAudio {
     if (!AC) return;
     this.ctx = new AC();
     const master = this.ctx.createGain();
-    master.gain.value = this.muted ? 0 : 0.5;
+    master.gain.value = this.muted ? 0 : 0.6 * this.vols.master;
     const limiter = this.ctx.createDynamicsCompressor();
     limiter.threshold.value = -18;
     limiter.ratio.value = 8;
     master.connect(limiter);
     limiter.connect(this.ctx.destination);
     this.out = master;
+    // independent buses under the master (§7.5)
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.gain.value = this.vols.sfx;
+    this.sfxGain.connect(master);
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = this.vols.music;
+    this.musicGain.connect(master);
+    this.ambGain = this.ctx.createGain();
+    this.ambGain.gain.value = this.vols.ambient;
+    this.ambGain.connect(master);
 
     // shared noise buffer (1s of white noise)
     const len = this.ctx.sampleRate;
@@ -146,6 +176,25 @@ class MiniAudio {
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     this.noiseBuf = buf;
+  }
+
+  /** Independent bus volume (0..1) — applied live, persisted. */
+  setVolume(bus: VolBus, v: number) {
+    this.vols[bus] = Math.max(0, Math.min(1, v));
+    try {
+      localStorage.setItem(VOL_KEY, JSON.stringify(this.vols));
+    } catch {
+      /* private mode */
+    }
+    if (!this.ctx || !this.out) return;
+    if (bus === "master") this.out.gain.value = this.muted ? 0 : 0.6 * this.vols.master;
+    if (bus === "sfx" && this.sfxGain) this.sfxGain.gain.value = this.vols.sfx;
+    if (bus === "music" && this.musicGain) this.musicGain.gain.value = this.vols.music;
+    if (bus === "ambient" && this.ambGain) this.ambGain.gain.value = this.vols.ambient;
+  }
+
+  getVolume(bus: VolBus): number {
+    return this.vols[bus];
   }
 
   setMuted(m: boolean) {
@@ -167,7 +216,7 @@ class MiniAudio {
     } catch {
       /* private mode */
     }
-    if (this.out) this.out.gain.value = m ? 0 : 0.5;
+    if (this.out) this.out.gain.value = m ? 0 : 0.6 * this.vols.master;
   }
 
   toggleMuted(): boolean {
@@ -210,7 +259,7 @@ class MiniAudio {
     } else {
       osc.connect(g);
     }
-    g.connect(out);
+    g.connect(this.sfxGain ?? out);
     osc.start(t0);
     osc.stop(t0 + dur + 0.05);
   }
@@ -247,7 +296,7 @@ class MiniAudio {
     g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t0 + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     node.connect(g);
-    g.connect(out);
+    g.connect(this.sfxGain ?? out);
     src.start(t0);
     src.stop(t0 + dur + 0.05);
   }
@@ -269,7 +318,7 @@ class MiniAudio {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 2.4); // slow fade-in
-    gain.connect(out);
+    gain.connect(this.ambGain ?? out);
 
     const osc = (type: OscillatorType, freq: number, vol: number) => {
       const o = ctx.createOscillator();
@@ -376,7 +425,7 @@ class MiniAudio {
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, ctx.currentTime);
     bus.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 1.4);
-    bus.connect(this.out!);
+    bus.connect(this.musicGain ?? this.out!);
     this.musicBus = bus;
     this.nextStepTime = ctx.currentTime + 0.08;
     this.musicTimer = window.setInterval(this.scheduleMusic, 60);
