@@ -73,7 +73,17 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [1.1.0] — 2026-11-04
 
-### Added
+- **Authored character pipeline (Blender 5.2)** — the brief's §5 blocker is cleared:
+  tools/blender holds a 7-point capability self-test and a parametric per-variant
+  generator (volume-skeleton anatomy unified by voxel remesh, hard-surface armor kit
+  with emissive accents, per-variant weapons, 16-bone rig, baked 6s idle loop). All
+  four Sentinel GLBs (~600-730 KB) are bundled and render in both canvases via
+  skeleton-safe clones with the idle animation (paused under reduced-motion); the
+  procedural build remains as the load fallback. Sources (.blend), exports (GLB) and
+  verification previews live in assets3d/.
+- **SETTINGS app** — the audio-bus architecture as the OS's 8th app: independent
+  master / SFX / music / ambience levels, live-applied and persisted, plus SOUND and
+  STEMS toggles.
 - **PROTOBEAR OS cold boot** — session-once opening sequence (typewriter OS log,
   living radar backdrop) ending at an ENTER THE GRID gate that unlocks the Web Audio
   context; ESC/Enter skips; reduced-motion renders a compact variant.

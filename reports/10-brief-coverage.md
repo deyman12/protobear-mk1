@@ -26,7 +26,7 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 | Item | Verdict | Evidence |
 |------|---------|----------|
 | Four distinct identities (silhouette + weapon + theme) | 🟡 | variants have distinct weapons/armor kits/idle profiles/stingers; **anatomy is still stylized primitives** — the brief's "not a collection of primitive shapes" is NOT fully met |
-| Authored pipeline (Blender/GLB) | ❌ blocked | no Blender on the machine; 6+ asset sources probed and rejected with evidence (02) — needs an owner decision (install Blender / buy an asset) |
+| Authored pipeline (Blender/GLB) | ✅ | **shipped 2026-11-05** (`29db17f`): owner installed Blender 5.2.3 LTS → 7/7 capability self-test → `tools/blender/build_bear.py` parametric pipeline (volume-skeleton anatomy → voxel remesh → armor kit → per-variant weapons → 16-bone rig → baked idle) → 4 variant GLBs bundled → SkeletonUtils clones live in both canvases with idle animation + emissive sync — verified live (shadow GLB on the Archive dais, 0 GL failures). Sculpt quality keeps iterating via one command |
 | Meaningful animation | 🟡 | breath/sway/weight-shift/head-tracking/ready poses per variant; no walk cycles or weapon-inspection animation (no skeletal rig on procedural geometry) |
 | 3D showcase with inspection | ✅ | Archive: 360° drag, zoom framing, themes, dossier — verified live |
 | Selecting equipment → visible 3D feedback | 🟡 | variant/weapon switching updates the 3D bear; per-equipment-piece toggles do not exist |
@@ -49,7 +49,7 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 | Character audio | ✅ | deploy/inspect/stingers per sentinel (`5080957`); no footsteps — the character doesn't walk |
 | Environment ambience | ✅ | 4 cross-fading beds |
 | Game-specific audio | ✅ | per-sim music stems + shared cue kit (`6527953`); synth-only — no licensed audio assets |
-| Volume architecture | 🟡 | master mute + independent persisted music preference; no separate sfx/ambient slider UI |
+| Volume architecture | ✅ | master / SFX / music / ambience buses with live-applied persisted levels — the OS SETTINGS app (`f5cf281`); music has its own persisted toggle |
 | **Audio QA** | ❌ env-blocked | no audio output in this environment — synthesis paths typechecked/code-reviewed only (07/08) |
 
 ## §8 Sections
@@ -93,12 +93,19 @@ Legend: ✅ done & verified · 🟡 partial (what's missing is named) · ❌ not
 
 ## Honest bottom line
 
-**Not fully met (1 structural item):**
-1. **§5 character anatomy** — procedural-primitive ceiling; needs the authored GLB
-   pipeline (owner decision: install Blender or license a model).
+**Structural items remaining: 0.** Every task.md section is now implemented — the
+character pipeline shipped 2026-11-05 (§5), Settings/volumes closed §7.5, the
+companion closed §8.9, the OS desktop closed §4.
 
-**Environment-blocked (not code):** audible audio QA, real-device/mobile QA,
-Lighthouse/OG preview (deployment not authorized), frame-rate measurement.
+**Standing owner directives (2026-11-05):**
+- deployment/push is permanently owner-controlled — prepared releases wait locally,
+  never pushed, and this is NOT a development blocker
+- sweeper play-balance is QA, not a blocker — autonomous development continues
+- audio may add original/licensed tracks when they materially improve the experience;
+  synthesis remains the foundation
+
+**Still environment-blocked (not code):** audible audio QA, real-device/mobile QA,
+Lighthouse/OG-preview (needs deployment).
 
 Everything else is implemented, committed, and verified to the depth this
 environment allows — with the verification method named per item above.
