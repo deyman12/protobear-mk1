@@ -76,12 +76,16 @@ export function ProtobearGLB({
 }) {
   const url = URLS[character.id] ?? URLS.warbear;
   // pipeline models stand ~1.9 m on z=0 — the same footprint as the
-  // procedural build, so scene placement is unchanged
+  // procedural build, so scene placement is unchanged. The authored face
+  // points −Z after the glTF export; the scenes stage the operative on +Z,
+  // so turn him around to face the camera.
   return (
     <group scale={character.scale ?? 1}>
-      <Suspense fallback={null}>
-        <GLBInstance key={character.id} url={url} reduced={reduced} emissive={character.emissive} />
-      </Suspense>
+      <group rotation-y={Math.PI}>
+        <Suspense fallback={null}>
+          <GLBInstance key={character.id} url={url} reduced={reduced} emissive={character.emissive} />
+        </Suspense>
+      </group>
     </group>
   );
 }
