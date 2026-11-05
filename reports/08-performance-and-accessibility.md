@@ -31,3 +31,25 @@
 - Terminal input: labeled, keyboard-first.
 -_decode text safety bail: headings always resolve to real text (screen readers get
   aria-label with the final string).
+
+## Postmortem: head spinning + arm flailing (owner report, fixed 6373a47)
+
+**What broke.** The first life layer applied offsets as euler addition
+(rotation.y += yaw) per frame. Two failure modes:
+1. upArmR/foreArmR have NO keyframes in the baked idle — the mixer never
+   rewrote them, so every frame's += accumulated forever: infinite flailing.
+2. head IS driven, but the mixed quaternion→euler→quaternion round-trip
+   landed offsets on flipping euler decompositions: continuous 360° spins.
+
+**Why verification missed it.** The probes read the controller's OUTPUT
+(intended offsets — correct by construction) instead of the resulting BONE
+transforms, and the screenshots were too dark/small to show the chaos.
+
+**The fix.** Blender-animation skill rule applied: game bones use
+QUATERNION, never euler accumulation. Rest quaternions captured at mount;
+driven-bone set derived from the action's track names; driven bones get
+base.multiply(offset) (idempotent — mixer rewrites base each frame),
+undriven bones get copy(rest).multiply(offset) (idempotent by
+construction). Verified on bone state: head quaternion bounded and stable
+across idle frames; pointer left/right → bounded damped yaw ±0.31; visual:
+composed standing pose.
