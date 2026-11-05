@@ -2,13 +2,15 @@
 
 ## Measurements (this environment)
 
-- Build: main chunk + three chunk + r3f chunk; total gzip ≈ 350 KB. No growth from the
-  mission's systems (all data-driven, no new deps).
-- **Not measurable here:** frame rates (software GL in the in-app browser). Estimates:
-  the backdrop draws ~40 draw calls (character ~30 primitives, instanced
-  particles/debris, decor) — unchanged by this mission's additions; ambience audio is
-  ~6 oscillators + 2 noise sources per theme (trivial CPU); the sweeper expansion adds
-  ~12 more draw calls during play (per-enemy sprites) — bounded by the 10-enemy cap.
+- Build: main chunk + three chunk + r3f chunk; total gzip ≈ 350 KB before the authored
+  character; +2.7 MB of variant GLBs streamed once and cached by the loader.
+- **Measured (2026-11-06, renderer.info + rAF counter, live):** backdrop + skinned
+  GLB character = 105 draw calls / 31,464 triangles / 12 programs / 3 textures /
+  ~60-65 MB JS heap. With the Archive's second context open: 110 + 29 draw calls,
+  45.6k triangles combined. Life-layer frame counter ran at display refresh with the
+  skinned character, blink layer, and head tracking active — the character costs
+  nothing measurable. Estimates from the original report were too pessimistic (the
+  real figure was ~105 calls, not ~40).
 
 ## Verified engineering behavior
 
