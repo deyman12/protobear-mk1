@@ -140,7 +140,12 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [1.0.0] — 2026-11-03
 
-### Added
+- **Character v3 — full re-work under the blender-agent-skills system** — rigid-part
+  architecture: every body part a clean manifold mesh rigidly bone-parented (the
+  rigging skill's prop rule), armor as normal-offset shell duplicates of the parts
+  (clothing technique), face with recessed emissive eyes + brow visor + muzzle/nose/
+  mouth. Passes blender-asset-qa's game-profile gate with zero errors. All four
+  Sentinels rebuilt, exported (~508-515 KB), verified live in both canvases.
 - Initial release: cinematic 3D hero scene with the procedural PROTOBEAR MK1 character,
   scroll-choreographed camera, atmosphere/particle shaders, holographic panels,
   Mission Control / Threat Intelligence / Character Profile sectors, animated HUD,
