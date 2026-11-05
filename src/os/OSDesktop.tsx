@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
 import { achievementStore } from "@/state/achievements";
 import { useOS, osStore, type AppId } from "./osStore";
@@ -88,7 +88,7 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
                 focused === w.id && !w.min
                   ? "border-cyan/50 bg-cyan/10 text-cyan"
                   : "border-white/10 text-white/45 hover:border-cyan/35 hover:text-white/75"
-              }`}
+              } ${w.min ? "opacity-70" : ""}`}
             >
               {app.glyph} {app.title}
             </button>
@@ -215,14 +215,16 @@ export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
       {wins.length === 0 && <HeroWidget />}
 
       {/* windows layer */}
-      {wins.map((w) => {
-        const app = appById(w.id);
-        return (
-          <OSWindow key={w.id} win={w} title={app.title} glyph={app.glyph}>
-            <ShellProvider value={{ embedded: true }}>{app.render()}</ShellProvider>
-          </OSWindow>
-        );
-      })}
+      <AnimatePresence>
+        {wins.map((w) => {
+          const app = appById(w.id);
+          return (
+            <OSWindow key={w.id} win={w} title={app.title} glyph={app.glyph}>
+              <ShellProvider value={{ embedded: true }}>{app.render()}</ShellProvider>
+            </OSWindow>
+          );
+        })}
+      </AnimatePresence>
 
       <Taskbar onScrollMode={onScrollMode} />
     </div>

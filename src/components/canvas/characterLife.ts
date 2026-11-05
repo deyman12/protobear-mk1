@@ -36,9 +36,30 @@ export interface LifeOutput {
   earR: number;
   inspectWeight: number;
   deployWeight: number;
+  armVariant: "inspect" | null; // arms move ONLY for the inspect variant
 }
 
-type Mode = "idle" | "inspect" | "deploy";
+type Mode = "idle" | "variant" | "deploy";
+type Variant = "inspect" | "scanWide" | "lookUp";
+
+const pickVariant = (last: Variant | null, rng: () => number): Variant => {
+  // never the same variant twice in a row (constraint 3: non-repetitive)
+  const all: Variant[] = ["inspect", "scanWide", "lookUp"];
+  const pool: Variant[] = all.filter((v) => v !== last);
+  const weights = [0.45, 0.3, 0.25];
+  let roll = rng();
+  for (let i = 0; i < pool.length; i++) {
+    if (roll < weights[i]) return pool[i];
+    roll -= weights[i];
+  }
+  return pool[pool.length - 1];
+};
+
+const VARIANT_DURATION: Record<Variant, number> = {
+  inspect: 2.8,
+  scanWide: 3.4,
+  lookUp: 2.2,
+};
 
 const damp = (current: number, target: number, lambda: number, dt: number) =>
   current + (target - current) * (1 - Math.exp(-lambda * dt));
@@ -47,9 +68,12 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export class LifeController {
   private mode: Mode = "idle";
+  private variant: Variant | null = null;
+  private lastVariant: Variant | null = null;
   private modeT = 0; // seconds since mode start
   private inspectWeight = 0;
   private deployWeight = 0;
+  private nextVariantAt = rand(18, 30);
 
   private blinkT = rand(2.4, 5.6);
   private blinkAge = -1; // -1 = not blinking
@@ -64,7 +88,7 @@ export class LifeController {
   private pitch = 0;
 
   // persistent output — mutated in place, never reallocated (no per-frame GC)
-  private readonly _out: LifeOutput = { headYaw: 0, headPitch: 0, blink: 1, earL: 0, earR: 0, inspectWeight: 0, deployWeight: 0 };
+  private readonly _out: LifeOutput = { headYaw: 0, headPitch: 0, blink: 1, earL: 0, earR: 0, inspectWeight: 0, deployWeight: 0, armVariant: null };
 
   private onFeed = () => {
     // feeding always earns an ear reaction
@@ -106,12 +130,16 @@ export class LifeController {
     const canInspect = !lifeless;
 
     // ---------- mode scheduler ----------
-    if (this.mode === "idle" && canInspect && this.modeT > rand(20, 38)) {
-      this.mode = "inspect";
+    if (this.mode === "idle" && canInspect && this.modeT > this.nextVariantAt) {
+      this.variant = pickVariant(this.lastVariant, Math.random);
+      this.lastVariant = this.variant;
+      this.mode = "variant";
       this.modeT = 0;
+      this.nextVariantAt = rand(24, 40);
     }
-    if (this.mode === "inspect" && this.modeT > 2.8) {
+    if (this.mode === "variant" && this.variant && this.modeT > VARIANT_DURATION[this.variant]) {
       this.mode = "idle";
+      this.variant = null;
       this.modeT = 0;
     }
     if (this.mode === "deploy" && this.modeT > 1.5) {
@@ -120,7 +148,7 @@ export class LifeController {
     }
 
     // ---------- mode weights ----------
-    const inspectTarget = this.mode === "inspect" ? 1 : 0;
+    const inspectTarget = this.mode === "variant" && this.variant === "inspect" ? 1 : 0;
     const deployTarget = this.mode === "deploy" ? 1 : 0;
     this.inspectWeight = damp(this.inspectWeight, inspectTarget, 6, dt);
     this.deployWeight = damp(this.deployWeight, deployTarget, 10, dt);
@@ -135,10 +163,24 @@ export class LifeController {
     const yaw = this.yaw * (1 - headOwn);
     const pitch = this.pitch * (1 - headOwn);
 
-    // ---------- inspect pose (right arm raises the weapon to eye level) ----------
-    // phase curve: 0→1 raise, hold with a slight tilt, 1→0 return
-    const ip = Math.min(1, this.modeT / 2.8);
-    const inspectPose = this.inspectWeight * Math.sin(Math.min(1, ip) * Math.PI) ** 0.7; // up-hold-down
+    // ---------- variant pose curves (each intentional, none a demo loop) ----------
+    const dur = this.variant ? VARIANT_DURATION[this.variant] : 1;
+    const phase = this.mode === "variant" ? Math.min(1, this.modeT / dur) : 0;
+    const bell = Math.sin(Math.min(1, phase) * Math.PI) ** 0.7; // ease in-out, hold-shape
+    let inspectPose = 0;
+    let scanYaw = 0;
+    let lookPitch = 0;
+    if (this.mode === "variant") {
+      if (this.variant === "inspect") {
+        inspectPose = bell;
+      } else if (this.variant === "scanWide") {
+        // perimeter sweep: left → right → center, damped by the bell
+        scanYaw = bell * Math.sin(phase * Math.PI * 2 - Math.PI / 2) * 0.55;
+      } else {
+        // lookUp: brief sky check with a small settle overshoot
+        lookPitch = bell * 0.3 * (phase < 0.85 ? 1 : 0.6);
+      }
+    }
 
     // ---------- blink ----------
     this.blinkT -= dt;
@@ -182,13 +224,14 @@ export class LifeController {
     }
 
     const o = this._out;
-    o.headYaw = yaw + this.inspectWeight * inspectPose * -0.25; // looks down at the weapon
-    o.headPitch = pitch + this.inspectWeight * inspectPose * 0.12;
+    o.headYaw = yaw + this.inspectWeight * inspectPose * -0.25 + scanYaw * 0.5; // weapon look-down + perimeter sweep
+    o.headPitch = pitch + this.inspectWeight * inspectPose * 0.12 + lookPitch * 0.8;
     o.blink = blink;
     o.earL = earL;
     o.earR = earR;
-    o.inspectWeight = inspectPose;
+    o.inspectWeight = this.variant === "inspect" ? inspectPose : 0;
     o.deployWeight = this.deployWeight;
+    o.armVariant = o.inspectWeight > 0.001 ? "inspect" : null;
     return o;
   }
 }

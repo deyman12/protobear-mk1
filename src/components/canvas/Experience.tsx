@@ -15,6 +15,7 @@ import { useViewMode } from "@/state/showcase";
 import { Lights } from "./Lights";
 import { Protobear } from "./Protobear";
 import { ProtobearGLB } from "./ProtobearGLB";
+import { MK0Cameo } from "./MK0Cameo";
 import { ParticleField } from "./ParticleField";
 import { DebrisField } from "./DebrisField";
 import { Atmosphere } from "./Atmosphere";
@@ -147,6 +148,8 @@ export function Experience() {
         <Suspense fallback={<Protobear character={getCharacter("warbear")} reduced={reduced} />}>
           <ProtobearGLB character={getCharacter("warbear")} reduced={reduced} />
         </Suspense>
+        {/* MK0 — the prototype, seen once per session if you're paying attention */}
+        <MK0Cameo />
         <HoloPanels quality={quality} />
         <CyberSymbols />
         <ParticleField quality={quality} reduced={reduced} />

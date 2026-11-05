@@ -1,4 +1,5 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
+import { motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
 import { osStore, useOS, type AppId, type WinState } from "./osStore";
 
@@ -47,8 +48,18 @@ export function OSWindow({
     [win.id, win.x, win.y, win.max, win.w],
   );
 
+  // window manners: a soft open blip + settle, a low tick on close
+  useEffect(() => {
+    audio.play("blip", 0.5);
+    return () => audio.play("tick", 0.6);
+  }, []);
+
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0, scale: 0.965 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
       role="dialog"
       aria-label={title}
       onPointerDown={() => osStore.focus(win.id)}
@@ -111,7 +122,7 @@ export function OSWindow({
       <div className="os-app min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {children}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
