@@ -48,7 +48,12 @@ export function SettingsApp() {
               value={Math.round(vols[b.id] * 100)}
               aria-label={`${b.label} volume`}
               onChange={(e) => set(b.id, Number(e.target.value) / 100)}
-              className="mt-1.5 w-full accent-[rgb(var(--pb-cyan))]"
+              onInput={(e) => {
+                // fill the track up to the thumb (brand HUD look)
+                (e.target as HTMLInputElement).style.setProperty("--pb-fill", `${e.currentTarget.value}%`);
+              }}
+              ref={(el) => el?.style.setProperty("--pb-fill", `${Math.round(vols[b.id] * 100)}%`)}
+              className="pb-slider mt-1.5 w-full"
             />
             <div className="text-[9px] tracking-[0.2em] text-white/25">{b.hint}</div>
           </div>

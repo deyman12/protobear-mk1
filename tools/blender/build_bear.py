@@ -169,48 +169,55 @@ def sphere(name, x, y, z, sx, sy, sz):
     return add_volume("sphere", name, (x, y, z), (sx, sy, sz))
 
 anatomy = []
-# pelvis + belly + deep chest — the bear center of mass sits forward
-anatomy.append(sphere("pelvis", 0, -0.02, 0.80 * ht, 0.26 * b, 0.24 * b, 0.22 * b))
-anatomy.append(sphere("belly", 0, 0.04, 1.00 * ht, 0.30 * b, 0.27 * b, 0.24 * b))
-anatomy.append(sphere("chest", 0, 0.10, 1.22 * ht, 0.34 * b, 0.30 * b, 0.26 * b))
-anatomy.append(sphere("upperchest", 0, 0.14, 1.38 * ht, 0.28 * b, 0.25 * b, 0.20 * b))
-# shoulder mass — bears are shoulder-heavy, kept distinct from the chest
-anatomy.append(sphere("shL", -0.34 * b, 0.02, 1.42 * ht, 0.16 * b, 0.16 * b, 0.16 * b))
-anatomy.append(sphere("shR", 0.34 * b, 0.02, 1.42 * ht, 0.16 * b, 0.16 * b, 0.16 * b))
-# neck — thick, short, hunched forward
-anatomy.append(add_volume("cyl", "neck", (0, 0.10 + hunch * 2, 1.50 * ht), (0.15 * b, 0.15 * b, 0.20 * b),
-                          rot=(math.radians(90 - hunch * 40), 0, 0)))
-# head: cranium + broad muzzle + jaw + nose + ears
-hy = 0.14 + hunch * 3; hz = 1.64 * ht
-anatomy.append(sphere("cranium", 0, hy, hz, 0.20 * b, 0.19 * b, 0.18 * b))
-anatomy.append(sphere("muzzle", 0, hy + 0.15 * b, hz - 0.04, 0.115 * b, 0.14 * b, 0.095 * b))
-anatomy.append(sphere("jaw", 0, hy + 0.10 * b, hz - 0.10, 0.09 * b, 0.11 * b, 0.05 * b))
-anatomy.append(sphere("nose", 0, hy + 0.26 * b, hz - 0.02, 0.035, 0.028, 0.028))
-anatomy.append(sphere("earL", -0.115 * b, hy - 0.03, hz + 0.14 * b, 0.052, 0.02, 0.052))
-anatomy.append(sphere("earR", 0.115 * b, hy - 0.03, hz + 0.14 * b, 0.052, 0.02, 0.052))
-# arms: slight A-pose so the limbs read as separate volumes
-armZ1, armZ2 = 1.40 * ht, 1.08 * ht
-anatomy.append(add_volume("caps", "armUpL", (-0.45 * b, 0.0, (armZ1 + armZ2) / 2), (0.10 * b, 0.10 * b, (armZ1 - armZ2) / 2), rot=(0, 0, math.radians(14))))
-anatomy.append(add_volume("caps", "armUpR", (0.45 * b, 0.0, (armZ1 + armZ2) / 2), (0.10 * b, 0.10 * b, (armZ1 - armZ2) / 2), rot=(0, 0, math.radians(-14))))
-anatomy.append(add_volume("caps", "armLoL", (-0.52 * b, 0.08, 0.88 * ht), (0.085 * b, 0.085 * b, 0.24 * ht)))
-anatomy.append(add_volume("caps", "armLoR", (0.52 * b, 0.08, 0.88 * ht), (0.085 * b, 0.085 * b, 0.24 * ht)))
-anatomy.append(sphere("pawL", -0.53 * b, 0.13, 0.66 * ht, 0.10 * b, 0.12 * b, 0.085 * b))
-anatomy.append(sphere("pawR", 0.53 * b, 0.13, 0.66 * ht, 0.10 * b, 0.12 * b, 0.085 * b))
-# legs: heavy bear thighs, full overlapping chain down to plantigrade feet
-anatomy.append(add_volume("caps", "thighL", (-0.17 * b, -0.02, 0.60 * ht), (0.15 * b, 0.14 * b, 0.20 * ht)))
-anatomy.append(add_volume("caps", "thighR", (0.17 * b, -0.02, 0.60 * ht), (0.15 * b, 0.14 * b, 0.20 * ht)))
-anatomy.append(add_volume("caps", "shinL", (-0.17 * b, 0.02, 0.24 * ht), (0.10 * b, 0.10 * b, 0.22 * ht)))
-anatomy.append(add_volume("caps", "shinR", (0.17 * b, 0.02, 0.24 * ht), (0.10 * b, 0.10 * b, 0.22 * ht)))
-anatomy.append(sphere("footL", -0.17 * b, 0.12, 0.05, 0.11 * b, 0.20 * b, 0.05))
-anatomy.append(sphere("footR", 0.17 * b, 0.12, 0.05, 0.11 * b, 0.20 * b, 0.05))
+# ---- chibi-guardian proportions: BIG head, stocky body, visible face ----
+# (matches the procedural mascot + pixel MK1 identity the project is built on)
+# pelvis + belly + deep chest — compact, top-heavy
+anatomy.append(sphere("pelvis", 0, -0.02, 0.74, 0.27, 0.25, 0.24))
+anatomy.append(sphere("belly", 0, 0.04, 0.94, 0.31, 0.29, 0.27))
+anatomy.append(sphere("chest", 0, 0.10, 1.16, 0.34, 0.31, 0.28))
+# shoulder mass — wide but distinct from the head
+anatomy.append(sphere("shL", -0.35, 0.02, 1.34, 0.17, 0.17, 0.17))
+anatomy.append(sphere("shR", 0.35, 0.02, 1.34, 0.17, 0.17, 0.17))
+# neck — short and thick, the head sits ON the torso
+anatomy.append(add_volume("cyl", "neck", (0, 0.12, 1.40), (0.17, 0.17, 0.14),
+                          rot=(math.radians(90), 0, 0)))
+# head: NEARLY SHOULDER-WIDE — the guardian read lives here
+hy = 0.18; hz = 1.60
+anatomy.append(sphere("cranium", 0, hy, hz, 0.30, 0.28, 0.27))
+anatomy.append(sphere("muzzle", 0, hy + 0.20, hz - 0.02, 0.17, 0.16, 0.13))
+anatomy.append(sphere("jaw", 0, hy + 0.14, hz - 0.09, 0.13, 0.14, 0.06))
+anatomy.append(sphere("nose", 0, hy + 0.335, hz - 0.01, 0.045, 0.035, 0.035))
+# ears: big, round, planted ON TOP — the silhouette's signature
+anatomy.append(sphere("earL", -0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095))
+anatomy.append(sphere("earR", 0.21, hy - 0.02, hz + 0.24, 0.095, 0.045, 0.095))
+# eyes: glowing emissive orbs — the mascot's soul ("expressive glowing eyes")
+# arms: A-pose with elbow + paw clearly outside the torso silhouette
+armZ1, armZ2 = 1.32, 1.04
+anatomy.append(add_volume("caps", "armUpL", (-0.47, 0.0, (armZ1 + armZ2) / 2), (0.105, 0.105, (armZ1 - armZ2) / 2), rot=(0, 0, math.radians(16))))
+anatomy.append(add_volume("caps", "armUpR", (0.47, 0.0, (armZ1 + armZ2) / 2), (0.105, 0.105, (armZ1 - armZ2) / 2), rot=(0, 0, math.radians(-16))))
+anatomy.append(add_volume("caps", "armLoL", (-0.55, 0.08, 0.86), (0.09, 0.09, 0.22)))
+anatomy.append(add_volume("caps", "armLoR", (0.55, 0.08, 0.86), (0.09, 0.09, 0.22)))
+anatomy.append(sphere("pawL", -0.57, 0.14, 0.62, 0.105, 0.13, 0.09))
+anatomy.append(sphere("pawR", 0.57, 0.14, 0.62, 0.105, 0.13, 0.09))
+# legs: stocky, weight-bearing
+anatomy.append(add_volume("caps", "thighL", (-0.17, -0.02, 0.52), (0.16, 0.15, 0.20)))
+anatomy.append(add_volume("caps", "thighR", (0.17, -0.02, 0.52), (0.16, 0.15, 0.20)))
+anatomy.append(add_volume("caps", "shinL", (-0.17, 0.02, 0.22), (0.105, 0.105, 0.20)))
+anatomy.append(add_volume("caps", "shinR", (0.17, 0.02, 0.22), (0.105, 0.105, 0.20)))
+anatomy.append(sphere("footL", -0.17, 0.13, 0.05, 0.115, 0.21, 0.05))
+anatomy.append(sphere("footR", 0.17, 0.13, 0.05, 0.115, 0.21, 0.05))
 
 body = join_and_sculpt(anatomy, "MK1_body", voxel=0.05, relax=7)
 body.data.materials.append(M_FUR)
 
-# muzzle + nose recolor (second pass: assign by proximity to muzzle center)
-# simple approach: nose gets its own small sphere kept separate
-nose = sphere("noseTip", 0, hy + 0.28 * b, hz - 0.01, 0.032, 0.026, 0.026)
+# nose: separate dark tip
+nose = sphere("noseTip", 0, hy + 0.38, hz + 0.02, 0.04, 0.03, 0.03)
 nose.data.materials.append(M_DARK)
+# eyes: separate emissive orbs (kept out of the remesh so they stay crisp)
+eyeL = sphere("eyeL", -0.105, 0.43, 1.67, 0.05, 0.05, 0.04)
+eyeR = sphere("eyeR", 0.105, 0.43, 1.67, 0.05, 0.05, 0.04)
+eyeL.data.materials.append(M_EMIT)
+eyeR.data.materials.append(M_EMIT)
 
 # ---------------------------------------------------------------- armor kit
 def link(o, mat):
@@ -218,41 +225,40 @@ def link(o, mat):
     return o
 
 armor = []
-# chest plate — layered hard plate EMBEDDED into the chest (no float)
-armor.append(link(beveled_box("plateChest", (0, 0.30 + hunch, 1.24 * ht), (0.46 * b, 0.16, 0.36 * ht), bevel=0.03), M_ARMOR))
-armor.append(link(beveled_box("plateChestLow", (0, 0.26 + hunch, 1.00 * ht), (0.38 * b, 0.13, 0.13 * ht), bevel=0.025), M_ARMOR))
+# chest plate — hard plate embedded in the chest front
+armor.append(link(beveled_box("plateChest", (0, 0.30, 1.18), (0.50, 0.16, 0.34), bevel=0.03), M_ARMOR))
+armor.append(link(beveled_box("plateChestLow", (0, 0.26, 0.96), (0.40, 0.13, 0.12), bevel=0.025), M_ARMOR))
 # emissive chest stripe
-armor.append(link(beveled_box("plateGlow", (0, 0.395 + hunch, 1.24 * ht), (0.28 * b, 0.045, 0.03), bevel=0.008), M_EMIT))
+armor.append(link(beveled_box("plateGlow", (0, 0.385, 1.18), (0.30, 0.05, 0.03), bevel=0.008), M_EMIT))
 # back frame
-armor.append(link(beveled_box("plateBack", (0, -0.22 + hunch, 1.22 * ht), (0.36 * b, 0.14, 0.34 * ht), bevel=0.02), M_TRIM))
+armor.append(link(beveled_box("plateBack", (0, -0.22, 1.16), (0.38, 0.14, 0.32), bevel=0.02), M_TRIM))
 # pauldrons — dome caps over the shoulder mass
 for sx, nm in ((-1, "L"), (1, "R")):
-    p = add_volume("sphere", f"pauldron{nm}", (sx * 0.40 * b, 0.04, 1.45 * ht), (0.165 * b, 0.16 * b, 0.14 * b))
+    p = add_volume("sphere", f"pauldron{nm}", (sx * 0.40, 0.04, 1.36), (0.17, 0.165, 0.145))
     p.data.materials.append(M_ARMOR)
     armor.append(p)
-    armor.append(link(beveled_box(f"pauldronTrim{nm}", (sx * 0.40 * b, 0.04, 1.37 * ht), (0.30 * b, 0.28 * b, 0.03), bevel=0.008), M_EMIT))
-# forearm guards
+    armor.append(link(beveled_box(f"pauldronTrim{nm}", (sx * 0.40, 0.04, 1.27), (0.30, 0.28, 0.03), bevel=0.008), M_EMIT))
+# forearm guards — hug the new forearm line
 for sx, nm in ((-1, "L"), (1, "R")):
-    g = add_volume("cyl", f"guard{nm}", (sx * 0.37 * b, 0.08, 0.94 * ht), (0.105 * b, 0.105 * b, 0.26 * ht),
+    g = add_volume("cyl", f"guard{nm}", (sx * 0.55, 0.09, 0.84), (0.105, 0.105, 0.24),
                    rot=(math.radians(4), 0, 0))
     g.data.materials.append(M_TRIM)
     armor.append(g)
 # thigh + knee plates
 for sx, nm in ((-1, "L"), (1, "R")):
-    armor.append(link(beveled_box(f"thighPlate{nm}", (sx * 0.17 * b, 0.06, 0.70 * ht), (0.16 * b, 0.18, 0.22 * ht), bevel=0.02), M_ARMOR))
-    k = add_volume("sphere", f"knee{nm}", (sx * 0.17 * b, 0.10, 0.48 * ht), (0.075 * b, 0.07, 0.06))
+    armor.append(link(beveled_box(f"thighPlate{nm}", (sx * 0.17, 0.08, 0.58), (0.18, 0.18, 0.20), bevel=0.02), M_ARMOR))
+    k = add_volume("sphere", f"knee{nm}", (sx * 0.17, 0.11, 0.38), (0.08, 0.075, 0.06))
     k.data.materials.append(M_TRIM)
     armor.append(k)
-# helmet: dome + brow + visor slot + chin guard
-hd = add_volume("sphere", "helmDome", (0, hy - 0.01, hz + 0.05), (0.20 * b, 0.19 * b, 0.15 * b))
+# helmet: skull-cap dome pushed BACK + slim visor band ABOVE the eyes so the
+# face (eyes + muzzle) stays fully readable — the cap, not a mask
+hd = add_volume("sphere", "helmDome", (0, 0.10, 1.77), (0.285, 0.235, 0.135))
 hd.data.materials.append(M_ARMOR)
 armor.append(hd)
-armor.append(link(beveled_box("helmBrow", (0, hy + 0.10 * b, hz + 0.10), (0.36 * b, 0.18 * b, 0.045), bevel=0.012), M_TRIM))
-armor.append(link(beveled_box("helmVisor", (0, hy + 0.185 * b, hz + 0.02), (0.26 * b, 0.03, 0.075), bevel=0.01), M_EMIT))
-armor.append(link(beveled_box("helmChin", (0, hy + 0.12 * b, hz - 0.12), (0.20 * b, 0.16 * b, 0.035), bevel=0.01), M_TRIM))
-# ear armor rings
+armor.append(link(beveled_box("helmVisor", (0, 0.415, 1.73), (0.36, 0.06, 0.042), bevel=0.012), M_EMIT))
+# ear armor caps — ride the new high ear positions
 for sx, nm in ((-1, "L"), (1, "R")):
-    e = add_volume("cyl", f"earGuard{nm}", (sx * 0.115 * b, hy - 0.02, hz + 0.16 * b), (0.06, 0.055, 0.02),
+    e = add_volume("cyl", f"earGuard{nm}", (sx * 0.215, 0.14, 1.86), (0.075, 0.06, 0.022),
                    rot=(math.radians(100), 0, 0))
     e.data.materials.append(M_ARMOR)
     armor.append(e)
@@ -313,7 +319,7 @@ bpy.ops.object.join()
 weapon = bpy.context.active_object
 weapon.name = f"weapon_{V['weapon']}"
 weapon.scale = (1.35, 1.35, 1.35)
-weapon.location = (0.56 * b, 0.30, 0.62 * ht)
+weapon.location = (0.58, 0.34, 0.58)
 weapon.rotation_euler = Euler((0, 0, math.radians(-6)), 'XYZ')
 
 # ---------------------------------------------------------------- rig
@@ -329,21 +335,21 @@ def bone(name, head, tail):
     eb.tail = tail
     return eb
 
-root = bone("root", (0, 0, 0), (0, 0.02, 0.9 * ht))
-spine = bone("spine", (0, 0.02, 0.9 * ht), (0, 0.06, 1.22 * ht)); spine.parent = root
-chest = bone("chest", (0, 0.06, 1.22 * ht), (0, 0.10, 1.46 * ht)); chest.parent = spine
-neck = bone("neck", (0, 0.10, 1.46 * ht), (0, hy * 0.6, 1.60 * ht)); neck.parent = chest
-head = bone("head", (0, hy * 0.6, 1.60 * ht), (0, hy + 0.05, hz + 0.05)); head.parent = neck
+root = bone("root", (0, 0, 0), (0, 0.02, 0.86))
+spine = bone("spine", (0, 0.02, 0.86), (0, 0.06, 1.12)); spine.parent = root
+chest = bone("chest", (0, 0.06, 1.12), (0, 0.10, 1.32)); chest.parent = spine
+neck = bone("neck", (0, 0.10, 1.32), (0, hy * 0.6, 1.48)); neck.parent = chest
+head = bone("head", (0, hy * 0.6, 1.48), (0, hy + 0.05, hz + 0.05)); head.parent = neck
 limbs = {}
 for sx, s in ((-1, "L"), (1, "R")):
-    sh = bone(f"shoulder{s}", (sx * 0.12 * b, 0.08, 1.42 * ht), (sx * 0.40 * b, 0.02, 1.40 * ht)); sh.parent = chest
-    ua = bone(f"upArm{s}", (sx * 0.40 * b, 0.02, 1.40 * ht), (sx * 0.52 * b, 0.06, 1.08 * ht)); ua.parent = sh
-    fa = bone(f"foreArm{s}", (sx * 0.52 * b, 0.06, 1.08 * ht), (sx * 0.53 * b, 0.12, 0.66 * ht)); fa.parent = ua
+    sh = bone(f"shoulder{s}", (sx * 0.12, 0.08, 1.32), (sx * 0.42, 0.02, 1.30)); sh.parent = chest
+    ua = bone(f"upArm{s}", (sx * 0.42, 0.02, 1.30), (sx * 0.55, 0.06, 0.98)); ua.parent = sh
+    fa = bone(f"foreArm{s}", (sx * 0.55, 0.06, 0.98), (sx * 0.57, 0.13, 0.60)); fa.parent = ua
     limbs[s] = (sh, ua, fa)
 for sx, s in ((-1, "L"), (1, "R")):
-    hip = bone(f"hip{s}", (sx * 0.10 * b, -0.02, 0.84 * ht), (sx * 0.16 * b, -0.02, 0.64 * ht)); hip.parent = spine
-    th = bone(f"thigh{s}", (sx * 0.16 * b, -0.02, 0.64 * ht), (sx * 0.16 * b, 0.0, 0.32 * ht)); th.parent = hip
-    shn = bone(f"shin{s}", (sx * 0.16 * b, 0.0, 0.32 * ht), (sx * 0.16 * b, 0.06, 0.05)); shn.parent = th
+    hip = bone(f"hip{s}", (sx * 0.10, -0.02, 0.78), (sx * 0.17, -0.02, 0.58)); hip.parent = spine
+    th = bone(f"thigh{s}", (sx * 0.17, -0.02, 0.58), (sx * 0.17, 0.0, 0.30)); th.parent = hip
+    shn = bone(f"shin{s}", (sx * 0.17, 0.0, 0.30), (sx * 0.17, 0.06, 0.05)); shn.parent = th
 bpy.ops.object.mode_set(mode='OBJECT')
 
 # parent everything to the rig with automatic weights for the body,
@@ -369,7 +375,7 @@ ATTACH = {
     "guardL": "foreArmL", "guardR": "foreArmR",
     "thighPlateL": "thighL", "thighPlateR": "thighR",
     "kneeL": "thighL", "kneeR": "thighR",
-    "helmDome": "head", "helmBrow": "head", "helmVisor": "head", "helmChin": "head",
+    "helmDome": "head", "helmVisor": "head",
     "earGuardL": "head", "earGuardR": "head",
 }
 for o in armor_group:

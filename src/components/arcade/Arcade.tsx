@@ -11,6 +11,7 @@ import { dailyStore, useDaily } from "@/state/daily";
 import { petStore } from "@/state/pet";
 import { launchIntent } from "@/state/launchIntent";
 import { DecodeText } from "@/components/ui/DecodeText";
+import { useShell } from "@/os/shell";
 import { CabinetArt } from "./CabinetArt";
 import { GameOverlay } from "./GameOverlay";
 
@@ -111,6 +112,7 @@ function DailyDirective() {
 }
 
 export function Arcade() {
+  const { embedded } = useShell();
   const [active, setActive] = useState<GameId | null>(null);
   const [hsTick, setHsTick] = useState(0);
   const progress = useProgress();
@@ -164,7 +166,7 @@ export function Arcade() {
           </p>
         </motion.div>
 
-        <DailyDirective />
+        {!embedded && <DailyDirective />}
 
         {mission && (
           <motion.div
@@ -173,7 +175,7 @@ export function Arcade() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.5 }}
-            className="relative mt-10 overflow-hidden rounded-lg border border-amber/40 bg-charcoal/70 p-6"
+            className={`relative overflow-hidden rounded-lg border border-amber/40 bg-charcoal/70 ${embedded ? "mt-3 p-4" : "mt-10 p-6"}`}
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-16 animate-sweep bg-gradient-to-b from-amber/10 to-transparent" />
             <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
@@ -196,7 +198,7 @@ export function Arcade() {
           </motion.div>
         )}
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className={embedded ? "mt-3 grid gap-3 sm:grid-cols-2" : "mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"}>
           {GAMES.map((g, i) => (
             <motion.article
               key={g.id}
@@ -205,7 +207,7 @@ export function Arcade() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="group relative flex flex-col overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 p-5 backdrop-blur-sm transition-colors hover:border-cyan/40"
+              className={`group relative flex flex-col overflow-hidden rounded-lg border border-cyan/15 bg-charcoal/60 backdrop-blur-sm transition-colors hover:border-cyan/40 ${embedded ? "p-3" : "p-5"}`}
             >
               <div className="flex items-start justify-between">
                 <Emblem id={g.id} />
@@ -215,17 +217,19 @@ export function Arcade() {
               </div>
 
               {/* live preview built from the sim's own assets (§8.6) */}
-              <div className="mt-4">
+              <div className={embedded ? "mt-2" : "mt-4"}>
                 <CabinetArt id={g.id} />
               </div>
 
-              <h3 className="mt-4 font-display text-lg font-bold tracking-wide text-white/90">{g.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>
+              <h3 className={`font-display font-bold tracking-wide text-white/90 ${embedded ? "mt-2 text-sm" : "mt-4 text-lg"}`}>{g.title}</h3>
+              {!embedded && <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>}
 
-              <div className="mt-5 flex-1 space-y-1.5 font-mono text-[11px]">
-                <div className="text-white/35">
-                  <span className="text-cyan/70">CTL</span> {g.controls}
-                </div>
+              <div className={`flex-1 space-y-1.5 font-mono text-[11px] ${embedded ? "mt-1.5" : "mt-5"}`}>
+                {!embedded && (
+                  <div className="text-white/35">
+                    <span className="text-cyan/70">CTL</span> {g.controls}
+                  </div>
+                )}
                 <div className="text-white/35">
                   <span className="text-amber/70">BEST</span>{" "}
                   <span className="text-white/70">{getHighScore(g.id).toLocaleString("en-US")}</span>
@@ -234,9 +238,9 @@ export function Arcade() {
 
               <button
               onClick={() => launchSim(g.id)}
-                className="mt-6 w-full rounded-sm border border-cyan/40 px-4 py-2.5 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgb(var(--pb-cyan) /0.25)]"
+                className={`w-full rounded-sm border border-cyan/40 font-mono text-xs tracking-[0.3em] text-cyan transition-all hover:bg-cyan/10 hover:shadow-[0_0_24px_rgb(var(--pb-cyan) /0.25)] ${embedded ? "mt-2.5 px-3 py-1.5" : "mt-6 px-4 py-2.5"}`}
               >
-                ▸ LAUNCH SIM
+                ▸ LAUNCH
               </button>
             </motion.article>
           ))}

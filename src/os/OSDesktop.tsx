@@ -29,10 +29,10 @@ function DesktopIcon({ appId, glyph, title, hint, i, badge }: { appId: AppId; gl
         osStore.open(appId);
       }}
       onMouseEnter={() => audio.play("blip", 0.4)}
-      className="group relative flex w-[76px] flex-col items-center gap-1.5 rounded-md p-2 text-center transition-colors hover:bg-white/5 focus-visible:bg-white/5"
+      className="group relative flex w-[68px] shrink-0 flex-col items-center gap-1 rounded-md p-1.5 text-center transition-colors hover:bg-white/5 focus-visible:bg-white/5"
       title={hint}
     >
-      <span className="grid h-11 w-11 place-items-center rounded-md border border-cyan/30 bg-charcoal/80 font-mono text-lg text-cyan text-glow transition-all group-hover:border-cyan/70 group-hover:shadow-[0_0_18px_rgb(var(--pb-cyan)/0.35)]">
+      <span className="grid h-10 w-10 place-items-center rounded-md border border-cyan/30 bg-charcoal/80 font-mono text-base text-cyan text-glow transition-all group-hover:border-cyan/70 group-hover:shadow-[0_0_18px_rgb(var(--pb-cyan)/0.35)]">
         {glyph}
       </span>
       {badge && (
@@ -200,12 +200,14 @@ export function OSDesktop({ onScrollMode }: { onScrollMode: () => void }) {
   return (
     <div className="fixed inset-0 z-10 overflow-hidden">
       {/* desktop icons */}
-      {/* desktop icons — below the window layer (windows start at z 11):
-          on phones a maximized app must cover the launcher */}
-      <div className="absolute left-3 top-3 z-[5] flex flex-col gap-1">
-        {APPS.map((a, i) => (
-          <DesktopIcon key={a.id} appId={a.id} glyph={a.glyph} title={a.title} hint={a.hint} i={i} badge={badges[a.id]} />
-        ))}
+      {/* desktop icons — below the window layer, scrollable when the app
+          count outgrows the viewport height */}
+      <div className="absolute bottom-14 left-2 top-2 z-[5] flex flex-col overflow-y-auto overflow-x-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex flex-col gap-0.5">
+          {APPS.map((a, i) => (
+            <DesktopIcon key={a.id} appId={a.id} glyph={a.glyph} title={a.title} hint={a.hint} i={i} badge={badges[a.id]} />
+          ))}
+        </div>
       </div>
 
       {/* identity widget only on the clean desktop — it must never collide

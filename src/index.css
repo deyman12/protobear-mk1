@@ -180,3 +180,48 @@ body,
 .os-app #archive > div > div.mt-14 { margin-top: 0; }
 /* uplink: the finale is the content, but drop the fullscreen height */
 .os-app #enter { min-height: 0; padding: 2rem 1rem; }
+
+/* ---------- OS settings sliders — branded HUD control, not the browser default ---------- */
+.os-app input[type="range"],
+input[type="range"].pb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].pb-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, rgb(var(--pb-cyan) / 0.9) var(--pb-fill, 50%), rgb(255 255 255 / 0.12) var(--pb-fill, 50%));
+  box-shadow: 0 0 8px rgb(var(--pb-cyan) / 0.25);
+}
+input[type="range"].pb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  transform: rotate(45deg);
+  background: rgb(var(--pb-cyan));
+  border: 1px solid rgb(8 9 12);
+  box-shadow: 0 0 10px rgb(var(--pb-cyan) / 0.8);
+}
+input[type="range"].pb-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+input[type="range"].pb-slider::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(var(--pb-cyan) / 0.9);
+}
+input[type="range"].pb-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(8 9 12);
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: rgb(var(--pb-cyan));
+  box-shadow: 0 0 10px rgb(var(--pb-cyan) / 0.8);
+}
