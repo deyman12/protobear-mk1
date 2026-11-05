@@ -4,13 +4,14 @@
 
 - Build: main chunk + three chunk + r3f chunk; total gzip ≈ 350 KB before the authored
   character; +2.7 MB of variant GLBs streamed once and cached by the loader.
-- **Measured (2026-11-06, renderer.info + rAF counter, live):** backdrop + skinned
-  GLB character = 105 draw calls / 31,464 triangles / 12 programs / 3 textures /
-  ~60-65 MB JS heap. With the Archive's second context open: 110 + 29 draw calls,
-  45.6k triangles combined. Life-layer frame counter ran at display refresh with the
-  skinned character, blink layer, and head tracking active — the character costs
-  nothing measurable. Estimates from the original report were too pessimistic (the
-  real figure was ~105 calls, not ~40).
+- **Measured (2026-11-06, renderer.info + rAF counter, live):** v2 skinned GLB =
+  105 draw calls / 31,464 triangles / ~60-65 MB heap. **v3 rigid-part GLB (the
+  shipped architecture) = 120 draw calls / 33,048 triangles / 10 programs /
+  ~39 MB heap** — +15 calls from ~30 rigid meshes, −21 MB heap, no skinning
+  solver. With the Archive's second context: +29 calls / 14.1k tris. Life-layer
+  frame counter ran at display refresh with tracking + blink active — the
+  character costs nothing measurable. Idle variants, blink, and the MK0 cameo
+  add no measurable cost ( cameo: 1 procedural group, transparent, session-once).
 
 ## Verified engineering behavior
 
