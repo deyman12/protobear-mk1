@@ -50,10 +50,9 @@ function GLBInstance({ url, reduced, emissive }: { url: string; reduced: boolean
     const meshes: Record<string, THREE.Mesh> = {};
     const eyeBase: Record<string, number> = {};
     cloned.traverse((o) => {
-      const sk = o as THREE.SkinnedMesh;
-      if (sk.isSkinnedMesh && sk.skeleton && !bones.head) {
-        for (const b of sk.skeleton.bones) bones[b.name] = b;
-      }
+      // v3 models are rigid bone-parented parts — bones arrive as plain
+      // nodes (no SkinnedMesh), so traverse by isBone
+      if ((o as THREE.Bone).isBone) bones[o.name] = o as THREE.Bone;
       const m = o as THREE.Mesh;
       if (m.isMesh && /^(eyeL|eyeR|earL|earR)$/.test(m.name)) {
         meshes[m.name] = m;
