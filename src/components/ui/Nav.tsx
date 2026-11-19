@@ -9,6 +9,7 @@ const LINKS = [
   { href: "#profile", label: "PROFILE" },
   { href: "#arcade", label: "ARCADE" },
   { href: "#archive", label: "ARCHIVE" },
+  { href: "#manual", label: "MANUAL" },
 ];
 
 export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
@@ -39,7 +40,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
             🐻
           </span>
           <span className="font-mono text-sm tracking-[0.3em] text-cyan">PROTOBEAR</span>
-          <span className="hidden font-mono text-xs text-white/40 sm:inline">v{USERNAME.slice(-2)}</span>
+          <span className="hidden font-mono text-xs text-white/55 sm:inline">v{USERNAME.slice(-2)}</span>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
@@ -63,7 +64,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
               if (!m) audio.play("toggle");
             }}
             onMouseEnter={() => audio.play("blip", 0.5)}
-            className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+            className="font-mono text-[10px] tracking-[0.2em] text-white/55 transition-colors hover:text-cyan"
           >
             {muted ? "[SND OFF]" : "[SND ON]"}
           </button>
@@ -78,7 +79,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
               audio.play("toggle");
             }}
             onMouseEnter={() => audio.play("blip", 0.5)}
-            className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+            className="font-mono text-[10px] tracking-[0.2em] text-white/55 transition-colors hover:text-cyan"
           >
             {music ? "[MUS ON]" : "[MUS OFF]"}
           </button>
@@ -89,7 +90,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
                 onEnterOS();
               }}
               onMouseEnter={() => audio.play("blip", 0.5)}
-              className="font-mono text-[10px] tracking-[0.2em] text-white/40 transition-colors hover:text-cyan"
+              className="font-mono text-[10px] tracking-[0.2em] text-white/55 transition-colors hover:text-cyan"
               title="PROTOBEAR OS desktop"
             >
               [ OS ]
@@ -149,7 +150,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
               setMuted(m);
               if (!m) audio.play("toggle");
             }}
-            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/50"
+            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/65"
           >
             SOUND: {muted ? "OFF" : "ON"}
           </button>
@@ -161,7 +162,7 @@ export function Nav({ onEnterOS }: { onEnterOS?: () => void }) {
               setMusic(v);
               audio.play("toggle");
             }}
-            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/50"
+            className="block py-3 font-mono text-sm tracking-[0.2em] text-white/65"
           >
             GAME MUSIC: {music ? "ON" : "OFF"}
           </button>

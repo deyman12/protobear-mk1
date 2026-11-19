@@ -5,6 +5,7 @@ import { ThreatIntelligence } from "@/components/sections/ThreatIntelligence";
 import { CharacterProfile } from "@/components/sections/CharacterProfile";
 import { Arcade } from "@/components/arcade/Arcade";
 import { SentinelArchive } from "@/components/sections/SentinelArchive";
+import { FieldManual } from "@/components/sections/FieldManual";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
 import { Terminal } from "@/components/ui/Terminal";
@@ -59,6 +60,13 @@ export const APPS: AppDef[] = [
     glyph: "▣",
     hint: "variants & bestiary",
     render: () => <SentinelArchive />,
+  },
+  {
+    id: "manual",
+    title: "FIELD MANUAL",
+    glyph: "▤",
+    hint: "twelve dossiers on the Grid",
+    render: () => <FieldManual />,
   },
   {
     id: "terminal",

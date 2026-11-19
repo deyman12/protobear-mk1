@@ -6,10 +6,37 @@ persist per browser via `localStorage`.
 
 All games share conventions:
 
-- **ESC** exits a running sim.
-- Games pause fairly while the tab is hidden (the simulation freezes).
+- **P** (or the PAUSE button) freezes a run; nothing decays while held. **ESC pauses**
+an  active run and **ESC again exits** — the second press is the confirmation.
+- Leaving the tab pauses automatically; returning never costs a run.
 - Click/tap to dismiss game-over screens and restart.
 - Difficulty ramps internally over time unless a game offers explicit levels.
+- Every sim is playable with the keyboard alone. FIREWALL ROUTING uses **arrows** to
+  move the tile cursor and **Space/Enter** to rotate.
+
+## Mastery ladder
+
+Each sim tracks completed runs and the best score, and pays XP once per mastery tier.
+Both time and skill are required: five runs with no medal does not make you adept.
+
+| Tier | Requirement | XP |
+|---|---|---|
+| CLEARED | 1 completed run | 60 |
+| ADEPT | 5 runs **and** a bronze medal or better | 150 |
+| ELITE | 15 runs **and** a silver medal or better | 400 |
+
+Progress shows as three pips on each cabinet (`MK ▮▮▯`) and in the Sentinel Archive's
+service record. Reaching ELITE in any sim unlocks the ELITE OPERATOR commendation.
+
+Scores, XP and mastery are stored in this browser's `localStorage`. They are yours —
+they are not signed, ranked or cheat-proof, and the site never claims otherwise. Clearing
+site data resets the operative.
+
+## Reading the manual
+
+The **Field Manual** app carries twelve dossiers on the Grid, the sentinels, the sectors,
+the hostiles and these five protocols. Opening a dossier for the first time pays 10 XP;
+reading all twelve unlocks ARCHIVIST. It is in the OS dock and on the scroll page.
 
 ---
 

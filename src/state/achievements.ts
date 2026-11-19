@@ -22,6 +22,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "sentinel-scholar", name: "SENTINEL SCHOLAR", hint: "Inspect a guardian variant" },
   { id: "world-walker", name: "WORLD WALKER", hint: "Change the sector theme" },
   { id: "regular", name: "REGULAR", hint: "Return to the Grid" },
+  { id: "archivist", name: "ARCHIVIST", hint: "Read every field-manual dossier" },
+  { id: "elite-operator", name: "ELITE OPERATOR", hint: "Reach ELITE mastery in any sim" },
 ];
 
 const KEY = "pbmk1:achievements";

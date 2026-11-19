@@ -1,7 +1,11 @@
 # PROTOBEAR MK1 — Defending the Digital Frontier
 
 An immersive, cinematic 3D cyber-warfare website featuring an original anthropomorphic
-bear mascot, built entirely from **procedural Three.js geometry** — no external 3D assets.
+bear mascot. PROTOBEAR is a **rigged, authored model** produced in Blender
+(`tools/blender/`) and loaded as a GLB at runtime; the procedural Three.js bear remains
+the fallback while the model streams and the base for the MK0 hologram. Every other
+visual — environments, HUD, arcade art, mascot sprite, audio — is generated in code.
+Nothing is fetched from a network.
 
 ## Stack
 React 18 · TypeScript · Three.js · @react-three/fiber · @react-three/drei · scroll-choreographed
@@ -23,9 +27,10 @@ Full public documentation lives in [`docs/`](docs/README.md):
 
 ## Features
 - **PROTOBEAR OS** — the site is a desktop: cold boot drops you onto a windowed OS over
-  the living 3D world. Seven apps (Command Deck, Threat Intel, MK1 Profile, Training
-  Sims, Sentinel Archive, Terminal, Uplink) open as draggable/minimizable windows with a
-  taskbar, dock icons and a UTC clock; the classic scroll page remains as an escape hatch.
+  the living 3D world. Eight apps (Command Deck, Threat Intel, MK1 Profile, Training
+  Sims, Sentinel Archive, Field Manual, Terminal, Uplink) open as draggable/minimizable
+  windows with a taskbar, dock icons and a UTC clock; the classic scroll page remains as
+  an escape hatch.
 - Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
   micro-movement, head tracking, idle weapon sway, weight shift).
 - **Sentinel Archive** — four switchable guardian variants (WARBEAR MK1, FROST SENTINEL,

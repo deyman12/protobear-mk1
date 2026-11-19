@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * Session-scoped (a desktop layout persisting across visits is noise).
  */
 
-export type AppId = "mission" | "intel" | "profile" | "arcade" | "archive" | "terminal" | "uplink" | "settings";
+export type AppId = "mission" | "intel" | "profile" | "arcade" | "archive" | "manual" | "terminal" | "uplink" | "settings";
 
 export interface WinState {
   id: AppId;
@@ -38,11 +38,12 @@ function set(next: Partial<OSState>) {
 }
 
 export const DEFAULT_SIZE: Record<AppId, { w: number; h: number }> = {
-  mission: { w: 780, h: 560 },
-  intel: { w: 720, h: 540 },
-  profile: { w: 760, h: 560 },
-  arcade: { w: 920, h: 640 },
-  archive: { w: 900, h: 620 },
+  mission: { w: 800, h: 620 },
+  intel: { w: 720, h: 560 },
+  profile: { w: 760, h: 580 },
+  arcade: { w: 940, h: 660 },
+  archive: { w: 900, h: 640 },
+  manual: { w: 860, h: 640 },
   terminal: { w: 560, h: 420 },
   uplink: { w: 640, h: 480 },
   settings: { w: 520, h: 480 },

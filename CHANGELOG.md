@@ -6,6 +6,37 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **Interruption safety** — every sim can be paused. **P** (or the header button) freezes
+  the run, **ESC pauses then exits**, and leaving the tab pauses automatically. Pause is
+  engine-level state, not a remount: a held run resumes exactly where it stopped. Fixes
+  WCAG 2.2.2 for all five sims.
+- **Sim mastery ladder** — CLEARED / ADEPT / ELITE per sim, requiring both completed runs
+  and a real score threshold, paid once per tier (60 / 150 / 400 XP). Three pips on each
+  cabinet and in the service record; ELITE unlocks a commendation.
+- **Field Manual** — a new OS app (and scroll page sector) with twelve dossiers on the
+  Grid, sentinels, sectors, hostiles and protocols. First read of each pays 10 XP; all
+  twelve unlock ARCHIVIST. Content lives in `src/content/manual.ts`.
+- **Accessibility pass** — informational text raised to ≥ 4.5:1 across the UI (labels at
+  white/55–65 instead of /10–/45), 8–9 px type raised to 10 px, a global `:focus-visible`
+  ring, a root polite live region for unlocks/terminal/settings, 24 px window chrome
+  targets, focus moved into the boot dialog, and `MotionConfig reducedMotion="user"` so
+  Framer Motion honours the OS setting (the blanket CSS animation kill is gone; only
+  decorative loops stop).
+- **Performance** — the five sims and the game engine now load in their own chunk on
+  launch (`React.lazy`); only WARBEAR's GLB is preloaded (other variants warm on
+  archive hover/focus), cutting first-paint model bytes from ~2.0 MB to ~0.55 MB. The
+  archive canvas renders on demand when off-screen, minimised or backgrounded, and the
+  radar sweep is a CSS animation instead of a 60 fps `setState` loop.
+- **Recovery** — the 3D error boundary can retry (two attempts) instead of staying dead;
+  a failed backdrop falls back to a static aurora.
+- **Keyboard parity** — FIREWALL ROUTING is fully playable with arrows + Space/Enter,
+  with a visible tile cursor.
+- **CI** — the Pages workflow now runs `npm run lint` and `npm test` before building.
+- **Repository hygiene** — Blender `.blend1` autosaves are ignored and untracked, the v3
+  GLB export writes to `src/assets/models`, and the duplicate copies are gone.
+- **Docs** — README no longer claims the art is entirely procedural; `reports/` is
+  labelled internal.
+
 - **Game asset & attack-effect pass** — PACKET STORM's packets are no longer anonymous
   squares: standard = glitch rhombus with a data core, fast = velocity-oriented dart with
   a thruster, tank = armored hexagon with HP pips; kills/core hits detonate with additive

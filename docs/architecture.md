@@ -71,9 +71,9 @@ The site's primary shell (brief §4): after the cold boot the visitor lands on a
 
 - `os/osStore.ts` — dependency-free window manager (`useSyncExternalStore`): open,
   focus, minimize, maximize, drag positions, z-order, staggered cascade; session-scoped.
-- `os/apps.tsx` — the registry: the seven page sections (Command Deck, Threat Intel,
-  MK1 Profile, Training Sims, Sentinel Archive, Terminal, Uplink) are rendered as app
-  windows — the *same* section components the scroll page uses, rescaled by the
+- `os/apps.tsx` — the registry: eight apps (Command Deck, Threat Intel, MK1 Profile,
+  Training Sims, Sentinel Archive, Field Manual, Terminal, Uplink) are rendered as app
+  windows — mostly the *same* section components the scroll page uses, rescaled by the
   `.os-app` CSS overrides in `index.css`.
 - `os/OSWindow.tsx` — window chrome: manual pointer-drag title bar (positions live in
   the store), focus-on-touch, min/max/close, Escape closes the focused window (suppressed
