@@ -64,6 +64,14 @@ function emit() {
   listeners.forEach((fn) => fn());
 }
 
+/** Module-level add so scoreXP keeps working when the method is detached. */
+function addXP(amount: number) {
+  if (amount <= 0) return;
+  state = { ...state, xp: state.xp + Math.round(amount) };
+  persist();
+  emit();
+}
+
 export const progressStore = {
   subscribe(fn: () => void) {
     listeners.add(fn);
@@ -74,10 +82,7 @@ export const progressStore = {
   getSnapshot: () => state,
   /** Adds XP and returns the new total. */
   addXP(amount: number) {
-    if (amount <= 0) return;
-    state = { ...state, xp: state.xp + Math.round(amount) };
-    persist();
-    emit();
+    addXP(amount);
   },
   /** Marks a mission complete — once per mission id (anti-farm). */
   completeMission(id: string, xp: number) {
@@ -99,7 +104,7 @@ export const progressStore = {
     if (s <= prev) return 0;
     const gained = Math.min(Math.ceil((s - prev) / 10), 300);
     sessionBest.set(simId, s);
-    this.addXP(gained);
+    addXP(gained);
     return gained;
   },
 };

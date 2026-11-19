@@ -1,5 +1,3 @@
-import { useEffect, useRef, useState } from "react";
-
 const BLIPS = [
   { label: "T-019", angle: 32, r: 0.7, sev: "HIGH" },
   { label: "T-023", angle: 140, r: 0.45, sev: "CRITICAL" },
@@ -7,37 +5,30 @@ const BLIPS = [
   { label: "T-047", angle: 300, r: 0.3, sev: "MODERATE" },
 ];
 
+/**
+ * Perimeter radar.
+ *
+ * The sweep used to be a 60 fps `setState` loop — the single most expensive
+ * React render source on the page (audit PERF-003). It is now one CSS rotation
+ * (`.pb-radar-sweep`), which the compositor handles without React, and the
+ * reduced-motion media query stops it entirely.
+ */
 export function RadarChart() {
-  const [sweep, setSweep] = useState(0);
-  const raf = useRef(0);
-
-  useEffect(() => {
-    let last = performance.now();
-    const loop = (now: number) => {
-      const dt = now - last;
-      last = now;
-      setSweep((s) => (s + dt * 0.05) % 360);
-      raf.current = requestAnimationFrame(loop);
-    };
-    raf.current = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf.current);
-  }, []);
-
   const R = 130;
   const C = 150;
 
   return (
     <div className="relative grid place-items-center rounded-lg border border-cyan/15 bg-charcoal/60 p-6 backdrop-blur-sm">
-      <div className="mb-4 self-start font-mono text-[10px] tracking-[0.3em] text-white/40">PERIMETER RADAR</div>
-      <svg viewBox="0 0 300 300" className="w-full max-w-[300px]">
+      <div className="mb-4 self-start font-mono text-[10px] tracking-[0.3em] text-white/55">PERIMETER RADAR</div>
+      <svg viewBox="0 0 300 300" className="w-full max-w-[300px]" role="img" aria-label="Perimeter radar: four contacts, one critical, two high, one moderate">
         {[0.33, 0.66, 1].map((f) => (
           <circle key={f} cx={C} cy={C} r={R * f} fill="none" stroke="rgb(var(--pb-cyan))" strokeOpacity={0.18} />
         ))}
         <line x1={C} y1={C - R} x2={C} y2={C + R} stroke="rgb(var(--pb-cyan))" strokeOpacity={0.12} />
         <line x1={C - R} y1={C} x2={C + R} y2={C} stroke="rgb(var(--pb-cyan))" strokeOpacity={0.12} />
 
-        {/* sweep */}
-        <g transform={`rotate(${sweep} ${C} ${C})`}>
+        {/* sweep — CSS transform, no React involvement */}
+        <g className="pb-radar-sweep">
           <defs>
             <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="rgb(var(--pb-cyan))" stopOpacity="0.35" />
@@ -64,8 +55,8 @@ export function RadarChart() {
           );
         })}
       </svg>
-      <div className="mt-4 w-full self-start font-mono text-[10px] tracking-[0.25em] text-white/35">
-        SWEEP · {Math.round(sweep)}° · 4 CONTACTS
+      <div className="mt-4 w-full self-start font-mono text-[10px] tracking-[0.25em] text-white/60">
+        SWEEP ACTIVE · 4 CONTACTS · 1 CRITICAL
       </div>
     </div>
   );

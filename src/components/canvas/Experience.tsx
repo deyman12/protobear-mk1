@@ -42,10 +42,9 @@ export function Experience() {
         : environment.id === "titan-forge"
           ? "forge"
           : "grid";
-    if (audio.muted) {
-      audio.stopAmbience();
-      return;
-    }
+    // Always record the bed, even while muted: startAmbience() stores the mode
+    // and setMuted(false) restarts it. Skipping this while muted is what made
+    // "mute → change sector → unmute" restore the old sector's bed (AUDIO-001).
     audio.startAmbience(mode);
     return () => audio.stopAmbience();
   }, [environment.id]);

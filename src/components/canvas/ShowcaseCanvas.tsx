@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -108,15 +108,44 @@ export function ShowcaseCanvas() {
   const reduced = useReducedMotion();
   const env = useEnvironmentSelection();
   const bg = useRef<THREE.Color>(null);
+  const host = useRef<HTMLDivElement>(null);
+  // The archive is a second WebGL context. Rendering it at 60 fps while the
+  // window is minimised (display:none) or the tab is hidden burns a battery
+  // for pixels nobody can see (audit 3D-003 / PERF-004). Gate on visibility.
+  const [onScreen, setOnScreen] = useState(true);
+  const [pageHidden, setPageHidden] = useState(() => typeof document !== "undefined" && document.hidden);
+  const invalidateRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setOnScreen(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.01 },
+    );
+    io.observe(el);
+    const onVis = () => setPageHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  const running = onScreen && !pageHidden;
 
   useEffect(() => {
     bg.current?.set(env.background);
+    invalidateRef.current?.(); // one frame after a theme switch while gated
   }, [env]);
 
   return (
-    <Canvas onCreated={({ gl }) => {
+    <div ref={host} className="h-full w-full">
+    <Canvas onCreated={({ gl, invalidate }) => {
           (window as unknown as Record<string, unknown>).__pbRendererShowcase = gl;
+          invalidateRef.current = invalidate;
         }}
+      frameloop={running ? "always" : "demand"}
       dpr={[1, 1.5]}
       camera={{ position: [0, 1.6, 5.4], fov: 38 }}
       gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
@@ -132,10 +161,11 @@ export function ShowcaseCanvas() {
         enablePan={false}
         minPolarAngle={0.9}
         maxPolarAngle={1.75}
-        autoRotate={!reduced}
+        autoRotate={running && !reduced}
         autoRotateSpeed={0.8}
         makeDefault
       />
     </Canvas>
+    </div>
   );
 }

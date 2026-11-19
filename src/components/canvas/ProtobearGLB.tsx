@@ -230,5 +230,16 @@ export function ProtobearGLB({
   );
 }
 
-// prewarm every variant's loader once
-Object.values(URLS).forEach((u) => useGLTF.preload(u));
+/**
+ * Warm one variant's loader. The archive calls this on hover/focus so the
+ * model a visitor is about to choose is already in flight, while the other
+ * three stay off the wire until they are actually selected (audit 3D-001:
+ * 2.0 MB of models used to load before first paint).
+ */
+export function preloadVariant(id: string) {
+  const url = URLS[id];
+  if (url) useGLTF.preload(url);
+}
+
+// The backdrop always shows WARBEAR, so that one model is worth its bytes.
+useGLTF.preload(URLS.warbear);

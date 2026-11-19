@@ -7,6 +7,7 @@ import {
 } from "@/content/characters";
 import {
   DEFAULT_ENVIRONMENT_ID,
+  ENVIRONMENTS,
   getEnvironment,
   type EnvironmentDefinition,
 } from "@/content/environments";
@@ -27,6 +28,9 @@ const ENVIRONMENT_KEY = "pbmk1:environment";
 const listeners = new Set<() => void>();
 
 const validCharacterIds = new Set(CHARACTERS.map((c) => c.id));
+// Derived from the catalog, not hardcoded: adding a sector must not silently
+// reset the stored theme to the default (audit ARCH-004).
+const validEnvironmentIds = () => new Set(ENVIRONMENTS.map((e) => e.id));
 const VIEW_KEY = "pbmk1:view";
 const VIEWS = new Set(["default", "warfront", "skyline"]);
 
@@ -50,10 +54,6 @@ let state: ShowcaseState = {
   environmentId: readValidated(ENVIRONMENT_KEY, DEFAULT_ENVIRONMENT_ID, validEnvironmentIds()),
   viewMode: readValidated(VIEW_KEY, "default", VIEWS),
 };
-
-function validEnvironmentIds(): Set<string> {
-  return new Set(["cyber-grid", "frost-zone", "shadow-domain", "titan-forge"]);
-}
 
 function emit() {
   listeners.forEach((fn) => fn());
