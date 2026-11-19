@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
 import { achievementStore } from "@/state/achievements";
@@ -6,6 +6,7 @@ import { GAMES, type GameId } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
 import { activeMission, MISSIONS } from "@/content/missions";
 import { progressStore, useProgress } from "@/state/progress";
+import { masteryStore, masteryMark, nextMastery, useMastery } from "@/state/mastery";
 import { dailyChallenge, msUntilRollover, utcDateKey } from "@/lib/daily";
 import { dailyStore, useDaily } from "@/state/daily";
 import { petStore } from "@/state/pet";
@@ -13,7 +14,20 @@ import { launchIntent } from "@/state/launchIntent";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { useShell } from "@/os/shell";
 import { CabinetArt } from "./CabinetArt";
-import { GameOverlay } from "./GameOverlay";
+
+/** Five simulations + the engine are ~2,500 LOC that nobody needs until they
+ *  press LAUNCH — split into their own chunk (audit PERF-002). */
+const GameOverlay = lazy(() =>
+  import("./GameOverlay").then((m) => ({ default: m.GameOverlay })),
+);
+
+function SimLoading() {
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center bg-void/[0.985] font-mono text-[11px] tracking-[0.35em] text-cyan" role="status">
+      ▸ SPOOLING SIMULATION…
+    </div>
+  );
+}
 
 /** Little inline SVG emblems per cabinet. */
 function Emblem({ id }: { id: GameId }) {
@@ -92,17 +106,17 @@ function DailyDirective() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-16 animate-sweep bg-gradient-to-b from-cyan/10 to-transparent" />
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
         <span className="text-cyan">DAILY DIRECTIVE — {dateKey} (UTC)</span>
-        <span className="text-white/35">RESETS IN {String(h).padStart(2, "0")}H {String(m).padStart(2, "0")}M</span>
+        <span className="text-white/55">RESETS IN {String(h).padStart(2, "0")}H {String(m).padStart(2, "0")}M</span>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display text-xl font-bold text-white/95">{ch.simName}</h3>
-          <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-white/50">
+          <p className="mt-1 font-mono text-[11px] tracking-[0.2em] text-white/65">
             OBJECTIVE: <span className="text-amber">{ch.objective}</span>
           </p>
         </div>
         <div className={`rounded-sm border px-4 py-2 font-mono text-[10px] tracking-[0.25em] ${
-          done ? "border-cyan/40 bg-cyan/10 text-cyan" : "border-white/15 text-white/40"
+          done ? "border-cyan/40 bg-cyan/10 text-cyan" : "border-white/15 text-white/55"
         }`}>
           {done ? `◆ CLEARED — +${ch.xp} XP` : `REWARD +${ch.xp} XP`}
         </div>
@@ -116,6 +130,7 @@ export function Arcade() {
   const [active, setActive] = useState<GameId | null>(null);
   const [hsTick, setHsTick] = useState(0);
   const progress = useProgress();
+  const mastery = useMastery();
   const mission = activeMission(progress.missions);
   const [missionResult, setMissionResult] = useState<string | null>(null);
 
@@ -152,7 +167,10 @@ export function Arcade() {
     <section id="arcade" className="relative px-5 py-28" data-hs-tick={hsTick}>
       <div className="mx-auto max-w-7xl">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          // inside an OS window the cards must be visible immediately — a
+          // whileInView entrance can leave the app looking empty until the
+          // visitor scrolls a window they just opened
+          initial={embedded ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.6 }}
@@ -161,7 +179,7 @@ export function Arcade() {
           <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
             <DecodeText text="The Grid doesn't sleep." delay={0.15} />
           </h2>
-          <p className="mt-4 max-w-xl text-white/50">
+          <p className="mt-4 max-w-xl text-white/65">
             Five field sims, streamed straight from MK1&apos;s neuro-helm. Fully offline —
             the simulator runs on your machine, not ours. High scores persist on this terminal.
           </p>
@@ -172,7 +190,7 @@ export function Arcade() {
         {mission && (
           <motion.div
             data-bear-card
-            initial={{ opacity: 0, y: 16 }}
+            initial={embedded ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.5 }}
@@ -181,11 +199,11 @@ export function Arcade() {
             <div className="pointer-events-none absolute inset-x-0 top-0 h-16 animate-sweep bg-gradient-to-b from-amber/10 to-transparent" />
             <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
               <span className="text-amber">MISSION BRIEFING — {mission.code}</span>
-              <span className="text-white/35">THREAT: {mission.threat}</span>
+              <span className="text-white/55">THREAT: {mission.threat}</span>
             </div>
             <h3 className="mt-3 font-display text-2xl font-bold text-white/95">{mission.name}</h3>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/55">{mission.objective}</p>
-            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1 font-mono text-[10px] tracking-[0.2em] text-white/40">
+            <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1 font-mono text-[10px] tracking-[0.2em] text-white/55">
               <span>SIM: <span className="text-cyan">{mission.simName}</span></span>
               <span>RECOMMENDED: <span className="text-cyan">{mission.recommended}</span></span>
               <span>OBJECTIVE: <span className="text-amber">{mission.metricLabel} ≥ {mission.target}</span></span>
@@ -200,11 +218,14 @@ export function Arcade() {
         )}
 
         <div className={embedded ? "mt-3 grid gap-3 sm:grid-cols-2" : "mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"}>
-          {GAMES.map((g, i) => (
+          {GAMES.map((g, i) => {
+            const rec = mastery[g.id];
+            const next = nextMastery(rec?.runs ?? 0, getHighScore(g.id), g.id);
+            return (
             <motion.article
               key={g.id}
               data-bear-card
-              initial={{ opacity: 0, y: 24 }}
+              initial={embedded ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.5, delay: i * 0.08 }}
@@ -212,7 +233,7 @@ export function Arcade() {
             >
               <div className="flex items-start justify-between">
                 <Emblem id={g.id} />
-                <span className="font-mono text-[10px] tracking-[0.3em] text-white/30">
+                <span className="font-mono text-[10px] tracking-[0.3em] text-white/55">
                   SIM-{String(i + 1).padStart(2, "0")}
                 </span>
               </div>
@@ -223,17 +244,34 @@ export function Arcade() {
               </div>
 
               <h3 className={`font-display font-bold tracking-wide text-white/90 ${embedded ? "mt-2 text-sm" : "mt-4 text-lg"}`}>{g.title}</h3>
-              {!embedded && <p className="mt-2 text-sm leading-relaxed text-white/45">{g.tagline}</p>}
+              {!embedded && <p className="mt-2 text-sm leading-relaxed text-white/60">{g.tagline}</p>}
 
               <div className={`flex-1 space-y-1.5 font-mono text-[11px] ${embedded ? "mt-1.5" : "mt-5"}`}>
                 {!embedded && (
-                  <div className="text-white/35">
+                  <div className="text-white/55">
                     <span className="text-cyan/70">CTL</span> {g.controls}
                   </div>
                 )}
-                <div className="text-white/35">
+                <div className="text-white/55">
                   <span className="text-amber/70">BEST</span>{" "}
                   <span className="text-white/70">{getHighScore(g.id).toLocaleString("en-US")}</span>
+                </div>
+                <div className="text-white/55">
+                  <span className="text-cyan/70">MK</span>{" "}
+                  <span className="text-cyan" aria-label={`Mastery ${rec?.tier ?? 0} of 3`}>
+                    {masteryMark(rec?.tier ?? 0)}
+                  </span>{" "}
+                  <span className="text-white/55">
+                    {rec?.runs ? `${rec.runs} RUN${rec.runs === 1 ? "" : "S"}` : "NOT FLOWN"}
+                  </span>
+                  {!embedded && next && (
+                    <span className="text-white/55">
+                      {" · "}
+                      {next.tier.toUpperCase()}
+                      {next.runsNeeded > 0 ? ` IN ${next.runsNeeded}` : ""}
+                      {next.scoreNeeded ? " · SCORE" : ""}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -244,11 +282,13 @@ export function Arcade() {
                 ▸ LAUNCH
               </button>
             </motion.article>
-          ))}
+            );
+          })}
         </div>
       </div>
 
       {active && (
+        <Suspense fallback={<SimLoading />}>
         <GameOverlay
           gameId={active}
           onClose={(result) => {
@@ -257,6 +297,14 @@ export function Arcade() {
               // §9.2 — score XP counts only each sim's best run per session
               const gained = progressStore.scoreXP(active, result.score);
               if (gained > 0) notes.push(`+${gained} XP`);
+              // SIM MASTERY — runs completed + skill ladder, paid once per tier
+              const best = Math.max(result.score, getHighScore(active));
+              const m = masteryStore.recordRun(active, best);
+              if (m.tierUp) {
+                progressStore.addXP(m.xp);
+                notes.push(`MASTERY ${m.tierUp.toUpperCase()} — +${m.xp} XP`);
+                if (m.tierUp === "elite") achievementStore.unlock("elite-operator");
+              }
               const def = MISSIONS.find((m) => m.sim === active);
               if (def && mission && mission.id === def.id) {
                 const value = result.metrics[def.metric] ?? 0;
@@ -294,6 +342,7 @@ export function Arcade() {
             setActive(null);
           }}
         />
+        </Suspense>
       )}
     </section>
   );

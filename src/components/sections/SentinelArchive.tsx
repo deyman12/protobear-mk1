@@ -7,10 +7,12 @@ import { ENVIRONMENTS } from "@/content/environments";
 import { showcaseStore, useShowcaseSelection } from "@/state/showcase";
 import { DecodeText } from "@/components/ui/DecodeText";
 import { ShowcaseCanvas } from "@/components/canvas/ShowcaseCanvas";
+import { preloadVariant } from "@/components/canvas/ProtobearGLB";
 import { useScreenStress, CrackLayer } from "@/components/ui/CrackOverlay";
 import { GAMES } from "@/content/games";
 import { getHighScore, HS_EVENT } from "@/games/engine";
 import { MEDAL_STYLE, medalFor, nextThreshold } from "@/state/commendations";
+import { useMastery, masteryMark } from "@/state/mastery";
 import { useProgress, clearanceProgress } from "@/state/progress";
 import { useUnlockedAchievements, ACHIEVEMENTS } from "@/state/achievements";
 import { useDiscovered } from "@/state/bestiary";
@@ -41,6 +43,7 @@ function ServiceRecord() {
   const [hsTick, setHsTick] = useState(0);
   const progress = useProgress();
   const unlocked = useUnlockedAchievements();
+  const mastery = useMastery();
   const clearance = clearanceProgress(progress.xp);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ function ServiceRecord() {
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
         <span className="text-amber">SERVICE RECORD — THIS TERMINAL</span>
         <div className="flex items-center gap-4">
-          <span className="text-white/35">
+          <span className="text-white/55">
             CLEARANCE {clearance.level} · {progress.xp.toLocaleString("en-US")} XP · {unlocked.length}/{ACHIEVEMENTS.length} COMMENDATIONS
           </span>
           <ServiceCardButton />
@@ -65,7 +68,7 @@ function ServiceRecord() {
 
       {/* clearance bar — real persisted state */}
       <div className="mt-4">
-        <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.25em] text-white/35">
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em] text-white/55">
           <span>CLEARANCE LVL {clearance.level}</span>
           <span>NEXT AT {clearance.ceil.toLocaleString("en-US")} XP</span>
         </div>
@@ -86,19 +89,20 @@ function ServiceRecord() {
           return (
             <div key={g.id} className="rounded border border-white/10 bg-void/40 px-3 py-2.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[9px] tracking-[0.2em] text-white/45">{g.title}</span>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-white/60">{g.title}</span>
                 {medal ? (
-                  <span className="font-mono text-[9px] tracking-[0.15em]" style={{ color: MEDAL_STYLE[medal].color }}>
+                  <span className="font-mono text-[10px] tracking-[0.15em]" style={{ color: MEDAL_STYLE[medal].color }}>
                     {MEDAL_STYLE[medal].glyph} {MEDAL_STYLE[medal].label}
                   </span>
                 ) : (
-                  <span className="font-mono text-[9px] tracking-[0.15em] text-white/20">— NO MEDAL</span>
+                  <span className="font-mono text-[10px] tracking-[0.15em] text-white/55">— NO MEDAL</span>
                 )}
               </div>
-              <div className="mt-1.5 font-mono text-[10px] text-white/60">
-                BEST {best.toLocaleString("en-US")}
+              <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-white/60">
+                <span>BEST {best.toLocaleString("en-US")}</span>
+                <span className="text-cyan">{masteryMark(mastery[g.id]?.tier ?? 0)}</span>
               </div>
-              <div className="font-mono text-[9px] tracking-[0.15em] text-white/25">
+              <div className="font-mono text-[10px] tracking-[0.15em] text-white/55">
                 {next ? `${next.tier.toUpperCase()} AT ${next.at.toLocaleString("en-US")}` : "ALL TIERS EARNED"}
               </div>
             </div>
@@ -114,8 +118,8 @@ function ServiceRecord() {
             <span
               key={a.id}
               title={a.hint}
-              className={`rounded-sm border px-2 py-1 font-mono text-[9px] tracking-[0.15em] ${
-                earned ? "border-amber/50 bg-amber/10 text-amber" : "border-white/10 text-white/25"
+              className={`rounded-sm border px-2 py-1 font-mono text-[10px] tracking-[0.15em] ${
+                earned ? "border-amber/50 bg-amber/10 text-amber" : "border-white/10 text-white/55"
               }`}
             >
               {earned ? `◆ ${a.name}` : `◇ ${a.name}`}
@@ -153,7 +157,7 @@ function HostileIndex() {
     <div className="mt-6 rounded-lg border border-white/10 bg-charcoal/40 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
         <span className="text-cyan">HOSTILE INDEX — CONFIRMED KILLS UNLOCK INTEL</span>
-        <span className="text-white/35">
+        <span className="text-white/55">
           {discovered.length}/{entries.length} CATALOGED
         </span>
       </div>
@@ -171,13 +175,13 @@ function HostileIndex() {
                 {known ? (
                   <PixelSprite grid={e.grid} color={e.color} scale={3} />
                 ) : (
-                  <span className="font-mono text-[9px] tracking-[0.25em] text-white/20">▒▒▒▒▒</span>
+                  <span className="font-mono text-[10px] tracking-[0.25em] text-white/55">▒▒▒▒▒</span>
                 )}
               </div>
-              <div className={`mt-2 truncate font-mono text-[9px] tracking-[0.15em] ${known ? "text-white/70" : "text-white/25"}`}>
+              <div className={`mt-2 truncate font-mono text-[10px] tracking-[0.15em] ${known ? "text-white/70" : "text-white/55"}`}>
                 {known ? e.name : "SIGNAL LOST"}
               </div>
-              <div className={`font-mono text-[8px] tracking-[0.15em] ${known ? "text-white/35" : "text-white/15"}`}>
+              <div className={`font-mono text-[10px] tracking-[0.15em] ${known ? "text-white/55" : "text-white/55"}`}>
                 {known ? `${e.pattern.toUpperCase()} · ${e.note}` : "ENGAGE IN VOID SWEEPER"}
               </div>
             </div>
@@ -211,7 +215,7 @@ export function SentinelArchive() {
           <h2 className="mt-3 font-display text-4xl font-bold sm:text-5xl">
             <DecodeText text="Choose your sentinel." delay={0.15} />
           </h2>
-          <p className="mt-4 max-w-xl text-white/50">
+          <p className="mt-4 max-w-xl text-white/65">
             Four guardian builds, four sector themes. Your environment choice re-themes the
             entire Grid behind this page; drag the dais to inspect a sentinel from every angle.
           </p>
@@ -236,12 +240,12 @@ export function SentinelArchive() {
             {near ? (
               <ShowcaseCanvas />
             ) : (
-              <div className="grid h-full place-items-center font-mono text-[10px] tracking-[0.3em] text-white/25">
+              <div className="grid h-full place-items-center font-mono text-[10px] tracking-[0.3em] text-white/55">
                 ARCHIVE FEED STANDBY…
               </div>
             )}
 
-            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.3em] text-white/35">
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.3em] text-white/55">
               DRAG TO ROTATE · 360°
             </div>
             <CrackLayer stage={crack.stage} paths={crack.paths} healing={crack.healing} />
@@ -250,7 +254,7 @@ export function SentinelArchive() {
           {/* controls */}
           <div className="flex flex-col gap-6">
             <div>
-              <div className="font-mono text-[10px] tracking-[0.35em] text-white/40">GUARDIAN VARIANT</div>
+              <div className="font-mono text-[10px] tracking-[0.35em] text-white/55">GUARDIAN VARIANT</div>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {CHARACTERS.map((c) => (
                   <button
@@ -261,7 +265,12 @@ export function SentinelArchive() {
                       achievementStore.unlock("sentinel-scholar");
                       showcaseStore.setCharacter(c.id);
                     }}
-                    onMouseEnter={() => audio.play("blip", 0.4)}
+                    onMouseEnter={() => {
+                      audio.play("blip", 0.4);
+                      preloadVariant(c.id); // start the fetch on intent, not on paint
+                    }}
+                    onFocus={() => preloadVariant(c.id)}
+                    aria-pressed={c.id === characterId}
                     className={`rounded-md border px-4 py-3 text-left transition-all ${
                       c.id === characterId
                         ? "border-cyan/60 bg-cyan/10 shadow-[0_0_24px_rgb(var(--pb-cyan) /0.15)]"
@@ -275,7 +284,7 @@ export function SentinelArchive() {
                       />
                       <span className="font-display text-sm font-bold text-white/90">{c.name}</span>
                     </div>
-                    <div className="mt-1 font-mono text-[9px] tracking-[0.25em] text-white/35">
+                    <div className="mt-1 font-mono text-[10px] tracking-[0.25em] text-white/55">
                       {c.designation} · {WEAPON_LABEL[c.weapon]}
                     </div>
                   </button>
@@ -284,7 +293,7 @@ export function SentinelArchive() {
             </div>
 
             <div>
-              <div className="font-mono text-[10px] tracking-[0.35em] text-white/40">SECTOR THEME</div>
+              <div className="font-mono text-[10px] tracking-[0.35em] text-white/55">SECTOR THEME</div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {ENVIRONMENTS.map((e) => (
                   <button
@@ -298,7 +307,7 @@ export function SentinelArchive() {
                     className={`flex items-center gap-2 rounded-sm border px-3 py-2 font-mono text-[10px] tracking-[0.2em] transition-all ${
                       e.id === environmentId
                         ? "border-cyan/60 bg-cyan/10 text-cyan"
-                        : "border-white/10 bg-charcoal/50 text-white/50 hover:border-cyan/35"
+                        : "border-white/10 bg-charcoal/50 text-white/65 hover:border-cyan/35"
                     }`}
                   >
                     <span
@@ -326,7 +335,7 @@ export function SentinelArchive() {
               </div>
               <h3 className="mt-3 font-display text-2xl font-bold">{character.name}</h3>
               <p className="mt-3 text-sm leading-relaxed text-white/55">{character.description}</p>
-              <p className="mt-4 font-mono text-[10px] tracking-[0.2em] text-white/35">
+              <p className="mt-4 font-mono text-[10px] tracking-[0.2em] text-white/55">
                 HOME SECTOR:{" "}
                 <button
                   onClick={() => {

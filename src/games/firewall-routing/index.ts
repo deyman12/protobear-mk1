@@ -160,6 +160,10 @@ export const createFirewallRouting: GameFactory = (onHud) => {
   };
   newLevel(state, 1);
 
+  // Keyboard cursor (audit A11Y-003): arrows move, Space/Enter rotates. The
+  // pointer still does both in one gesture.
+  const cursor = { x: Math.floor(COLS / 2), y: MID };
+
   const status = () => `LV ${state.level} // SERVERS ${state.energized.filter(Boolean).length}/3`;
   const push = () => onHud({ score, best, status: status(), hp: state.time / state.timeMax, over, record, metrics: { level: state.level } });
 
@@ -180,21 +184,36 @@ export const createFirewallRouting: GameFactory = (onHud) => {
       RED = f.palette.hostile;
       const { cell, bx, by } = geometry(f);
 
+      const dx = f.taps.has("arrowleft") ? -1 : f.taps.has("arrowright") ? 1 : 0;
+      const dy = f.taps.has("arrowup") ? -1 : f.taps.has("arrowdown") ? 1 : 0;
+      if ((dx || dy) && started && !over) {
+        cursor.x = Math.max(0, Math.min(COLS - 1, cursor.x + dx));
+        cursor.y = Math.max(0, Math.min(ROWS - 1, cursor.y + dy));
+        f.sfx.play("tick", 0.5);
+      }
+      const rotateKey = f.taps.has(" ") || f.taps.has("enter");
+
       if (!started) {
-        if (f.pointer.pressed || f.keys.has("enter") || f.taps.size > 0) {
+        if (f.pointer.pressed || rotateKey || f.taps.size > 0) {
           started = true;
           f.sfx.play("click");
         }
       } else if (!over && !state.won) {
-        // ---- rotate on click ----
+        // ---- rotate on click / keyboard ----
+        let rotate = rotateKey;
         if (f.pointer.pressed) {
           const gx = Math.floor((f.pointer.x - bx) / cell);
           const gy = Math.floor((f.pointer.y - by) / cell);
           if (gx >= 0 && gx < COLS && gy >= 0 && gy < ROWS) {
-            const t = at(state, gx, gy);
-            t.rot = (t.rot + 1) % 4;
-            f.sfx.play("clack", 0.8);
+            cursor.x = gx;
+            cursor.y = gy;
+            rotate = true;
           }
+        }
+        if (rotate) {
+          const t = at(state, cursor.x, cursor.y);
+          t.rot = (t.rot + 1) % 4;
+          f.sfx.play("clack", 0.8);
         }
         // ---- timer ----
         state.time -= dt;
@@ -375,6 +394,22 @@ export const createFirewallRouting: GameFactory = (onHud) => {
         }
       }
 
+      // keyboard focus ring — always visible while the matrix is live, so
+      // keyboard players can see which tile Space will turn
+      if (started && !over && !state.won) {
+        const kx = bx + cursor.x * cell;
+        const ky = by + cursor.y * cell;
+        ctx.save();
+        ctx.strokeStyle = AMBER;
+        ctx.shadowColor = AMBER;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.lineDashOffset = -f.t * 24;
+        ctx.strokeRect(kx + 2, ky + 2, cell - 4, cell - 4);
+        ctx.restore();
+      }
+
       // core → first column feed pipe
       ctx.save();
       ctx.strokeStyle = CYAN;
@@ -409,7 +444,7 @@ export const createFirewallRouting: GameFactory = (onHud) => {
         ctx.fillRect(0, 0, w, h);
         monoText(ctx, "FIREWALL ROUTING", w / 2, h * 0.34, 26, CYAN, "center", 16);
         monoText(ctx, "ROTATE THE TILES — FEED ALL THREE SERVERS FROM THE CORE", w / 2, h * 0.34 + 32, 13, AMBER);
-        monoText(ctx, "CLICK A TILE TO ROTATE · DATA FLOWS THE MOMENT A PATH IS VALID", w / 2, h * 0.34 + 54, 11, "rgba(232,236,241,0.6)");
+        monoText(ctx, "CLICK A TILE · OR ARROWS + SPACE · DATA FLOWS THE MOMENT A PATH IS VALID", w / 2, h * 0.34 + 54, 11, "rgba(232,236,241,0.75)");
         const a = 0.5 + 0.5 * Math.sin(f.t * 5);
         ctx.save();
         ctx.globalAlpha = a;

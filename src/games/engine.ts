@@ -35,6 +35,14 @@ export interface Game {
 }
 export type GameFactory = (onHud: (h: Partial<GameHud>) => void) => Game;
 
+/** Handle returned by startCanvasGame — the overlay owns pause and teardown. */
+export interface GameHandle {
+  stop(): void;
+  /** Freezes simulation and input; the canvas keeps its last frame. */
+  setPaused(paused: boolean): void;
+  isPaused(): boolean;
+}
+
 /* ---------------------------------- helpers --------------------------------- */
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -113,6 +121,15 @@ export function submitScore(id: string, score: number): boolean {
 /* ----------------------------------- loop ------------------------------------ */
 
 const PREVENT = new Set([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
+const MODIFIERS = new Set(["shift", "control", "alt", "meta", "capslock", "tab"]);
+
+/** True when a keystroke belongs to a text field, not the simulation. */
+function isEditable(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable;
+}
 
 /**
  * Mounts a game on a canvas: DPR-crisp sizing, pointer/keyboard input,
@@ -122,9 +139,9 @@ export function startCanvasGame(
   canvas: HTMLCanvasElement,
   create: GameFactory,
   onHud: (h: Partial<GameHud>) => void,
-): () => void {
+): GameHandle {
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) return () => undefined;
+  if (!ctx) return { stop: () => undefined, setPaused: () => undefined, isPaused: () => false };
 
   const keys = new Set<string>();
   let taps = new Set<string>();
@@ -138,6 +155,7 @@ export function startCanvasGame(
   let t = 0;
   let shake = 0;
   let hidden = document.hidden;
+  let paused = false;
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -181,10 +199,14 @@ export function startCanvasGame(
   const game = create(onHud);
 
   const onKeyDown = (e: KeyboardEvent) => {
+    // never fight a real text field (the typing sim's mobile host input)
+    if (isEditable(e.target)) return;
     const k = e.key.toLowerCase();
     if (PREVENT.has(k) || (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) e.preventDefault();
     keys.add(k);
-    if (!e.repeat) taps.add(k);
+    // modifiers are not gameplay taps: Tab/Shift must not start a run
+    // (audit GAME-003). Space/arrows still count because sft/meta are absent.
+    if (!e.repeat && !MODIFIERS.has(k)) taps.add(k);
     if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) typed += k;
   };
   const onTypeEvent = (e: Event) => {
@@ -236,9 +258,13 @@ export function startCanvasGame(
 
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    // freeze simulation while hidden — no unfair deaths, no dt explosion
-    if (hidden) {
+    // freeze simulation while hidden or paused — no unfair deaths, no dt
+    // explosion, and no keypress queued from the pause screen
+    if (hidden || paused) {
       last = now;
+      taps = new Set();
+      typed = "";
+      pointer.pressed = false;
       return;
     }
     let dt = (now - last) / 1000;
@@ -271,17 +297,24 @@ export function startCanvasGame(
   };
   raf = requestAnimationFrame(loop);
 
-  return () => {
-    cancelAnimationFrame(raf);
-    ro.disconnect();
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
-    window.removeEventListener("pbmk1:type", onTypeEvent);
-    canvas.removeEventListener("pointermove", onMove);
-    canvas.removeEventListener("pointerdown", onDown);
-    canvas.removeEventListener("pointerup", onUp);
-    canvas.removeEventListener("pointerleave", onLeave);
-    document.removeEventListener("visibilitychange", onVis);
-    game.dispose?.();
+  return {
+    stop() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("pbmk1:type", onTypeEvent);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("visibilitychange", onVis);
+      game.dispose?.();
+    },
+    setPaused(next: boolean) {
+      paused = next;
+      last = performance.now();
+    },
+    isPaused: () => paused,
   };
 }
