@@ -38,7 +38,7 @@ function DesktopIcon({ appId, glyph, title, hint, i, badge }: { appId: AppId; gl
       {badge && (
         <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-blink rounded-full bg-amber shadow-[0_0_8px_rgb(var(--pb-amber))]" />
       )}
-      <span className="font-mono text-[8px] leading-tight tracking-[0.18em] text-white/55 group-hover:text-white/85">
+      <span className="font-mono text-[10px] leading-tight tracking-[0.18em] text-white/55 group-hover:text-white/85">
         {title}
       </span>
     </motion.button>
@@ -87,7 +87,7 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
               className={`shrink-0 rounded-sm border px-2.5 py-1 transition-colors ${
                 focused === w.id && !w.min
                   ? "border-cyan/50 bg-cyan/10 text-cyan"
-                  : "border-white/10 text-white/45 hover:border-cyan/35 hover:text-white/75"
+                  : "border-white/10 text-white/60 hover:border-cyan/35 hover:text-white/75"
               } ${w.min ? "opacity-70" : ""}`}
             >
               {app.glyph} {app.title}
@@ -103,7 +103,7 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
           setMuted(audio.toggleMuted());
           if (!audio.muted) audio.play("toggle");
         }}
-        className="shrink-0 text-white/40 transition-colors hover:text-cyan"
+        className="shrink-0 text-white/55 transition-colors hover:text-cyan"
       >
         {muted ? "[SND OFF]" : "[SND ON]"}
       </button>
@@ -115,7 +115,7 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
           setMusic(audio.musicEnabled);
           audio.play("toggle");
         }}
-        className="hidden shrink-0 text-white/40 transition-colors hover:text-cyan sm:inline"
+        className="hidden shrink-0 text-white/55 transition-colors hover:text-cyan sm:inline"
       >
         {music ? "[MUS ON]" : "[MUS OFF]"}
       </button>
@@ -136,7 +136,7 @@ function Taskbar({ onScrollMode }: { onScrollMode: () => void }) {
       >
         ⇄ SCROLL
       </button>
-      <span className="hidden shrink-0 text-white/40 md:inline">
+      <span className="hidden shrink-0 text-white/55 md:inline">
         {now.toISOString().slice(11, 19)} UTC
       </span>
     </div>
@@ -160,7 +160,7 @@ function HeroWidget() {
         <br />
         DIGITAL FRONTIER.
       </h1>
-      <p className="mt-3 font-mono text-[11px] tracking-[0.3em] text-white/40">SMALL BEAR. MASSIVE FIREWALL.</p>
+      <p className="mt-3 font-mono text-[11px] tracking-[0.3em] text-white/55">SMALL BEAR. MASSIVE FIREWALL.</p>
       <button
         onClick={() => {
           audio.play("deploy", 0.8);

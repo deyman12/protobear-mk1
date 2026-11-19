@@ -106,7 +106,7 @@ function ServiceCardModal({
           className="w-full rounded-lg border border-cyan/30 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)]"
         />
         <div className="mt-4 flex items-center justify-between">
-          <span className="font-mono text-[10px] tracking-[0.25em] text-white/35">
+          <span className="font-mono text-[10px] tracking-[0.25em] text-white/55">
             RENDERED LOCALLY · THIS TERMINAL&apos;S STATE
           </span>
           <div className="flex gap-2">

@@ -37,14 +37,14 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.4 }}
-          className="mt-16 flex items-center gap-3 font-mono text-[11px] tracking-[0.3em] text-white/35"
+          className="mt-16 flex items-center gap-3 font-mono text-[11px] tracking-[0.3em] text-white/55"
         >
           <span className="inline-block h-2 w-2 animate-blink rounded-full bg-cyan" />
           SYSTEM ONLINE
         </motion.div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.4em] text-white/30">
+      <div className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-[0.4em] text-white/55">
         SCROLL TO ENGAGE ▼
       </div>
     </section>

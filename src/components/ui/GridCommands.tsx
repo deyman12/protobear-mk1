@@ -183,7 +183,7 @@ export function useContextMenu(onChangeView: (v: ViewMode) => void) {
         style={{ left: pos.x, top: pos.y }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-cyan/15 px-3 py-2 text-[9px] tracking-[0.3em] text-cyan/60">
+        <div className="border-b border-cyan/15 px-3 py-2 text-[10px] tracking-[0.3em] text-cyan/60">
           GRID COMMAND
         </div>
         <button
@@ -232,7 +232,7 @@ export function useContextMenu(onChangeView: (v: ViewMode) => void) {
                   onChangeView(id);
                   setOpen(false);
                 }}
-                className="block w-full px-5 py-2 text-left text-white/50 transition-colors hover:bg-cyan/10 hover:text-cyan"
+                className="block w-full px-5 py-2 text-left text-white/65 transition-colors hover:bg-cyan/10 hover:text-cyan"
               >
                 {label}
               </button>
@@ -247,12 +247,12 @@ export function useContextMenu(onChangeView: (v: ViewMode) => void) {
               setSwarmCleanup(null);
               setOpen(false);
             }}
-            className="block w-full border-t border-cyan/10 px-3 py-2.5 text-left text-white/40 transition-colors hover:bg-cyan/10 hover:text-white/70"
+            className="block w-full border-t border-cyan/10 px-3 py-2.5 text-left text-white/55 transition-colors hover:bg-cyan/10 hover:text-white/70"
           >
             ✕ DISPERSE THE BEARS
           </button>
         )}
-        <div className="border-t border-cyan/10 px-3 py-1.5 text-[8px] tracking-[0.25em] text-white/25">
+        <div className="border-t border-cyan/10 px-3 py-1.5 text-[10px] tracking-[0.25em] text-white/55">
           PROTOBEAR COMMAND v1.0
         </div>
       </div>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { MouseProvider } from "@/hooks/useMouse";
 import { Experience } from "@/components/canvas/Experience";
 import { CanvasErrorBoundary } from "@/components/ui/CanvasErrorBoundary";
@@ -7,6 +8,7 @@ import { CustomCursor } from "@/components/ui/CustomCursor";
 import { useContextMenu } from "@/components/ui/GridCommands";
 import { showcaseStore } from "@/state/showcase";
 import { AchievementToasts } from "@/components/ui/AchievementToasts";
+import { LiveRegion } from "@/components/ui/LiveRegion";
 import { achievementStore } from "@/state/achievements";
 import { useEnvironmentSelection } from "@/state/showcase";
 import { Nav } from "@/components/ui/Nav";
@@ -18,6 +20,7 @@ import { ThreatIntelligence } from "@/components/sections/ThreatIntelligence";
 import { CharacterProfile } from "@/components/sections/CharacterProfile";
 import { Arcade } from "@/components/arcade/Arcade";
 import { SentinelArchive } from "@/components/sections/SentinelArchive";
+import { FieldManual } from "@/components/sections/FieldManual";
 import { FinalSection } from "@/components/sections/FinalSection";
 import { Footer } from "@/components/sections/Footer";
 import { OSDesktop } from "@/os/OSDesktop";
@@ -36,6 +39,15 @@ export default function App() {
   const [ready, setReady] = useState(false);
   // first visit of the session gets the cold boot; afterwards straight in
   const [canvasKey, setCanvasKey] = useState(0);
+  // A transient GPU failure gets two automatic retries. After that the page
+  // keeps its static aurora instead of flashing a dead canvas forever.
+  const failures = useRef(0);
+  const onCanvasError = useCallback(() => {
+    if (failures.current >= 2) return;
+    failures.current += 1;
+    console.warn("[PROTOBEAR] remounting the 3D backdrop…");
+    window.setTimeout(() => setCanvasKey((k) => k + 1), 1800);
+  }, []);
   // PROTOBEAR OS desktop is the primary shell; the scroll page is the escape hatch
   const [mode, setMode] = useState<ShellMode>(initialMode);
   const [booted, setBooted] = useState(() => {
@@ -101,18 +113,17 @@ export default function App() {
 
   return (
     <MouseProvider>
+      {/* Framer Motion animations honour the OS reduced-motion setting instead
+          of running regardless (audit A11Y-005). Opacity changes stay. */}
+      <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-void text-white/90">
+        <LiveRegion />
         {/* Fixed 3D backdrop — content scrolls above it */}
         <div
           aria-hidden="true"
           className={`fixed inset-0 -z-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}
         >
-          <CanvasErrorBoundary
-            onError={() => {
-              console.warn("[PROTOBEAR] remounting the 3D backdrop in 2.5s…");
-              window.setTimeout(() => setCanvasKey((k) => k + 1), 2500);
-            }}
-          >
+          <CanvasErrorBoundary resetKey={canvasKey} onError={onCanvasError}>
             <Experience key={canvasKey} />
           </CanvasErrorBoundary>
         </div>
@@ -143,11 +154,13 @@ export default function App() {
             <CharacterProfile />
             <Arcade />
             <SentinelArchive />
+            <FieldManual />
             <FinalSection />
             <Footer />
           </main>
         ) : null}
       </div>
+      </MotionConfig>
     </MouseProvider>
   );
 }

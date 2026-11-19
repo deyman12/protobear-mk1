@@ -77,7 +77,7 @@ export function OSWindow({
         onPointerDown={onTitlePointerDown}
         onDoubleClick={() => osStore.toggleMax(win.id)}
         className={`flex shrink-0 cursor-grab items-center justify-between gap-2 border-b px-3 py-2 font-mono text-[10px] tracking-[0.25em] active:cursor-grabbing ${
-          active ? "border-cyan/30 bg-charcoal/90 text-cyan" : "border-white/10 bg-charcoal/70 text-white/45"
+          active ? "border-cyan/30 bg-charcoal/90 text-cyan" : "border-white/10 bg-charcoal/70 text-white/60"
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -91,7 +91,7 @@ export function OSWindow({
               audio.play("tick");
               osStore.toggleMin(win.id);
             }}
-            className="grid h-5 w-5 place-items-center rounded-sm border border-white/15 text-white/50 hover:border-amber/60 hover:text-amber"
+            className="grid h-6 w-6 place-items-center rounded-sm border border-white/15 text-white/65 hover:border-amber/60 hover:text-amber"
           >
             —
           </button>
@@ -101,7 +101,7 @@ export function OSWindow({
               audio.play("tick");
               osStore.toggleMax(win.id);
             }}
-            className="grid h-5 w-5 place-items-center rounded-sm border border-white/15 text-white/50 hover:border-cyan/60 hover:text-cyan"
+            className="grid h-6 w-6 place-items-center rounded-sm border border-white/15 text-white/65 hover:border-cyan/60 hover:text-cyan"
           >
             ▢
           </button>
@@ -111,7 +111,7 @@ export function OSWindow({
               audio.play("toggle");
               osStore.close(win.id);
             }}
-            className="grid h-5 w-5 place-items-center rounded-sm border border-white/15 text-white/50 hover:border-[#ff5b5b]/60 hover:text-[#ff5b5b]"
+            className="grid h-6 w-6 place-items-center rounded-sm border border-white/15 text-white/65 hover:border-[#ff5b5b]/60 hover:text-[#ff5b5b]"
           >
             ✕
           </button>

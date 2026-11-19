@@ -36,10 +36,11 @@ export function HudOverlay() {
 
       {!reduced && (
         <>
-          <span className="absolute left-1/2 top-4 -translate-x-1/2 text-amber/70">◈ OPTICAL FEED // LIVE ◈</span>
+          {/* centred chrome is desktop-only: at 390 px it collided with the nav */}
+          <span className="absolute left-1/2 top-4 hidden -translate-x-1/2 text-amber/70 sm:block">◈ OPTICAL FEED // LIVE ◈</span>
 
           {/* live telemetry — tucked under the nav so it never collides with DEPLOY */}
-          <span className="absolute right-12 top-[76px] text-right leading-4 text-white/35">
+          <span className="absolute right-12 top-[76px] text-right leading-4 text-white/55">
             <span className="block text-cyan/60">{pkts.toLocaleString("en-US")} PKT/S</span>
             <span className="block">SESSION {mm}:{ss}</span>
           </span>
@@ -47,14 +48,14 @@ export function HudOverlay() {
           {/* threat ticker — desktop only (collides with the channel tag on mobile) */}
           <span
             key={tick}
-            className="pb-ticker absolute bottom-4 left-12 hidden text-white/45 sm:block"
+            className="pb-ticker absolute bottom-4 left-12 hidden text-white/60 sm:block"
           >
             <span style={{ color: threat.severity === "CRITICAL" ? "#ff5b5b" : "rgb(var(--pb-amber))" }}>▲</span>{" "}
             {threat.id} <span className="text-cyan/70">{threat.name}</span> — {threat.status.toLowerCase()} ·{" "}
-            <span className="text-white/30">MK1 ON IT</span>
+            <span className="text-white/55">MK1 ON IT</span>
           </span>
 
-          <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/40">
+          <span className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 text-white/55 sm:block">
             {USERNAME} // SECURE CHANNEL
           </span>
         </>

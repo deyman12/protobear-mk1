@@ -30,7 +30,7 @@ import { useShell } from "@/os/shell";
 function StatCell({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="rounded border border-white/10 bg-void/40 px-3 py-2.5">
-      <div className="font-mono text-[9px] tracking-[0.25em] text-white/35">{label}</div>
+      <div className="font-mono text-[10px] tracking-[0.25em] text-white/55">{label}</div>
       <div className={`mt-1 font-display text-xl font-bold ${accent ? "text-amber" : "text-white/90"}`}>{value}</div>
     </div>
   );
@@ -73,7 +73,7 @@ function CommandDeckBody() {
           />
           <div>
             <div className="font-display text-base font-bold text-white/95">{character.name}</div>
-            <div className="font-mono text-[9px] tracking-[0.25em] text-white/40">
+            <div className="font-mono text-[10px] tracking-[0.25em] text-white/55">
               {character.designation} · SECTOR: {environment.name}
             </div>
           </div>
@@ -87,7 +87,7 @@ function CommandDeckBody() {
       <div className="rounded-lg border border-white/10 bg-charcoal/50 px-5 py-4">
         <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em]">
           <span className="text-cyan">CLEARANCE LVL {clearance.level}</span>
-          <span className="text-white/35">
+          <span className="text-white/55">
             {progress.xp.toLocaleString("en-US")} XP · NEXT AT {clearance.ceil.toLocaleString("en-US")}
           </span>
         </div>
@@ -100,13 +100,13 @@ function CommandDeckBody() {
       {mission ? (
         <div className="relative overflow-hidden rounded-lg border border-amber/40 bg-charcoal/70 p-5">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-14 animate-sweep bg-gradient-to-b from-amber/10 to-transparent" />
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.3em]">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.3em]">
             <span className="text-amber">ACTIVE MISSION — {mission.code}</span>
-            <span className="text-white/35">THREAT: {mission.threat}</span>
+            <span className="text-white/55">THREAT: {mission.threat}</span>
           </div>
           <h3 className="mt-2 font-display text-lg font-bold text-white/95">{mission.name}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-white/55">{mission.objective}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[9px] tracking-[0.2em] text-white/40">
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 font-mono text-[10px] tracking-[0.2em] text-white/55">
             <span>SIM: <span className="text-cyan">{mission.simName}</span></span>
             <span>OBJECTIVE: <span className="text-amber">{mission.metricLabel} ≥ {mission.target}</span></span>
             <span>REWARD: <span className="text-amber">+{mission.xp} XP</span></span>
@@ -127,9 +127,9 @@ function CommandDeckBody() {
 
       {/* daily directive — today's seeded challenge */}
       <div className={`rounded-lg border p-4 ${dailyDone ? "border-cyan/25 bg-charcoal/40" : "border-cyan/40 bg-charcoal/60"}`}>
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.3em]">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.3em]">
           <span className="text-cyan">DAILY DIRECTIVE — {ch.simName}</span>
-          <span className={dailyDone ? "text-cyan" : "text-white/35"}>{dailyDone ? "◆ CLEARED TODAY" : "PENDING"}</span>
+          <span className={dailyDone ? "text-cyan" : "text-white/55"}>{dailyDone ? "◆ CLEARED TODAY" : "PENDING"}</span>
         </div>
         <div className="mt-1.5 font-mono text-[11px] tracking-[0.15em] text-white/60">
           {ch.objective} · <span className="text-amber">+{ch.xp} XP</span>
@@ -146,14 +146,14 @@ function CommandDeckBody() {
 
       {/* world lore — clearly labeled, static, no fake-live pretense */}
       <div className="rounded-lg border border-white/10 bg-charcoal/40 px-5 py-4">
-        <div className="flex items-center justify-between font-mono text-[9px] tracking-[0.3em] text-white/30">
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.3em] text-white/55">
           <span>GRID VITALS — RECORDED LORE · CYCLE 7741</span>
-          <span className="text-white/20">NOT TELEMETRY</span>
+          <span className="text-white/55">NOT TELEMETRY</span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label}>
-              <div className="font-mono text-[9px] tracking-[0.2em] text-white/35">{s.label.toUpperCase()}</div>
+              <div className="font-mono text-[10px] tracking-[0.2em] text-white/55">{s.label.toUpperCase()}</div>
               <div className="font-display text-base font-bold text-white/60">
                 {s.value.toLocaleString("en-US")}
                 {s.suffix}

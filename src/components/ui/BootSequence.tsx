@@ -26,7 +26,7 @@ const LINES: { text: string; delay?: number; tone?: "cyan" | "amber" | "dim" }[]
 ];
 
 const toneClass = (tone?: string) =>
-  tone === "amber" ? "text-amber" : tone === "cyan" ? "text-cyan" : tone === "dim" ? "text-white/30" : "text-white/55";
+  tone === "amber" ? "text-amber" : tone === "cyan" ? "text-cyan" : tone === "dim" ? "text-white/55" : "text-white/55";
 
 /** Living backdrop for the boot: drifting stars + a slow radar sweep, so the
  *  cold boot happens IN the Grid instead of on a dead black screen. */
@@ -114,6 +114,8 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
   const [current, setCurrent] = useState("");
   const [leaving, setLeaving] = useState(false);
   const timers = useRef<number[]>([]);
+  const enterRef = useRef<HTMLButtonElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   const finish = useCallback(() => {
     try {
@@ -173,6 +175,13 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
   }, [leaving, finish]);
 
   const ready = doneLines.length >= LINES.length;
+
+  // Move focus into the dialog so keyboard and screen-reader users are inside
+  // the boot sequence rather than on the page behind it (audit A11Y-007).
+  useEffect(() => {
+    if (ready) enterRef.current?.focus();
+    else skipRef.current?.focus();
+  }, [ready]);
   const progress = Math.min(1, doneLines.length / LINES.length + (current ? 0.5 / LINES.length : 0));
 
   return (
@@ -219,6 +228,7 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
             className="mt-10 flex flex-col items-center gap-4"
           >
             <button
+              ref={enterRef}
               onClick={(e) => {
                 e.stopPropagation();
                 finish();
@@ -228,16 +238,28 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
             >
               ▸ ENTER THE GRID
             </button>
-            <span className="text-[10px] tracking-[0.3em] text-white/30">
+            <span className="text-[10px] tracking-[0.3em] text-white/55">
               SOUND ONLINE · ESC TO SKIP
             </span>
           </motion.div>
         )}
       </div>
 
+      {/* an always-present, keyboard-reachable way out of the cold boot */}
+      <button
+        ref={skipRef}
+        onClick={(e) => {
+          e.stopPropagation();
+          finish();
+        }}
+        className="absolute right-5 top-5 border border-cyan/30 px-3 py-1.5 font-mono text-[10px] tracking-[0.3em] text-cyan/80 transition-colors hover:bg-cyan/10"
+      >
+        SKIP BOOT »
+      </button>
+
       {/* progress rail */}
       <div className="mx-auto mb-8 w-full max-w-2xl px-6">
-        <div className="flex items-center justify-between pb-2 text-[10px] tracking-[0.3em] text-white/30">
+        <div className="flex items-center justify-between pb-2 text-[10px] tracking-[0.3em] text-white/55">
           <span>BOOTING…</span>
           <span>{Math.round(progress * 100)}%</span>
         </div>

@@ -475,19 +475,19 @@ function CompanionCard({ onClose }: { onClose: () => void }) {
         <button
           onClick={onClose}
           aria-label="Close companion card"
-          className="text-white/40 hover:text-white"
+          className="text-white/55 hover:text-white"
         >
           ✕
         </button>
       </div>
-      <div className="mt-3 flex items-center justify-between text-[10px] tracking-[0.2em] text-white/50">
+      <div className="mt-3 flex items-center justify-between text-[10px] tracking-[0.2em] text-white/65">
         <span>BOND LVL {bp.level}</span>
         <span>{pet.bond} XP</span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/5">
         <div className="h-full rounded-full bg-amber shadow-[0_0_10px_rgb(var(--pb-amber))]" style={{ width: `${pct}%` }} />
       </div>
-      <div className="mt-1 text-[9px] tracking-[0.15em] text-white/30">
+      <div className="mt-1 text-[10px] tracking-[0.15em] text-white/55">
         {next ? `NEXT GEAR AT LVL ${next}` : "MAX BOND — HE'D DIE FOR YOU"}
       </div>
 
@@ -502,26 +502,26 @@ function CompanionCard({ onClose }: { onClose: () => void }) {
         className={`mt-3 w-full rounded-sm border px-3 py-2 text-[10px] tracking-[0.25em] transition-all ${
           pet.treats > 0
             ? "border-amber/50 text-amber hover:bg-amber/10"
-            : "border-white/10 text-white/25"
+            : "border-white/10 text-white/55"
         }`}
       >
         ◆ FEED TREAT ({pet.treats})
       </button>
-      <p className="mt-2 text-[9px] leading-relaxed tracking-[0.1em] text-white/30">
+      <p className="mt-2 text-[10px] leading-relaxed tracking-[0.1em] text-white/55">
         treats drop from sims, missions, bosses &amp; medals. {petStore.greetsLeft()} greetings left today.
       </p>
 
       <div className="mt-3 border-t border-white/10 pt-2.5">
-        <div className="text-[9px] tracking-[0.3em] text-white/35">GEAR LOCKER</div>
+        <div className="text-[10px] tracking-[0.3em] text-white/55">GEAR LOCKER</div>
         <div className="mt-1.5 flex flex-wrap gap-1">
           {gear.length ? (
             gear.map((g) => (
-              <span key={g.id} className="rounded-sm border border-cyan/30 bg-cyan/10 px-1.5 py-0.5 text-[8px] tracking-[0.15em] text-cyan">
+              <span key={g.id} className="rounded-sm border border-cyan/30 bg-cyan/10 px-1.5 py-0.5 text-[10px] tracking-[0.15em] text-cyan">
                 {g.name}
               </span>
             ))
           ) : (
-            <span className="text-[8px] tracking-[0.15em] text-white/25">LVL 2 UNLOCKS THE BANDANA</span>
+            <span className="text-[10px] tracking-[0.15em] text-white/55">LVL 2 UNLOCKS THE BANDANA</span>
           )}
         </div>
       </div>

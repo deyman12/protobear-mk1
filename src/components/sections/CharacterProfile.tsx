@@ -101,7 +101,7 @@ export function CharacterProfile() {
 
             <blockquote className="mt-8 border-l-2 border-amber/60 pl-5">
               <p className="font-mono text-sm text-amber/90">&ldquo;Not in my house.&rdquo;</p>
-              <cite className="mt-1 block font-mono text-[10px] not-italic tracking-[0.25em] text-white/35">
+              <cite className="mt-1 block font-mono text-[10px] not-italic tracking-[0.25em] text-white/55">
                 — MK1, every incident report, cycle 7741
               </cite>
             </blockquote>
@@ -120,11 +120,11 @@ export function CharacterProfile() {
                   className={`flex w-full items-center justify-between border-l-2 px-4 py-3 text-left transition-all ${
                     sel === k.id
                       ? "border-cyan bg-cyan/5 text-white"
-                      : "border-white/10 text-white/50 hover:border-amber/60 hover:text-white/80"
+                      : "border-white/10 text-white/65 hover:border-amber/60 hover:text-white/80"
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <span className="font-mono text-[10px] text-white/30">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-[10px] text-white/55">{String(i + 1).padStart(2, "0")}</span>
                     <span className="font-display text-base font-semibold">{k.label}</span>
                   </span>
                   <span className="font-mono text-[10px] tracking-[0.2em] text-cyan/70">◈</span>
@@ -180,7 +180,7 @@ export function CharacterProfile() {
 
                 {/* field-origin log — fills the panel's lower register with lore */}
                 <div className="mt-6 rounded border border-white/5 bg-black/40 px-4 py-3">
-                  <div className="flex items-center gap-2 font-mono text-[9px] tracking-[0.3em] text-white/35">
+                  <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.3em] text-white/55">
                     <span className="inline-block h-1.5 w-1.5 animate-blink rounded-full bg-amber" />
                     FIELD ORIGIN
                   </div>

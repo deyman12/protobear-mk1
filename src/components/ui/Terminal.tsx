@@ -5,6 +5,7 @@ import { activeMission, MISSIONS } from "@/content/missions";
 import { getCharacter } from "@/content/characters";
 import { useCharacterSelection } from "@/state/showcase";
 import { audio } from "@/audio/miniAudio";
+import { announce } from "@/state/announcer";
 
 const BOOT_LINES = [
   { text: `> connecting to grid://${USERNAME}.mk1 ...`, kind: "" },
@@ -77,7 +78,7 @@ export function Terminal() {
     const trimmed = raw.trim();
     if (!trimmed) return;
     audio.play("clack", 0.6);
-    const out: CmdLine[] = [{ text: `> ${trimmed}`, kind: "text-white/40" }];
+    const out: CmdLine[] = [{ text: `> ${trimmed}`, kind: "text-white/55" }];
     const [cmd] = trimmed.toLowerCase().split(/\s+/);
     switch (cmd) {
       case "help":
@@ -121,6 +122,8 @@ export function Terminal() {
         out.push({ text: `unknown command: ${cmd} — try 'help'`, kind: "text-amber" });
     }
     setCmdLog((prev) => [...prev, ...out]);
+    // Speak the outcome, not the transcript: the visual log is aria-live=off.
+    announce(out.map((l) => l.text.replace(/^> /, "")).join(". "));
   };
 
   const booted = progress >= 1;
@@ -131,13 +134,13 @@ export function Terminal() {
         <span className="h-2.5 w-2.5 rounded-full bg-amber" />
         <span className="h-2.5 w-2.5 rounded-full bg-cyan" />
         <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-        <span className="ml-2 font-mono text-[11px] tracking-widest text-white/40">
+        <span className="ml-2 font-mono text-[11px] tracking-widest text-white/55">
           {USERNAME}@grid:~$
         </span>
       </div>
-      <div className="min-h-[11rem] px-4 py-4 font-mono text-[12px] leading-6 sm:text-sm">
+      <div className="min-h-[11rem] px-4 py-4 font-mono text-[12px] leading-6 sm:text-sm" aria-live="off">
         {lines.map((l, i) => (
-          <div key={i} className={l.done ? l.kind || "text-white/45" : "text-cyan text-glow"}>
+          <div key={i} className={l.done ? l.kind || "text-white/60" : "text-cyan text-glow"}>
             {l.text}
             {i === lines.length - 1 && !l.done && <span className="animate-blink">▊</span>}
           </div>
@@ -165,8 +168,9 @@ export function Terminal() {
                 spellCheck={false}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="mt-1 w-full bg-transparent font-mono text-[12px] text-cyan outline-none placeholder:text-white/25"
+                className="mt-1 w-full bg-transparent font-mono text-[12px] text-cyan outline-none placeholder:text-white/55"
                 placeholder="> type a command… (help)"
+                enterKeyHint="send"
               />
             </form>
           </>

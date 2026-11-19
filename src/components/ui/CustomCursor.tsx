@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useCursorMode } from "@/state/uiPrefs";
 
 /**
  * Custom operative cursor — an instant dot (never lags the hand) with a
@@ -8,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const cursorMode = useCursorMode();
   const [enabled, setEnabled] = useState(false);
   const [hot, setHot] = useState(false);
   const [down, setDown] = useState(false);
@@ -15,7 +17,9 @@ export function CustomCursor() {
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine) return;
+    // SETTINGS can hand the native pointer back — the decorative crosshair is
+    // never the only way to find the cursor.
+    if (!fine || cursorMode === "system") return;
     setEnabled(true);
     document.documentElement.style.cursor = "none";
 
@@ -53,9 +57,9 @@ export function CustomCursor() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, []);
+  }, [cursorMode]);
 
-  if (!enabled) return null;
+  if (!enabled || cursorMode === "system") return null;
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-[90]">

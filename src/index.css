@@ -66,11 +66,27 @@ body,
   color: #08090c;
 }
 
+/* Keyboard focus must be visible everywhere. Components use `outline-none` for
+   pointer aesthetics, so the visible ring is enforced here for :focus-visible
+   only (WCAG 2.4.7 / 2.4.11). Never remove this to win a styling argument. */
+:is(button, a[href], input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid rgb(var(--pb-cyan) / 0.95) !important;
+  outline-offset: 2px !important;
+}
+
+/* Informational text sits at ≥ 4.5:1 on the void background (WCAG 1.4.3).
+   Decoration may still use white/10–/20 on borders and fills. */
+.text-dim { color: rgb(232 236 241 / 0.62); }
+.text-mute { color: rgb(232 236 241 / 0.72); }
+
 /* slim scrollbar */
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: #0a0b0f; }
 ::-webkit-scrollbar-thumb { background: #1c2430; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #2b3a4a; }
+
+/* anchor jumps must clear the fixed nav bar */
+section[id] { scroll-margin-top: 4.5rem; }
 
 .hud-line { border-color: rgb(var(--pb-cyan) / 0.28); }
 .text-glow { text-shadow: 0 0 14px rgb(var(--pb-cyan) / 0.55), 0 0 34px rgb(var(--pb-cyan) / 0.25); }
@@ -158,14 +174,36 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+  /* Stop decorative loops rather than every animation: killing all animation
+     globally also killed hover/focus feedback (audit A11Y-005). */
+  .animate-sweep,
+  .animate-flicker,
+  .animate-blink,
+  .animate-pulse {
+    animation: none !important;
+  }
+  .pb-hit,
+  .pb-dmg,
+  .pb-ticker {
+    animation: none !important;
+  }
+  .pb-radar-sweep { animation: none !important; }
 }
 
 /* ---------- PROTOBEAR OS desktop ---------- */
 /* sections embedded as app windows: trade the page-scale padding for
-   window-scale padding, and let section headers sit tighter */
-.os-app > section { padding: 1.75rem 1rem 2.25rem; }
-.os-app > section > div > h2 { font-size: 1.4rem; }
+   window-scale padding, and let section headers sit tighter. Type is nudged
+   up from the page scale because a 780 px window is read at ~50 cm. */
+.os-app { font-size: 1.02rem; }
+.os-app > section { padding: 1.5rem 1.15rem 2rem; }
+.os-app > section > div > h2 { font-size: 1.45rem; }
+@media (max-width: 820px) {
+  .os-app > section { padding: 1.1rem 0.85rem 1.6rem; }
+  .os-app > section > div > h2 { font-size: 1.25rem; }
+}
+/* window scroll affordance: a hairline shadow at the bottom edge tells the
+   operative the app continues below the fold */
+.os-app > section { box-shadow: inset 0 -18px 18px -18px rgb(0 0 0 / 0.9); }
 .os-app section .animate-sweep { display: none; }
 /* OS windows: page-scale headers are redundant (the title bar names the app) */
 .os-app #intel > div > p:first-child,
@@ -180,6 +218,16 @@ body,
 .os-app #archive > div > div.mt-14 { margin-top: 0; }
 /* uplink: the finale is the content, but drop the fullscreen height */
 .os-app #enter { min-height: 0; padding: 2rem 1rem; }
+
+/* ---------- radar sweep (CSS, not per-frame React state — PERF-003) ---------- */
+@keyframes pb-radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.pb-radar-sweep {
+  transform-origin: 150px 150px;
+  animation: pb-radar-sweep 7s linear infinite;
+}
 
 /* ---------- OS settings sliders — branded HUD control, not the browser default ---------- */
 .os-app input[type="range"],

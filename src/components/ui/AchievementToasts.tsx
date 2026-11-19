@@ -46,8 +46,10 @@ export function AchievementToasts() {
     return () => window.clearTimeout(t);
   }, [current]);
 
+  // The toast is the visual twin of the root live region's announcement, so it
+  // is hidden from assistive tech to avoid reading every unlock twice.
   return (
-    <div className="pointer-events-none fixed bottom-16 right-5 z-[60] flex flex-col items-end gap-2">
+    <div aria-hidden="true" className="pointer-events-none fixed bottom-16 right-5 z-[60] flex flex-col items-end gap-2">
       <AnimatePresence>
         {current && (
           <motion.div
@@ -58,13 +60,13 @@ export function AchievementToasts() {
             transition={{ duration: 0.32, ease: "easeOut" }}
             className="rounded-md border border-cyan/45 bg-void/95 px-5 py-3.5 shadow-[0_0_34px_rgb(var(--pb-cyan) /0.2)] backdrop-blur-sm"
           >
-            <div className="font-mono text-[9px] tracking-[0.35em] text-amber">
+            <div className="font-mono text-[10px] tracking-[0.35em] text-amber">
               ◆ ACHIEVEMENT UNLOCKED
             </div>
             <div className="mt-1.5 font-display text-base font-bold tracking-wide text-cyan text-glow">
               {current.name}
             </div>
-            <div className="mt-0.5 font-mono text-[10px] tracking-[0.12em] text-white/45">
+            <div className="mt-0.5 font-mono text-[10px] tracking-[0.12em] text-white/60">
               {current.hint}
             </div>
           </motion.div>

@@ -66,13 +66,13 @@ export function ThreatIntelligence() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs tracking-[0.2em] text-white/50">{t.id}</span>
+                  <span className="font-mono text-xs tracking-[0.2em] text-white/65">{t.id}</span>
                   <span className="font-mono text-[10px] tracking-[0.2em]" style={{ color: SEV_COLOR[t.severity] }}>
                     {t.severity}
                   </span>
                 </div>
                 <div className="mt-2 font-display text-lg font-semibold text-white/90">{t.name}</div>
-                <div className="mt-1 font-mono text-[11px] text-white/40">{t.code} · {t.vector}</div>
+                <div className="mt-1 font-mono text-[11px] text-white/55">{t.code} · {t.vector}</div>
               </button>
             ))}
           </div>
@@ -98,7 +98,7 @@ export function ThreatIntelligence() {
                 </div>
 
                 <div className="mt-7">
-                  <div className="font-mono text-[10px] tracking-[0.3em] text-white/40">COUNTERMEASURE</div>
+                  <div className="font-mono text-[10px] tracking-[0.3em] text-white/55">COUNTERMEASURE</div>
                   <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/5">
                     <motion.div
                       initial={{ width: 0 }}
@@ -109,7 +109,7 @@ export function ThreatIntelligence() {
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between font-mono text-[11px]">
-                    <span className="text-white/50">STATUS</span>
+                    <span className="text-white/65">STATUS</span>
                     <span className={linkedDone ? "text-cyan" : selected.status === "NEUTRALIZED" ? "text-cyan" : selected.status === "CONTAINED" ? "text-amber" : "text-white/70"}>
                       {linkedDone ? "NEUTRALIZED BY YOU" : selected.status}
                     </span>
@@ -119,13 +119,13 @@ export function ThreatIntelligence() {
                 {/* linked operation — the real counter-play (brief §8.4) */}
                 {linked && (
                   <div className="mt-6 rounded border border-amber/30 bg-amber/5 px-4 py-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] tracking-[0.25em]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.25em]">
                       <span className="text-amber">LINKED OP — {linked.code}</span>
-                      <span className={linkedDone ? "text-cyan" : "text-white/35"}>
+                      <span className={linkedDone ? "text-cyan" : "text-white/55"}>
                         {linkedDone ? "◆ CLEARED" : `REWARD +${linked.xp} XP`}
                       </span>
                     </div>
-                    <div className="mt-1.5 font-mono text-[10px] tracking-[0.15em] text-white/50">
+                    <div className="mt-1.5 font-mono text-[10px] tracking-[0.15em] text-white/65">
                       SIM: <span className="text-cyan">{linked.simName}</span> · RECOMMENDED:{" "}
                       <span className="text-cyan">{linked.recommended}</span>
                     </div>
@@ -134,7 +134,7 @@ export function ThreatIntelligence() {
                       onMouseEnter={() => audio.play("blip", 0.5)}
                       className={`mt-3 rounded-sm border px-4 py-2 font-mono text-[10px] tracking-[0.3em] transition-all ${
                         linkedDone
-                          ? "border-white/15 text-white/40 hover:border-cyan/40 hover:text-cyan"
+                          ? "border-white/15 text-white/55 hover:border-cyan/40 hover:text-cyan"
                           : "border-amber/50 text-amber hover:bg-amber/10 hover:shadow-[0_0_20px_rgb(var(--pb-amber)/0.3)]"
                       }`}
                     >
@@ -154,7 +154,7 @@ export function ThreatIntelligence() {
 function Field({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="rounded border border-white/5 bg-white/[0.02] px-4 py-3">
-      <div className="text-[9px] tracking-[0.25em] text-white/35">{label}</div>
+      <div className="text-[10px] tracking-[0.25em] text-white/55">{label}</div>
       <div className="mt-1 text-sm" style={{ color: color ?? "#e8ecf1" }}>{value}</div>
     </div>
   );
