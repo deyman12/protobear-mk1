@@ -105,6 +105,9 @@ export function GameOverlay({
 
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
+      // PURGE PROTOCOL's mobile host input: typing "packet" must not toggle pause
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
       if (k === "escape") {
         // two-stage exit: ESC pauses an active run, ESC again leaves. A run
         // that has not started (or has ended) exits immediately — no trap.
@@ -112,7 +115,7 @@ export function GameOverlay({
         else setPause(true);
         return;
       }
-      if (k === "p" && !hudRef.current.over) {
+      if (k === "p" && !hudRef.current.over && !typing) {
         setPause(!pausedRef.current);
       }
     };
