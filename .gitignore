@@ -6,6 +6,9 @@ dist-ssr
 .DS_Store
 *.log
 
+# Blender autosaves (source .blend files are tracked; .blend1 backups are not)
+*.blend1
+
 # local-only planning docs
 planning/
 
