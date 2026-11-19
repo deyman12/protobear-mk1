@@ -1,12 +1,15 @@
 /**
  * Character catalog — data-driven guardian variants.
  *
- * The 3D assembly (`components/canvas/Protobear.tsx`) and the weapon modules
- * (`components/canvas/weapons.tsx`) render entirely from these definitions:
+ * The procedural assembly (`components/canvas/Protobear.tsx`) and the weapon
+ * modules (`components/canvas/weapons.tsx`) render entirely from these definitions:
  * identity (name/lore) is separated from presentation (palettes, weapon).
  *
- * Authored GLB models are a planned upgrade path: the schema intentionally has
- * no `model` field yet — procedural assemblies are the current art source.
+ * The authored GLB models (`src/assets/models/*.glb`, exported from
+ * `tools/blender/`) are the runtime art source; the procedural assembly in
+ * `components/canvas/Protobear.tsx` is the streaming fallback and the MK0
+ * hologram. The schema stays palette/lore-only so both renderers can share a
+ * single definition.
  */
 
 export type WeaponId = "ak-cyber" | "energy-katana" | "dual-blades" | "titan-hammer";
