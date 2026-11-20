@@ -24,6 +24,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "regular", name: "REGULAR", hint: "Return to the Grid" },
   { id: "archivist", name: "ARCHIVIST", hint: "Read every field-manual dossier" },
   { id: "elite-operator", name: "ELITE OPERATOR", hint: "Reach ELITE mastery in any sim" },
+  { id: "contractor", name: "CONTRACTOR", hint: "Complete a weekly contract" },
 ];
 
 const KEY = "pbmk1:achievements";

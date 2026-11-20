@@ -42,9 +42,11 @@ Full public documentation lives in [`docs/`](docs/README.md):
 - Functional HUD: animated terminal, live radar sweep, interactive threat scanner,
   hover-reactive equipment inspection, animated counters, live telemetry + threat ticker.
 - **PROTOBEAR OS cold boot** — a session-once opening sequence that brings sound online.
-- **Progression** — missions with XP rewards, clearance levels, and a per-sim **daily
-  directive** (deterministic, UTC-seeded, one reward per day).
-- **Achievements** — eight secure-channel commendations for real actions, with toast
+- **Progression** — missions with XP rewards, clearance levels, a per-sim **daily
+  directive** (deterministic, UTC-seeded, one reward per day), a **weekly contract**
+  (three directive days, three sims, ten runs — one payout per ISO week), and a
+  CLEARED/ADEPT/ELITE mastery ladder per sim driven by runs plus real score thresholds.
+- **Achievements** — eleven secure-channel commendations for real actions, with toast
   announcements and persistent tracking; inspectable roster in the Archive.
 - **Service record** — medal tiers per sim from your best scores, plus a locally
   rendered **operative service card** (downloadable PNG).

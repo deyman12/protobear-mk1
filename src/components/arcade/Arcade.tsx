@@ -9,6 +9,8 @@ import { progressStore, useProgress } from "@/state/progress";
 import { masteryStore, masteryMark, nextMastery, useMastery } from "@/state/mastery";
 import { dailyChallenge, msUntilRollover, utcDateKey } from "@/lib/daily";
 import { dailyStore, useDaily } from "@/state/daily";
+import { utcWeekKey, weekDates, WEEKDAY_GLYPHS } from "@/lib/week";
+import { CONTRACT, contractProgress, contractStore, useContract } from "@/state/contract";
 import { petStore } from "@/state/pet";
 import { launchIntent } from "@/state/launchIntent";
 import { DecodeText } from "@/components/ui/DecodeText";
@@ -75,9 +77,46 @@ function Emblem({ id }: { id: GameId }) {
   );
 }
 
-/** DAILY DIRECTIVE strip — deterministic per UTC date, one reward per day. */
-function DailyDirective() {
+/**
+ * Grants the weekly contract if its three clauses are met — called after any
+ * qualifying action so the payout cannot be missed, and cannot pay twice.
+ */
+function settleContract(): string | null {
+  const reward = contractStore.claim();
+  if (!reward) return null;
+  progressStore.addXP(reward.xp);
+  petStore.addBond(reward.bond);
+  petStore.grantTreats(reward.treats);
+  achievementStore.unlock("contractor");
+  return `WEEKLY CONTRACT COMPLETE — +${reward.xp} XP`;
+}
+
+/** One contract clause with its progress rail. */
+function Clause({ label, value, target }: { label: string; value: number; target: number }) {
+  const pct = Math.min(100, Math.round((Math.min(value, target) / target) * 100));
+  const met = value >= target;
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em]">
+        <span className="text-white/55">{label}</span>
+        <span className={met ? "text-cyan" : "text-white/70"}>
+          {Math.min(value, target)}/{target}
+        </span>
+      </div>
+      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/5">
+        <div
+          className={`h-full rounded-full ${met ? "bg-cyan shadow-[0_0_8px_rgb(var(--pb-cyan))]" : "bg-amber/70"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** DAILY DIRECTIVE + WEEKLY CONTRACT — one visit hook at two timescales. */
+function DailyDirective({ embedded = false }: { embedded?: boolean }) {
   useDaily(); // re-render when the directive clears
+  const contract = useContract();
   const dateKey = utcDateKey();
   const ch = dailyChallenge(dateKey);
   const [, forceTick] = useState(0);
@@ -92,14 +131,23 @@ function DailyDirective() {
   const m = Math.floor((msUntilRollover() % 3_600_000) / 60_000);
   const done = dailyStore.isDone(dateKey);
 
+  const week = utcWeekKey();
+  const cp = contractProgress(contract, week);
+  const days = weekDates(week);
+  const todayIdx = days.indexOf(dateKey);
+
+  const claim = () => {
+    if (settleContract()) audio.play("chime");
+  };
+
   return (
     <motion.div
       data-bear-card
-      initial={{ opacity: 0, y: 16 }}
+      initial={embedded ? false : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5 }}
-      className={`relative mt-10 overflow-hidden rounded-lg border p-6 ${
+      className={`relative overflow-hidden rounded-lg border ${embedded ? "mt-3 p-4" : "mt-10 p-6"} ${
         done ? "border-cyan/25 bg-charcoal/40" : "border-cyan/40 bg-charcoal/70"
       }`}
     >
@@ -120,6 +168,57 @@ function DailyDirective() {
         }`}>
           {done ? `◆ CLEARED — +${ch.xp} XP` : `REWARD +${ch.xp} XP`}
         </div>
+      </div>
+
+      {/* WEEKLY CONTRACT — three clauses, one payout, resets each ISO week */}
+      <div className="mt-5 border-t border-white/10 pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.3em]">
+          <span className="text-amber">WEEKLY CONTRACT — {week} (UTC)</span>
+          <span className="text-white/55">
+            {cp.paid ? "◆ PAID THIS WEEK" : `REWARD +${CONTRACT.xp} XP · ${CONTRACT.treats} TREATS`}
+          </span>
+        </div>
+
+        <div className="mt-3 flex items-center gap-1.5">
+          {days.map((d, i) => {
+            const cleared = cp.days.includes(d);
+            return (
+              <span
+                key={d}
+                title={cleared ? `${d} — directive cleared` : d}
+                aria-current={i === todayIdx ? "date" : undefined}
+                className={`grid h-5 w-5 place-items-center rounded-sm border font-mono text-[10px] ${
+                  cleared
+                    ? "border-cyan/50 bg-cyan/15 text-cyan"
+                    : i === todayIdx
+                      ? "border-amber/50 text-amber"
+                      : "border-white/10 text-white/40"
+                }`}
+              >
+                {cleared ? "◆" : WEEKDAY_GLYPHS[i]}
+              </span>
+            );
+          })}
+          <span className="ml-2 font-mono text-[10px] tracking-[0.2em] text-white/55">
+            {cp.directives} OF {CONTRACT.directives} DIRECTIVE DAYS
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-3">
+          <Clause label="DIRECTIVE DAYS" value={cp.directives} target={CONTRACT.directives} />
+          <Clause label="SIMS FLOWN" value={cp.sims} target={CONTRACT.sims} />
+          <Clause label="RUNS" value={cp.runs} target={CONTRACT.runs} />
+        </div>
+
+        {cp.complete && !cp.paid && (
+          <button
+            onClick={claim}
+            onMouseEnter={() => audio.play("blip", 0.5)}
+            className="mt-4 rounded-sm border border-amber/50 px-4 py-1.5 font-mono text-[10px] tracking-[0.3em] text-amber transition-all hover:bg-amber/10 hover:shadow-[0_0_22px_rgb(var(--pb-amber)/0.35)]"
+          >
+            ▸ CLAIM +{CONTRACT.xp} XP
+          </button>
+        )}
       </div>
     </motion.div>
   );
@@ -185,7 +284,7 @@ export function Arcade() {
           </p>
         </motion.div>
 
-        {!embedded && <DailyDirective />}
+        <DailyDirective embedded={embedded} />
 
         {mission && (
           <motion.div
@@ -297,6 +396,7 @@ export function Arcade() {
               // §9.2 — score XP counts only each sim's best run per session
               const gained = progressStore.scoreXP(active, result.score);
               if (gained > 0) notes.push(`+${gained} XP`);
+              contractStore.noteRun(active); // weekly contract: distinct sims + runs
               // SIM MASTERY — runs completed + skill ladder, paid once per tier
               const best = Math.max(result.score, getHighScore(active));
               const m = masteryStore.recordRun(active, best);
@@ -325,6 +425,7 @@ export function Arcade() {
               if (ch.sim === active && !dailyStore.isDone(dateKey)) {
                 if ((result.metrics[ch.metric] ?? 0) >= ch.target) {
                   if (dailyStore.complete(dateKey)) {
+                    contractStore.noteDirective(dateKey);
                     progressStore.addXP(ch.xp);
                     notes.push(`DAILY DIRECTIVE CLEARED — +${ch.xp} XP`);
                     achievementStore.unlock("daily-op");
@@ -334,6 +435,8 @@ export function Arcade() {
                   }
                 }
               }
+              const contractNote = settleContract();
+              if (contractNote) notes.push(contractNote);
             }
             if (notes.length) {
               setMissionResult(notes.join(" · "));

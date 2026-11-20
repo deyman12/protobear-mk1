@@ -6,6 +6,14 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **Weekly contract** — a retention loop above the daily directive. Each ISO week
+  (Monday–Sunday UTC) asks for three real behaviours: clear the daily directive on three
+  days, fly three different sims, and finish ten runs. Progress is derived from actions
+  the arcade already performs and shown as a seven-day strip plus three clause rails in
+  the arcade's directive card; meeting all three pays 300 XP, 8 treats, 60 bond and the
+  CONTRACTOR commendation, exactly once per week. Unfinished weeks are replaced, never
+  penalised, and a corrupt or stale blob degrades to an empty week. Week math lives in
+  `src/lib/week.ts`, state in `src/state/contract.ts` (7 new tests).
 - **Toolchain** — Vite 8 (Rolldown) with `@vitejs/plugin-react` 6, Vitest 5 and ESLint 10
   (`@eslint/js` aligned to it, `typescript-eslint` 8.73). `npm audit` reports 0
   vulnerabilities, down from 13 (2 critical, 1 high) in the dev toolchain. The bundle
