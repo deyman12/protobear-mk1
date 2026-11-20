@@ -6,6 +6,20 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **Toolchain** — Vite 8 (Rolldown) with `@vitejs/plugin-react` 6, Vitest 5 and ESLint 10
+  (`@eslint/js` aligned to it, `typescript-eslint` 8.73). `npm audit` reports 0
+  vulnerabilities, down from 13 (2 critical, 1 high) in the dev toolchain. The bundle
+  groups are declared with Rolldown's `codeSplitting` since `manualChunks` no longer
+  accepts an object map, and `react-hooks` keeps the two rules the project enforced
+  before (the React Compiler rules flag deliberate imperative three.js code).
+- **Storage hardening tests** — 18 new tests seed corrupt JSON, wrong-typed fields,
+  unknown ids and duplicate grants into every persisted store (progress, mastery, daily,
+  manual, achievements, bestiary, companion, cursor, high scores), reset the module
+  registry and assert the store degrades to defaults instead of failing at boot. A
+  mangled high score now reads as `0` rather than `NaN`.
+- **Coverage ratchet** — `npm run test:coverage` (v8) counts `src/state`, `src/lib` and
+  `src/content`, prints a summary and enforces a floor (60 % lines/statements/branches,
+  40 % functions). CI runs the coverage variant instead of plain `npm test`.
 - **Interruption safety** — every sim can be paused. **P** (or the header button) freezes
   the run, **ESC pauses then exits**, and leaving the tab pauses automatically. Pause is
   engine-level state, not a remount: a held run resumes exactly where it stopped. Fixes

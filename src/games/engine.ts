@@ -98,7 +98,9 @@ export const HS_EVENT = "pbmk1:hs";
 
 export function getHighScore(id: string): number {
   try {
-    return Number(localStorage.getItem(`pbmk1:hs:${id}`) ?? 0);
+    const stored = Number(localStorage.getItem(`pbmk1:hs:${id}`) ?? 0);
+    // a mangled record must not surface as NaN in the HUD or block new bests
+    return Number.isFinite(stored) && stored > 0 ? stored : 0;
   } catch {
     return 0;
   }
