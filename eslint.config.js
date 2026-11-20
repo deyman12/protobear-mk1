@@ -18,7 +18,12 @@ export default tseslint.config(
       "react-refresh": reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // react-hooks v7's `recommended` also turns on the React Compiler rules
+      // (set-state-in-effect, purity, refs). Those flag deliberate imperative
+      // three.js code in this project, so keep the two rules that were
+      // enforced before the upgrade rather than disabling individual findings.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
       "react-refresh/only-export-components": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",

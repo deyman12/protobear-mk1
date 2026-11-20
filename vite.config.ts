@@ -20,9 +20,13 @@ export default defineConfig({
     chunkSizeWarningLimit: 1600,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ["three"],
-          r3f: ["@react-three/fiber", "@react-three/drei"],
+        // Rolldown (Vite 8) names dependency groups this way; `manualChunks`
+        // is no longer an object map.
+        codeSplitting: {
+          groups: [
+            { name: "three", test: /node_modules[\\/]three[\\/]/ },
+            { name: "r3f", test: /node_modules[\\/]@react-three[\\/]/ },
+          ],
         },
       },
     },
