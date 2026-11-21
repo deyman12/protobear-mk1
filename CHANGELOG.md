@@ -6,6 +6,19 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **Sentinel art pass (v3)** — the four guardians are rebuilt as rigid-part
+  characters (`tools/blender/build_bear_v3.py`): every body part is its own clean manifold
+  mesh parented 100 % to one bone, armour is a normal-offset shell of the part it covers,
+  and the face is bear anatomy (ellipsoid skull, projecting snout, nose at the tip, a
+  narrow visor slit) instead of a box with decals. Each variant now reads at a glance:
+  WARBEAR (comm mast + pack, AK-CYBER), FROST (swept cryo radiator, katana), SHADOW
+  (crossed sabers with hilts + back sheaths, lighter armour than fur), TITAN (exo shoulder
+  blocks + spinal ridge, two-faced hammer). Claws, a chest stripe from the pixel sprite,
+  utility belt/pouches, knee pads and emissive soles carry the sprite's read into 3D; a
+  belt/mantle torus bug that left floating chips at the hips is gone. The GLBs keep the
+  runtime contract (24 joints incl. `head`/`upArmR`/`foreArmR`, `MK1_Idle`, eye and ear
+  meshes for the life layer, 2.0 m tall, feet on z=0) and stay under 1 MB each. Studio
+  previews in `assets3d/v3/previews/` are re-rendered from the new sources.
 - **Weekly contract** — a retention loop above the daily directive. Each ISO week
   (Monday–Sunday UTC) asks for three real behaviours: clear the daily directive on three
   days, fly three different sims, and finish ten runs. Progress is derived from actions
