@@ -36,8 +36,9 @@ export function HudOverlay() {
 
       {!reduced && (
         <>
-          {/* centred chrome is desktop-only: at 390 px it collided with the nav */}
-          <span className="absolute left-1/2 top-4 hidden -translate-x-1/2 text-amber/70 sm:block">◈ OPTICAL FEED // LIVE ◈</span>
+          {/* centred chrome is desktop-only, and sits below the bar: at top-4 it
+              overlapped PROFILE/ARCADE/ARCHIVE at ≥1280 px (measured 39-61 × 5 px) */}
+          <span className="absolute left-1/2 top-[76px] hidden -translate-x-1/2 text-amber/70 sm:block">◈ OPTICAL FEED // LIVE ◈</span>
 
           {/* live telemetry — tucked under the nav so it never collides with DEPLOY */}
           <span className="absolute right-12 top-[76px] text-right leading-4 text-white/55">

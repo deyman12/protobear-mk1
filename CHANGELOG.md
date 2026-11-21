@@ -127,6 +127,9 @@ versioning follows [SemVer](https://semver.org/).
   (desktop icons no longer bleed through on phones); the hero identity widget is
   desktop-only (it collided with the centered bear under 820px).
 ### Fixed
+- HUD chrome no longer prints over the nav: `◈ OPTICAL FEED // LIVE ◈` moved from 16 px
+  to the HUD's second row, removing a measured 39–61 × 5 px text collision with the
+  PROFILE / ARCADE / ARCHIVE links at ≥1280 px.
 ### Changed
 - MISSION CLEAR/DAILY OPERATIVE commendations wired to their real grant events; the
   mission-complete toast now lists score XP and mission/daily rewards together.
