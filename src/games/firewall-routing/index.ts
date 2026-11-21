@@ -332,9 +332,43 @@ export const createFirewallRouting: GameFactory = (onHud) => {
         ctx.shadowBlur = on ? 16 : 0;
         ctx.strokeStyle = on ? CYAN : "rgba(232,236,241,0.3)";
         ctx.lineWidth = 2;
-        ctx.strokeRect(-cell * 0.22, -cell * 0.26, cell * 0.44, cell * 0.52);
-        ctx.fillStyle = on ? CYAN : "rgba(232,236,241,0.2)";
-        for (let k = -1; k <= 1; k++) ctx.fillRect(-cell * 0.1, k * cell * 0.12 - 2, cell * 0.2, 4);
+        // server rack — chassis with vents, status LEDs and feet, not a bare box
+        const rw = cell * 0.5;
+        const rh = cell * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(-rw / 2 + 4, -rh / 2);
+        ctx.lineTo(rw / 2, -rh / 2);
+        ctx.lineTo(rw / 2 + 3, -rh / 2 + 4);
+        ctx.lineTo(rw / 2 + 3, rh / 2 - 4);
+        ctx.lineTo(rw / 2 - 4, rh / 2);
+        ctx.lineTo(-rw / 2, rh / 2);
+        ctx.lineTo(-rw / 2 - 3, rh / 2 - 4);
+        ctx.lineTo(-rw / 2 - 3, -rh / 2 + 4);
+        ctx.closePath();
+        ctx.fillStyle = on ? "rgba(62,240,255,0.12)" : "rgba(18,20,26,0.9)";
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // vent slats
+        ctx.strokeStyle = on ? "rgba(62,240,255,0.55)" : "rgba(232,236,241,0.25)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const yy = -rh / 2 + 9 + k * (rh * 0.13);
+          ctx.moveTo(-rw / 2 + 3, yy);
+          ctx.lineTo(rw / 2 - 3, yy);
+        }
+        ctx.stroke();
+        // status LEDs
+        ctx.fillStyle = on ? CYAN : "rgba(232,236,241,0.25)";
+        for (let k = 0; k < 2; k++) {
+          ctx.beginPath();
+          ctx.arc(rw / 2 - 6, -rh / 2 + 9 + k * 5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // feet
+        ctx.fillRect(-rw / 2 + 1, rh / 2, 4, 3);
+        ctx.fillRect(rw / 2 - 5, rh / 2, 4, 3);
         ctx.restore();
       });
 
@@ -367,9 +401,14 @@ export const createFirewallRouting: GameFactory = (onHud) => {
             if (bit === W) ctx.lineTo(-cell / 2 + 3, 0);
             ctx.stroke();
           }
-          // center node
+          // junction node — a round coupler, not a square
           ctx.fillStyle = live ? CYAN : "rgba(232,236,241,0.3)";
-          ctx.fillRect(-4, -4, 8, 8);
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(8,9,12,0.8)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
           // flowing dashes on live pipes
           if (live) {
             ctx.save();

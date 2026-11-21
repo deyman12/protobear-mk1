@@ -390,7 +390,13 @@ export const createGridRunner: GameFactory = (onHud) => {
         ctx.translate(d.x, d.y);
         ctx.rotate(d.life * 9 * (d.s > 3 ? 1 : -1));
         ctx.fillStyle = d.color;
-        ctx.fillRect(-d.s / 2, -d.s / 2, d.s, d.s);
+        // a torn hull shard, not a spinning square
+        ctx.beginPath();
+        ctx.moveTo(-d.s / 2, -d.s / 2);
+        ctx.lineTo(d.s / 2, -d.s / 4);
+        ctx.lineTo(0, d.s / 2);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
       ctx.restore();

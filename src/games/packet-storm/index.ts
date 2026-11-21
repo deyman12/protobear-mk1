@@ -17,6 +17,9 @@ import {
 let CYAN = "rgb(62 240 255)";
 let AMBER = "rgb(255 179 71)";
 
+/** Distance from the turret pivot to the barrel tip (draw and fire must agree). */
+const TURRET_MUZZLE = 30;
+
 interface Packet {
   x: number; y: number; vx: number; vy: number;
   r: number; hp: number; dmg: number; score: number;
@@ -199,7 +202,14 @@ export const createPacketStorm: GameFactory = (onHud) => {
           const len = Math.min(Math.hypot(aimX - cx, aimY - turretY) + 30, Math.hypot(w, h));
           const x2 = cx + Math.cos(ang) * len;
           const y2 = turretY + Math.sin(ang) * len;
-          beams.push({ x1: cx, y1: turretY, x2, y2, life: 0.1 });
+          // the tracer leaves the muzzle, not the pivot
+          beams.push({
+            x1: cx + Math.cos(ang) * TURRET_MUZZLE,
+            y1: turretY + Math.sin(ang) * TURRET_MUZZLE,
+            x2,
+            y2,
+            life: 0.1,
+          });
           // nearest packet along the ray
           let hitI = -1;
           let hitD = Infinity;
@@ -231,8 +241,12 @@ export const createPacketStorm: GameFactory = (onHud) => {
               f.sfx.play("tick");
             }
           }
-          // muzzle flash at the turret tip
-          parts.push({ x: cx + Math.cos(ang) * 18, y: turretY + Math.sin(ang) * 18, vx: 0, vy: 0, life: 0.06, max: 0.06, color: CYAN });
+          // muzzle flash at the barrel tip
+          parts.push({
+            x: cx + Math.cos(ang) * TURRET_MUZZLE,
+            y: turretY + Math.sin(ang) * TURRET_MUZZLE,
+            vx: 0, vy: 0, life: 0.06, max: 0.06, color: CYAN,
+          });
           f.sfx.play("zap", 0.5);
         }
       } else if (f.pointer.pressed) {
@@ -340,14 +354,94 @@ export const createPacketStorm: GameFactory = (onHud) => {
       ctx.stroke();
       ctx.restore();
 
-      // ---- turret ----
+      // ---- turret: bolted mount + chamfered housing + tapered barrel ----
       const aimX = f.pointer.x < 0 ? cx : f.pointer.x;
       const aimY = f.pointer.y < 0 ? 0 : f.pointer.y;
       const ang = Math.atan2(aimY - turretY, aimX - cx);
+
+      // static mount, bolted to the core crown (does not swing with the aim)
+      ctx.save();
+      ctx.translate(cx, turretY + 3);
+      ctx.beginPath();
+      ctx.moveTo(-13, 6);
+      ctx.lineTo(-9, -4);
+      ctx.lineTo(9, -4);
+      ctx.lineTo(13, 6);
+      ctx.closePath();
+      ctx.fillStyle = "#0b1017";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(62,240,255,0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = "rgba(232,236,241,0.45)";
+      for (const boltX of [-10, 10]) {
+        ctx.beginPath();
+        ctx.arc(boltX, 2.5, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
       ctx.save();
       ctx.translate(cx, turretY);
       ctx.rotate(ang);
-      glowRect(ctx, 0, -2.5, 16, 5, CYAN, 10);
+      ctx.scale(1.35, 1.35); // reads at canvas scale; muzzle lands at TURRET_MUZZLE
+      // heat-sink housing
+      ctx.beginPath();
+      ctx.moveTo(-11, -3);
+      ctx.lineTo(-7, -7.5);
+      ctx.lineTo(4, -7.5);
+      ctx.lineTo(8, -4);
+      ctx.lineTo(8, 4);
+      ctx.lineTo(4, 7.5);
+      ctx.lineTo(-7, 7.5);
+      ctx.lineTo(-11, 3);
+      ctx.closePath();
+      ctx.fillStyle = "#141a25";
+      ctx.shadowColor = CYAN;
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = CYAN;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // heat vents
+      ctx.strokeStyle = "rgba(62,240,255,0.5)";
+      ctx.lineWidth = 1;
+      for (let v = 0; v < 3; v++) {
+        ctx.beginPath();
+        ctx.moveTo(-6 + v * 3.2, -4.2);
+        ctx.lineTo(-4.6 + v * 3.2, 4.2);
+        ctx.stroke();
+      }
+      // barrel: shoulder, taper, muzzle brake
+      ctx.beginPath();
+      ctx.moveTo(6, -3.4);
+      ctx.lineTo(19, -2);
+      ctx.lineTo(22, -3);
+      ctx.lineTo(22, 3);
+      ctx.lineTo(19, 2);
+      ctx.lineTo(6, 3.4);
+      ctx.closePath();
+      ctx.fillStyle = "#1d2533";
+      ctx.fill();
+      ctx.strokeStyle = CYAN;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(62,240,255,0.8)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(18.5, -3.2);
+      ctx.lineTo(18.5, 3.2);
+      ctx.moveTo(20.5, -3);
+      ctx.lineTo(20.5, 3);
+      ctx.stroke();
+      // bore glow
+      ctx.fillStyle = CYAN;
+      ctx.shadowColor = CYAN;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(22, 0, 1.7, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       // ---- packets: distinct silhouettes per type (no anonymous squares) ----
@@ -394,34 +488,63 @@ export const createPacketStorm: GameFactory = (onHud) => {
           ctx.fill();
           ctx.globalAlpha = 1;
           ctx.stroke();
-          // inner plating
+          // inner plating ring + rivets (no square inlay)
           ctx.globalAlpha = 0.7;
           ctx.lineWidth = 1;
-          ctx.strokeRect(-p.r * 0.45, -p.r * 0.45, p.r * 0.9, p.r * 0.9);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const ia = (Math.PI / 3) * i + Math.PI / 6;
+            const ir = p.r * 0.62;
+            const ix = Math.cos(ia) * ir;
+            const iy = Math.sin(ia) * ir;
+            if (i === 0) ctx.moveTo(ix, iy);
+            else ctx.lineTo(ix, iy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.globalAlpha = 0.9;
+          for (const ra of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+            ctx.beginPath();
+            ctx.arc(Math.cos(ra) * p.r * 0.42, Math.sin(ra) * p.r * 0.42, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.globalAlpha = 1;
           // hp pips
           for (let k = 0; k < p.hp; k++) {
             ctx.fillRect(-3 + k * 7, -p.r - 6, 5, 2.5);
           }
         } else {
-          // standard: glitch rhombus with a data core
+          // standard: a jagged corruption shard, not a spinning square
           ctx.rotate(p.rot);
           const r = p.r + 1;
           ctx.beginPath();
-          ctx.moveTo(0, -r);
-          ctx.lineTo(r, 0);
+          ctx.moveTo(0, -r * 1.15);
+          ctx.lineTo(r * 0.9, -r * 0.25);
+          ctx.lineTo(r * 0.5, r * 0.55);
           ctx.lineTo(0, r);
-          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.75, r * 0.35);
+          ctx.lineTo(-r * 0.6, -r * 0.5);
           ctx.closePath();
           ctx.globalAlpha = 0.32;
           ctx.fill();
           ctx.globalAlpha = 1;
           ctx.stroke();
-          // scanning core dot
+          // data core + two detached fragments (reads as corrupted, not clean)
           ctx.globalAlpha = 0.55 + Math.sin(f.t * 9 + p.wob) * 0.35;
           ctx.beginPath();
-          ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+          ctx.moveTo(0, -r * 0.34);
+          ctx.lineTo(r * 0.34, r * 0.16);
+          ctx.lineTo(-r * 0.3, r * 0.18);
+          ctx.closePath();
           ctx.fill();
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.2, -r * 1.34);
+          ctx.lineTo(r * 0.32, -r * 1.34);
+          ctx.moveTo(-r * 0.58, r * 1.2);
+          ctx.lineTo(-r * 0.05, r * 1.2);
+          ctx.stroke();
           ctx.globalAlpha = 1;
         }
         ctx.restore();
@@ -477,18 +600,26 @@ export const createPacketStorm: GameFactory = (onHud) => {
         ctx.restore();
       }
 
-      // ---- aim reticle ----
+      // ---- aim reticle: open ring + four ticks, not a hollow square ----
       if (f.pointer.x >= 0 && !over) {
         ctx.save();
-        ctx.strokeStyle = "rgba(62,240,255,0.7)";
-        ctx.lineWidth = 1;
         const rx = f.pointer.x;
         const ry = f.pointer.y;
-        ctx.strokeRect(rx - 9, ry - 9, 18, 18);
+        ctx.strokeStyle = "rgba(62,240,255,0.75)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(rx - 14, ry); ctx.lineTo(rx - 4, ry);
-        ctx.moveTo(rx + 4, ry); ctx.lineTo(rx + 14, ry);
+        ctx.arc(rx, ry, 9, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.beginPath();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          ctx.moveTo(rx + dx * 12, ry + dy * 12);
+          ctx.lineTo(rx + dx * 17, ry + dy * 17);
+        }
+        ctx.stroke();
+        ctx.fillStyle = "rgba(62,240,255,0.9)";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 1.6, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 

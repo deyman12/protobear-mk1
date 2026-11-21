@@ -6,6 +6,16 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **No placeholder boxes left in the sims** — PACKET STORM's player cannon was a glowing
+  rectangle; it is now a mounted turret (bolted static mount, chamfered heat-sink housing
+  with vents, tapered barrel with muzzle brake and bore glow) that swings with the aim, and
+  its tracer and muzzle flash start at the real muzzle. The aim reticle is an open ring with
+  four ticks instead of a hollow square, standard packets are jagged corruption shards with a
+  data core and detached fragments instead of clean rhombi, and the tank's square inlay is
+  now a hex plating ring with rivets. FIREWALL ROUTING's servers became rack chassis (vents,
+  status LEDs, feet) and its tile junctions round couplers; GRIDRUNNER's debris fragments are
+  torn triangles rather than squares. Gate walls, HP bars and integrity pips stay rectangular
+  because they are level geometry and HUD chrome, not entities.
 - **Sentinel art pass (v3)** — the four guardians are rebuilt as rigid-part
   characters (`tools/blender/build_bear_v3.py`): every body part is its own clean manifold
   mesh parented 100 % to one bone, armour is a normal-offset shell of the part it covers,
