@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "preview:pages": "vite preview --base=/protobearmk1/",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext ts,tsx",
     "test": "vitest run",

@@ -82,6 +82,10 @@ npm run dev        # http://localhost:5173
 npm run typecheck
 npm run build
 npm run preview
+
+# serve exactly what GitHub Pages ships (base baked in by CI)
+GITHUB_PAGES=1 npm run build
+npm run preview:pages   # http://localhost:4173/protobearmk1/
 ```
 
 ## Notes
