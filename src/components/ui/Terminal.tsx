@@ -6,6 +6,7 @@ import { getCharacter } from "@/content/characters";
 import { useCharacterSelection } from "@/state/showcase";
 import { audio } from "@/audio/miniAudio";
 import { announce } from "@/state/announcer";
+import { launchIntent } from "@/state/launchIntent";
 
 const BOOT_LINES = [
   { text: `> connecting to grid://${USERNAME}.mk1 ...`, kind: "" },
@@ -106,10 +107,12 @@ export function Terminal() {
       case "deploy": {
         if (mission) {
           out.push({ text: `deploying to ${mission.simName}…`, kind: "text-amber" });
-          window.setTimeout(
-            () => document.querySelector("#arcade")?.scrollIntoView({ behavior: "smooth" }),
-            400,
-          );
+          // Same deep-launch path the Command Deck and Threat Intel use: the
+          // intent survives if the arcade window is closed, the event lands
+          // if it is already open. A terminal command must never do nothing.
+          launchIntent.set(mission.sim);
+          window.dispatchEvent(new CustomEvent("pbmk1:launch-sim", { detail: mission.sim }));
+          void import("@/os/osStore").then(({ osStore }) => osStore.open("arcade"));
         } else {
           out.push({ text: "all missions complete. the Grid is quiet.", kind: "text-cyan" });
         }

@@ -256,6 +256,8 @@ export function Arcade() {
     if (pending && GAMES.some((g) => g.id === pending)) launchSim(pending as GameId);
     const onLaunch = (e: Event) => {
       const gid = (e as CustomEvent<GameId>).detail;
+      // the event was addressed to a mounted arcade — the stored intent is spent
+      launchIntent.consume();
       if (gid && GAMES.some((g) => g.id === gid)) launchSim(gid);
     };
     window.addEventListener("pbmk1:launch-sim", onLaunch);

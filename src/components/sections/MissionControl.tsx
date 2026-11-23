@@ -17,6 +17,7 @@ import { CHARACTERS } from "@/content/characters";
 import { ENVIRONMENTS } from "@/content/environments";
 import { ServiceCardButton } from "@/components/ui/ServiceCard";
 import { useShell } from "@/os/shell";
+import { launchIntent } from "@/state/launchIntent";
 
 /**
  * // 01 — COMMAND DECK
@@ -54,6 +55,12 @@ function CommandDeckBody() {
 
   const deploy = () => {
     audio.play("deploy", 0.9);
+    // "DEPLOY TO SIM" means the mission's sim, not the arcade's front page.
+    // The intent covers the case where the arcade window is not mounted yet.
+    if (mission) {
+      launchIntent.set(mission.sim);
+      window.dispatchEvent(new CustomEvent("pbmk1:launch-sim", { detail: mission.sim }));
+    }
     if (embedded) {
       // OS mode: bring the arcade app up on top
       void import("@/os/osStore").then(({ osStore }) => osStore.open("arcade"));
