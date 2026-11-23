@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { audio } from "@/audio/miniAudio";
-import { achievementStore } from "@/state/achievements";
 import { useOS, osStore, type AppId } from "./osStore";
 import { APPS, appById } from "./apps";
 import { OSWindow, useOSWindowHotkeys } from "./OSWindow";
@@ -25,7 +24,8 @@ function DesktopIcon({ appId, glyph, title, hint, i, badge }: { appId: AppId; gl
       transition={{ delay: 0.15 + i * 0.06, duration: 0.4 }}
       onClick={() => {
         audio.play("click");
-        achievementStore.unlock("sim-operator");
+        // Opening any app is not "launching a sim" — SIM OPERATOR belongs to
+        // the arcade's real LAUNCH action (found in the 2026-11-23 audit).
         osStore.open(appId);
       }}
       onMouseEnter={() => audio.play("blip", 0.4)}
