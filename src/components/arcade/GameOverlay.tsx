@@ -34,6 +34,7 @@ export function GameOverlay({
   onClose: (result: { score: number; metrics: Record<string, number> } | null) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const resumeRef = useRef<HTMLButtonElement>(null);
   const hudRef = useRef<GameHud>(INITIAL_HUD);
@@ -108,6 +109,27 @@ export function GameOverlay({
       // PURGE PROTOCOL's mobile host input: typing "packet" must not toggle pause
       const el = e.target as HTMLElement | null;
       const typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+      // The overlay is a modal dialog: Tab stays inside it rather than
+      // wandering into the inert-looking desktop behind (release audit).
+      if (k === "tab") {
+        const root = dialogRef.current;
+        if (!root) return;
+        const items = [
+          ...root.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'),
+        ].filter((item) => item.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (!e.shiftKey && (active === last || !root.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && (active === first || !root.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        }
+        return;
+      }
       if (k === "escape") {
         // two-stage exit: ESC pauses an active run, ESC again leaves. A run
         // that has not started (or has ended) exits immediately — no trap.
@@ -148,6 +170,7 @@ export function GameOverlay({
   // the nav/hud (z-30/50) paint above a fullscreen game otherwise
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={`${meta.title} — training sim`}
@@ -203,7 +226,11 @@ export function GameOverlay({
       )}
 
       <div className="relative min-h-0 flex-1">
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full touch-none" />
+        <canvas
+          ref={canvasRef}
+          aria-label={`${meta.title} simulation field — ${meta.controls}`}
+          className="absolute inset-0 h-full w-full touch-none"
+        />
         <div className="pb-scan pointer-events-none absolute inset-0" />
 
         {/* pause veil — state is frozen in the engine, not re-initialised */}

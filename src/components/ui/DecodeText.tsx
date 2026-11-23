@@ -57,9 +57,13 @@ export function DecodeText({
     };
   }, [inView, text, reduced, delay]);
 
+  // The churning glyphs are decoration; assistive technology gets the real
+  // string immediately. (aria-label is ignored on a generic span, so a
+  // screen reader used to read the scramble itself.)
   return (
-    <span ref={ref} className={className} aria-label={text}>
-      {out}
+    <span ref={ref} className={className}>
+      <span aria-hidden="true">{out}</span>
+      <span className="sr-only">{text}</span>
     </span>
   );
 }

@@ -164,17 +164,38 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     };
   }, [reduced]);
 
-  // ESC / Enter skips once the sequence is running
+  // ESC / Enter skips once the sequence is running. Tab stays inside the
+  // modal instead of falling through to the browser chrome.
   useEffect(() => {
     if (leaving) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Enter") finish();
+      if (e.key !== "Tab") return;
+      const dialog = document.querySelector('[role="dialog"][aria-label="PROTOBEAR OS boot sequence"]');
+      if (!dialog) return;
+      const items = [...dialog.querySelectorAll<HTMLElement>("button:not([disabled])")].filter(
+        (el) => el.offsetParent !== null,
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || !dialog.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [leaving, finish]);
 
-  const ready = doneLines.length >= LINES.length;
+  // Reduced motion never runs the typewriter, so readiness must come from the
+  // preference itself — otherwise the boot sits at 0% with no way in except
+  // SKIP (found in the 2026-11-23 release audit).
+  const ready = reduced || doneLines.length >= LINES.length;
 
   // Move focus into the dialog so keyboard and screen-reader users are inside
   // the boot sequence rather than on the page behind it (audit A11Y-007).
@@ -182,7 +203,9 @@ export function BootSequence({ onComplete }: { onComplete: () => void }) {
     if (ready) enterRef.current?.focus();
     else skipRef.current?.focus();
   }, [ready]);
-  const progress = Math.min(1, doneLines.length / LINES.length + (current ? 0.5 / LINES.length : 0));
+  const progress = reduced
+    ? 1
+    : Math.min(1, doneLines.length / LINES.length + (current ? 0.5 / LINES.length : 0));
 
   return (
     <motion.div
