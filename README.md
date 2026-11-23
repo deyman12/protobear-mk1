@@ -27,10 +27,10 @@ Full public documentation lives in [`docs/`](docs/README.md):
 
 ## Features
 - **PROTOBEAR OS** — the site is a desktop: cold boot drops you onto a windowed OS over
-  the living 3D world. Eight apps (Command Deck, Threat Intel, MK1 Profile, Training
-  Sims, Sentinel Archive, Field Manual, Terminal, Uplink) open as draggable/minimizable
-  windows with a taskbar, dock icons and a UTC clock; the classic scroll page remains as
-  an escape hatch.
+  the living 3D world. Nine apps (Command Deck, Threat Intel, MK1 Profile, Training
+  Sims, Sentinel Archive, Field Manual, Terminal, Uplink, Settings) open as
+  draggable/minimizable windows with a taskbar, dock icons and a UTC clock; the classic
+  scroll page remains as an escape hatch.
 - Full-screen 3D hero scene with the PROTOBEAR MK1 character (breathing, blinking, ear
   micro-movement, head tracking, idle weapon sway, weight shift).
 - **Sentinel Archive** — four switchable guardian variants (WARBEAR MK1, FROST SENTINEL,
@@ -89,10 +89,9 @@ npm run preview:pages   # http://localhost:4173/protobearmk1/
 ```
 
 ## Notes
-- `CyberSymbols.tsx` (Text3D glyphs) reads `public/fonts/helvetiker_bold.typeface.json`, vendored
-  from `node_modules/three/examples/fonts/`. That typeface only covers `0`, `1` and `λ`, so the
-  other glyphs in `GLYPHS` extrude as nothing — swap in a font with symbol coverage if you want
-  them visible, or remove the `<CyberSymbols />` line in `src/components/canvas/Experience.tsx`
-  (the particle + debris fields already provide the floating-symbol atmosphere procedurally).
+- `CyberSymbols.tsx` (Text3D glyphs) reads
+  `src/assets/fonts/helvetiker_bold.typeface.json` (imported with `?url`, so it follows the
+  deploy base), vendored from `node_modules/three/examples/fonts/`. The typeface covers every
+  glyph in `GLYPHS`; `λ` is in the file and renders like the digits.
 - All pixel/material tuning is centralized in each canvas component; nothing is faked.
 - Target 60 FPS on modern desktop; quality auto-downgrades on mobile / low-core devices.

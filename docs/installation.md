@@ -4,8 +4,8 @@ All commands below are taken verbatim from `package.json` and `vite.config.ts`.
 
 ## Prerequisites
 
-- **Node.js 20 or newer** (the CI workflow pins Node 20; local development has been
-  verified on Node 22).
+- **Node.js 20.19 or newer** (Vite 8's floor; the CI workflow pins Node 20, local
+  development is verified on Node 22).
 - **npm** (ships with Node; the project uses `package-lock.json`).
 - A browser with WebGL 2 support for the 3D scene (any current Chrome, Edge, Firefox or
   Safari).
@@ -36,7 +36,7 @@ npm run typecheck
 Runs `tsc --noEmit` over `src` and `vite.config.ts`. This is the project's code-quality
 gate — run it before committing.
 
-> A `lint` script also exists and passes (ESLint 9 flat config with TypeScript and
+> A `lint` script also exists and passes (ESLint 10 flat config with TypeScript and
 > react-hooks rules). Run it alongside `typecheck` before committing.
 
 ## Production build
@@ -76,8 +76,14 @@ To reproduce the Pages build locally:
 
 ```bash
 GITHUB_PAGES=1 npm run build   # POSIX shell
-npm run preview                # serves dist/ including the base path
+npm run preview:pages          # serves dist/ under /protobearmk1/
 ```
+
+## Security policy
+
+The production build injects a `Content-Security-Policy` meta tag (`default-src 'self'`,
+`connect-src 'self'`, `object-src 'none'`). It is build-only so Vite's dev websocket
+keeps working, and it turns the offline promise into something the browser enforces.
 
 ## Offline check
 

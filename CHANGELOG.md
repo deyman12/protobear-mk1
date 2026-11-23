@@ -6,6 +6,19 @@ versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+- **Release-audit fixes (2026-11-23)** — the boot no longer traps reduced-motion
+  visitors at 0% (readiness came from the typewriter it deliberately skips), the boot
+  and fullscreen-sim dialogs now keep Tab inside themselves, the sim canvas has an
+  accessible name, and `DecodeText` exposes the real heading to assistive technology
+  instead of the scramble. SIM OPERATOR is no longer minted by opening any desktop app —
+  it belongs to a real sim LAUNCH. `DEPLOY TO SIM` on the Command Deck and the terminal's
+  `deploy` command now deep-launch the mission's sim through the shared launch intent
+  (before, the terminal command silently did nothing in OS mode).
+- **Content-Security-Policy** — the production build injects a meta CSP
+  (`default-src 'self'`, `connect-src 'self'`, `object-src 'none'`, with
+  `'wasm-unsafe-eval'` only for the GLTF loader's bundled Draco decoder), so the
+  zero-network promise is enforced by the browser. Build-only, so Vite HMR still works in
+  dev; verified with 0 CSP violations on the Pages subpath.
 - **No placeholder boxes left in the sims** — PACKET STORM's player cannon was a glowing
   rectangle; it is now a mounted turret (bolted static mount, chamfered heat-sink housing
   with vents, tapered barrel with muzzle brake and bore glow) that swings with the aim, and
