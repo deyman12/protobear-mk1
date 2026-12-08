@@ -1,9 +1,9 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-// GitHub Pages project pages serve under /protobearmk1/ — the CI workflow sets
+// GitHub Pages project pages serve under /protobear-mk1/ — the CI workflow sets
 // GITHUB_PAGES=1 so builds there get the subpath base; local dev/build stays at /
-const base = process.env.GITHUB_PAGES ? "/protobearmk1/" : "/";
+const base = process.env.GITHUB_PAGES ? "/protobear-mk1/" : "/";
 
 /**
  * The site promises zero runtime network requests; a production CSP makes that
